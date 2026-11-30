@@ -1052,3 +1052,118 @@ button.rhythm-product-wishlist-button:hover {
   transform: scale(1.08) !important;
 }
 
+/* =====================================
+   PRODUCT IMAGE FRAME
+===================================== */
+
+.rhythm-product-card-image {
+  position: relative;
+
+  width: 100%;
+  height: 410px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #f3f3f3;
+  overflow: hidden;
+
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* Guitar image */
+.rhythm-product-card-image img {
+  display: block;
+
+  width: 60% !important;
+  height: 90% !important;
+
+  max-width: 100%;
+  max-height: 100%;
+
+  object-fit: contain;
+  object-position: center;
+
+  background: transparent;
+}
+
+/* =====================================
+   WISHLIST HEART
+===================================== */
+
+button.rhythm-product-wishlist-button {
+  position: absolute !important;
+
+  top: 18px !important;
+  right: 18px !important;
+  left: auto !important;
+
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+
+  padding: 0 !important;
+  margin: 0 !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  background: #eeeeee !important;
+  border: none !important;
+  border-radius: 50% !important;
+
+  box-shadow: none !important;
+
+  color: #222222 !important;
+  z-index: 10 !important;
+
+  cursor: pointer !important;
+}
+
+/* Heart outline */
+button.rhythm-product-wishlist-button svg {
+  width: 22px !important;
+  height: 22px !important;
+
+  stroke: #222222 !important;
+  stroke-width: 2 !important;
+
+  fill: transparent !important;
+}
+
+/* Selected heart */
+button.rhythm-product-wishlist-button.wishlisted svg {
+  fill: #ff3158 !important;
+  stroke: #ff3158 !important;
+}
+
+/* Hover */
+button.rhythm-product-wishlist-button:hover {
+  transform: scale(1.08) !important;
+}
+
+/* =====================================
+   MOBILE
+===================================== */
+
+@media (max-width: 480px) {
+  .rhythm-product-card-image {
+    height: 300px;
+    padding: 15px;
+  }
+
+  button.rhythm-product-wishlist-button {
+    top: 12px !important;
+    right: 12px !important;
+
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+  }
+}
+
