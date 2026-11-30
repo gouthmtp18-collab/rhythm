@@ -7,6 +7,7 @@ import {
   ShoppingBag,
   ArrowUpRight,
   SlidersHorizontal,
+  Heart,
 } from "lucide-react";
 
 import { useCart } from "../context/cartContext";
@@ -16,7 +17,8 @@ import "../style/pagescss/products.css";
 function Products() {
   const navigate = useNavigate();
   const { addToCart } = useCart();
-
+const [wishlistIds, setWishlistIds] = useState([]);
+const [wishlistLoading, setWishlistLoading] = useState({});
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
