@@ -9,7 +9,7 @@ const {
   getWishlist,
   addToWishlist,
   removeFromWishlist,
-} = require("../controllers/wishlistController");
+} = require("../controller/wishlistController");
 
 // Get wishlist
 router.get("/", protect, getWishlist);
