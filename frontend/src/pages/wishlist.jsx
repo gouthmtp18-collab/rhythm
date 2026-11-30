@@ -38,7 +38,8 @@ function Wishlist() {
 };
 
   // Get wishlist products
-  const fetchWishlist = async () => {
+  
+const fetchWishlist = async () => {
   try {
     setLoading(true);
     setError("");
@@ -56,8 +57,7 @@ function Wishlist() {
       localStorage.removeItem("rhythm-token");
       localStorage.removeItem("rhythm-user");
 
-      navigate("/login");
-
+      navigate("/login", { replace: true });
       return;
     }
 
@@ -74,6 +74,7 @@ function Wishlist() {
     setLoading(false);
   }
 };
+
 
   useEffect(() => {
     fetchWishlist();
