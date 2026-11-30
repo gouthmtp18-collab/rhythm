@@ -1,20 +1,23 @@
 
 const express = require("express");
+
 const router = express.Router();
 
-const authMiddleware = require("../middleware/authMiddleware");
+const protect = require("../middleware/authMiddleware");
 
 const {
   getWishlist,
   addToWishlist,
   removeFromWishlist,
-} = require("../controller/wishlistController");
+} = require("../controllers/wishlistController");
 
-// All wishlist routes require login
-router.get("/", authMiddleware, getWishlist);
+// Get wishlist
+router.get("/", protect, getWishlist);
 
-router.post("/:productId", authMiddleware, addToWishlist);
+// Add product
+router.post("/:productId", protect, addToWishlist);
 
-router.delete("/:productId", authMiddleware, removeFromWishlist);
+// Remove product
+router.delete("/:productId", protect, removeFromWishlist);
 
 module.exports = router;

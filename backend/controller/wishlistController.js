@@ -4,17 +4,31 @@ const mongoose = require("mongoose");
 const Wishlist = require("../models/wishlist");
 const Product = require("../models/Product");
 
+// Get logged-in user's ID
+const getUserId = (req) => {
+  return req.user?.id || req.user?._id || req.user?.userId;
+};
+
 // GET: Get logged-in user's wishlist
 const getWishlist = async (req, res) => {
   try {
+    const userId = getUserId(req);
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login to access your wishlist",
+      });
+    }
+
     let wishlist = await Wishlist.findOne({
-      user: req.user.id,
+      user: userId,
     }).populate("products");
 
-    // Create an empty wishlist if the user has none
+    // Create wishlist if it does not exist
     if (!wishlist) {
       wishlist = await Wishlist.create({
-        user: req.user.id,
+        user: userId,
         products: [],
       });
     }
@@ -36,8 +50,17 @@ const getWishlist = async (req, res) => {
 // POST: Add product to wishlist
 const addToWishlist = async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { productId } = req.params;
 
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login first",
+      });
+    }
+
+    // Validate product ID
     if (!mongoose.Types.ObjectId.isValid(productId)) {
       return res.status(400).json({
         success: false,
@@ -45,7 +68,7 @@ const addToWishlist = async (req, res) => {
       });
     }
 
-    // Check whether product exists
+    // Check product exists
     const product = await Product.findById(productId);
 
     if (!product) {
@@ -55,14 +78,14 @@ const addToWishlist = async (req, res) => {
       });
     }
 
-    // Find or create user's wishlist
+    // Find or create wishlist
     let wishlist = await Wishlist.findOne({
-      user: req.user.id,
+      user: userId,
     });
 
     if (!wishlist) {
       wishlist = await Wishlist.create({
-        user: req.user.id,
+        user: userId,
         products: [productId],
       });
     } else {
@@ -103,8 +126,17 @@ const addToWishlist = async (req, res) => {
 // DELETE: Remove product from wishlist
 const removeFromWishlist = async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { productId } = req.params;
 
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login first",
+      });
+    }
+
+    // Validate product ID
     if (!mongoose.Types.ObjectId.isValid(productId)) {
       return res.status(400).json({
         success: false,
@@ -113,7 +145,7 @@ const removeFromWishlist = async (req, res) => {
     }
 
     const wishlist = await Wishlist.findOne({
-      user: req.user.id,
+      user: userId,
     });
 
     if (!wishlist) {
@@ -134,6 +166,7 @@ const removeFromWishlist = async (req, res) => {
       });
     }
 
+    // Remove product
     wishlist.products = wishlist.products.filter(
       (id) => id.toString() !== productId
     );
