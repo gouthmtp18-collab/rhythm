@@ -13,6 +13,8 @@ const otpRoutes = require("./routes/otpRoutes");
 const transporter = require("./config/email");
 const adminRoutes = require("./routes/adminRoutes");
 
+const wishlistRoutes = require("./routes/wishlistRoutes");
+
 const app = express();
 
 // Email connection
@@ -54,6 +56,8 @@ app.use("/api/products", productRoutes);
 
 // OTP routes
 app.use("/api/auth", otpRoutes);
+
+app.use("/api/wishlist", wishlistRoutes);
 
 // Start server
 const PORT = process.env.PORT || 5000;
