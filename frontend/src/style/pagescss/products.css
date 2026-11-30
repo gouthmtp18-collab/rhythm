@@ -960,3 +960,153 @@ button.rhythm-product-wishlist-button.wishlisted svg {
     height: 20px !important;
   }
 }
+
+
+/* Remove the white round background */
+button.rhythm-product-wishlist-button,
+button.rhythm-product-wishlist-button.wishlisted {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Keep only the heart outline */
+button.rhythm-product-wishlist-button svg {
+  stroke: #111111 !important;
+  fill: transparent !important;
+}
+
+/* Hover */
+button.rhythm-product-wishlist-button:hover {
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: scale(1.1) !important;
+}
+
+/* Filled red heart when wishlisted */
+button.rhythm-product-wishlist-button.wishlisted svg {
+  stroke: #ff3158 !important;
+  fill: #ff3158 !important;
+}
+
+/* =========================================
+   PRODUCT IMAGE FRAME
+========================================= */
+
+.rhythm-product-card-image {
+  position: relative;
+
+  width: 100%;
+  height: 375px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+  box-sizing: border-box;
+
+  overflow: hidden;
+  background: #1c1c20;
+}
+
+/* Product guitar image */
+.rhythm-product-card-image img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  max-width: 100%;
+  max-height: 100%;
+
+  object-fit: contain;
+  object-position: center;
+
+  margin: 0;
+}
+
+/* =========================================
+   WISHLIST HEART
+========================================= */
+
+button.rhythm-product-wishlist-button {
+  position: absolute !important;
+
+  top: 18px !important;
+  right: 18px !important;
+  left: auto !important;
+
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+
+  padding: 0 !important;
+  margin: 0 !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+
+  color: #111111 !important;
+
+  cursor: pointer !important;
+  z-index: 10 !important;
+
+  appearance: none !important;
+  -webkit-appearance: none !important;
+
+  transition: transform 0.2s ease !important;
+}
+
+/* Heart outline */
+button.rhythm-product-wishlist-button svg {
+  width: 24px !important;
+  height: 24px !important;
+
+  stroke: #111111 !important;
+  stroke-width: 2.2 !important;
+
+  fill: transparent !important;
+}
+
+/* Heart hover */
+button.rhythm-product-wishlist-button:hover {
+  background: transparent !important;
+  box-shadow: none !important;
+
+  transform: scale(1.12) !important;
+}
+
+/* Wishlisted heart */
+button.rhythm-product-wishlist-button.wishlisted {
+  background: transparent !important;
+  color: #ff3158 !important;
+}
+
+button.rhythm-product-wishlist-button.wishlisted svg {
+  fill: #ff3158 !important;
+  stroke: #ff3158 !important;
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 480px) {
+  .rhythm-product-card-image {
+    height: 300px;
+    padding: 15px;
+  }
+
+  button.rhythm-product-wishlist-button {
+    top: 12px !important;
+    right: 12px !important;
+  }
+}
