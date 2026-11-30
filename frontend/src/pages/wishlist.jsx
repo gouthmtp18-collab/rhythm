@@ -134,23 +134,27 @@ function Wishlist() {
 
   // Navigate to product details
  
+
 const handleProductClick = (item) => {
-  // Get the actual product from the wishlist item
   const product = item.product || item;
 
-  // Use the product ID, not the wishlist item's ID
   const productId =
     product._id ||
     product.id ||
     item.productId;
 
   if (!productId) {
-    console.error("Product ID not found:", item);
+    console.error("Product ID missing:", item);
     return;
   }
 
-  navigate(`/product/${productId}`);
+  navigate(`/product/${productId}`, {
+    state: {
+      product: product,
+    },
+  });
 };
+
 
   // Add product to cart
   const handleAddToCart = async (product) => {
