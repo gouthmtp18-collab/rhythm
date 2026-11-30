@@ -1167,3 +1167,78 @@ button.rhythm-product-wishlist-button:hover {
   }
 }
 
+/* =====================================
+   PRODUCT IMAGE SIZE FIX
+===================================== */
+
+.rhythm-product-card-image {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #f3f3f3;
+  overflow: hidden;
+}
+
+/* Make the product image larger */
+.rhythm-product-card-image img {
+  display: block !important;
+
+  width: 86% !important;
+  height: 88% !important;
+
+  max-width: 100% !important;
+  max-height: 100% !important;
+
+  object-fit: contain !important;
+  object-position: center !important;
+
+  margin: 0 auto !important;
+}
+
+/* =====================================
+   KEEP HEART IN WHITE CIRCLE
+===================================== */
+
+button.rhythm-product-wishlist-button {
+  position: absolute !important;
+
+  top: 18px !important;
+  right: 18px !important;
+
+  width: 42px !important;
+  height: 42px !important;
+
+  min-width: 42px !important;
+  min-height: 42px !important;
+
+  padding: 0 !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  background: #ffffff !important;
+  border: none !important;
+  border-radius: 50% !important;
+
+  box-shadow: none !important;
+  z-index: 10 !important;
+}
+
+/* Heart outline */
+button.rhythm-product-wishlist-button svg {
+  width: 22px !important;
+  height: 22px !important;
+
+  stroke: #222222 !important;
+  fill: transparent !important;
+}
+
+/* Filled when wishlisted */
+button.rhythm-product-wishlist-button.wishlisted svg {
+  stroke: #ff3158 !important;
+  fill: #ff3158 !important;
+}
+
