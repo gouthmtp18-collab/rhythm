@@ -371,6 +371,34 @@ const handleWishlist = async (product) => {
                     {String(index + 1).padStart(2, "0")}
                   </span>
 
+<button
+  className={`rhythm-product-wishlist-button ${
+    wishlistIds.includes(String(product._id))
+      ? "wishlisted"
+      : ""
+  }`}
+  onClick={(event) => {
+    event.stopPropagation();
+    handleWishlist(product);
+  }}
+  disabled={wishlistLoading[String(product._id)]}
+  aria-label={
+    wishlistIds.includes(String(product._id))
+      ? "Remove from wishlist"
+      : "Add to wishlist"
+  }
+>
+  <Heart
+    size={22}
+    fill={
+      wishlistIds.includes(String(product._id))
+        ? "currentColor"
+        : "none"
+    }
+  />
+</button>
+
+
                   <img
                     src={product.image}
                     alt={product.name}

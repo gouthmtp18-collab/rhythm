@@ -711,4 +711,51 @@
   .rhythm-products-bottom-banner h2 {
     font-size: 32px;
   }
+
+
+
+/* Wishlist heart button */
+.rhythm-product-card-image {
+  position: relative;
+}
+
+.rhythm-product-wishlist-button {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  z-index: 5;
+
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+
+  background: rgba(20, 20, 20, 0.85);
+  color: white;
+
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.rhythm-product-wishlist-button:hover {
+  color: #ff5145;
+  border-color: #ff5145;
+  transform: scale(1.08);
+}
+
+.rhythm-product-wishlist-button.wishlisted {
+  color: #ff5145;
+  border-color: #ff5145;
+}
+
+.rhythm-product-wishlist-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 }
