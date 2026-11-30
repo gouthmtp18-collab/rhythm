@@ -22,15 +22,15 @@ const UserSchema = new mongoose.Schema(
       required: true,
     },
 
+    password: {
+      type: String,
+      required: true,
+    },
+
     // User profile photo URL
     profileImage: {
       type: String,
       default: "",
-    },
-
-    password: {
-      type: String,
-      required: true,
     },
 
     // User role: user or admin
@@ -39,10 +39,6 @@ const UserSchema = new mongoose.Schema(
       enum: ["user", "admin"],
       default: "user",
     },
-    profileImage: {
-  type: String,
-  default: ""
-},
 
     resetPasswordToken: {
       type: String,
