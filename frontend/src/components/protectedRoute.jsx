@@ -5,17 +5,12 @@ import { Navigate, Outlet } from "react-router-dom";
 function ProtectedRoute() {
   const token = localStorage.getItem("rhythm-token");
 
-  console.log("ProtectedRoute is running");
-  console.log("Token:", token);
-
+  // If token is missing, redirect to login
   if (!token) {
-    console.log("No token found - redirecting to login");
-
     return <Navigate to="/login" replace />;
   }
 
-  console.log("Token found - allowing access");
-
+  // Token exists; allow the route to render
   return <Outlet />;
 }
 
