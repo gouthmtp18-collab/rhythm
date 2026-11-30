@@ -19,6 +19,7 @@ import Products from "./pages/products";
 import Cart from "./pages/cart";
 import ProductDetails from "./pages/productDetails";
 import UserProfile from "./pages/userProfile";
+import Wishlist from "./pages/wishlist";
 
 // Layout and route protection
 import MainLayout from "./components/MainLayout";
@@ -122,7 +123,10 @@ function App() {
               path="/cart"
               element={<Cart />}
             />
-
+             <Route
+               path="/wishlist"
+               element={<Wishlist />}
+               />
             <Route
               path="/profile"
               element={<UserProfile />}
