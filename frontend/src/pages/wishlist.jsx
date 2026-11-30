@@ -25,7 +25,7 @@ function Wishlist() {
 
   // Get JWT token and create authentication headers
   const getAuthHeaders = () => {
-    const token = localStorage.getItem("token");
+    const token = localStorage.setItem("rhythm-token");
 
     return {
       "Content-Type": "application/json",
