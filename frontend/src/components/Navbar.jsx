@@ -25,15 +25,56 @@ const [search, setSearch] = useState("");
 const [searchOpen, setSearchOpen] = useState(false);
 
 useEffect(() => {
-  const loadProfileImage = () => {
+  const loadProfileImage = async () => {
+    const token = localStorage.getItem("rhythm-token");
+
+    let savedUser = {};
+
     try {
-      const savedUser = JSON.parse(
+      savedUser = JSON.parse(
         localStorage.getItem("rhythm-user") || "{}"
       );
 
       setProfileImage(savedUser.profileImage || "");
     } catch (error) {
+      console.error("Error loading saved user:", error);
+    }
+
+    if (!token) {
       setProfileImage("");
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/auth/profile",
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        return;
+      }
+
+      const data = await response.json();
+
+      if (data.success && data.user) {
+        setProfileImage(data.user.profileImage || "");
+
+        localStorage.setItem(
+          "rhythm-user",
+          JSON.stringify({
+            ...savedUser,
+            ...data.user,
+          })
+        );
+      }
+    } catch (error) {
+      console.error("Navbar profile error:", error);
     }
   };
 
@@ -45,6 +86,7 @@ useEffect(() => {
     window.removeEventListener("profileUpdated", loadProfileImage);
   };
 }, []);
+
 
   // Get cart items from CartContext
   const { cartItems } = useCart();
