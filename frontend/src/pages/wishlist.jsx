@@ -23,59 +23,68 @@ function Wishlist() {
 
   const API_URL = "http://localhost:5000/api";
 
-  // Get JWT token and create authentication headers
+  // Authentication headers
   const getAuthHeaders = () => {
-  const token = localStorage.getItem("rhythm-token");
+    const token = localStorage.getItem("rhythm-token");
 
-  if (!token) {
-    throw new Error("Please login to access your wishlist");
-  }
+    if (!token) {
+      throw new Error("Please login to access your wishlist");
+    }
 
-  return {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${token}`,
+    return {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    };
   };
-};
 
-  // Get wishlist products
-  
-const fetchWishlist = async () => {
-  try {
-    setLoading(true);
-    setError("");
+  // Fetch wishlist products
+  const fetchWishlist = async () => {
+    try {
+      setLoading(true);
+      setError("");
 
-    const headers = getAuthHeaders();
+      const token = localStorage.getItem("rhythm-token");
 
-    const response = await fetch(`${API_URL}/wishlist`, {
-      method: "GET",
-      headers,
-    });
+      // Check token
+      if (!token) {
+        navigate("/login", { replace: true });
+        return;
+      }
 
-    const data = await response.json();
+      const response = await fetch(`${API_URL}/wishlist`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-    if (response.status === 401) {
-      localStorage.removeItem("rhythm-token");
-      localStorage.removeItem("rhythm-user");
+      const data = await response.json();
 
-      navigate("/login", { replace: true });
-      return;
+      // Invalid or expired token
+      if (response.status === 401) {
+        localStorage.removeItem("rhythm-token");
+        localStorage.removeItem("rhythm-user");
+
+        navigate("/login", { replace: true });
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Failed to load wishlist"
+        );
+      }
+
+      setWishlist(data.wishlist || data.products || []);
+    } catch (err) {
+      setError(err.message || "Something went wrong");
+    } finally {
+      setLoading(false);
     }
+  };
 
-    if (!response.ok) {
-      throw new Error(
-        data.message || "Failed to load wishlist"
-      );
-    }
-
-    setWishlist(data.wishlist || data.products || []);
-  } catch (err) {
-    setError(err.message || "Something went wrong");
-  } finally {
-    setLoading(false);
-  }
-};
-
-
+  // Load wishlist when page opens
   useEffect(() => {
     fetchWishlist();
   }, []);
@@ -95,10 +104,21 @@ const fetchWishlist = async () => {
 
       const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to remove product");
+      if (response.status === 401) {
+        localStorage.removeItem("rhythm-token");
+        localStorage.removeItem("rhythm-user");
+
+        navigate("/login", { replace: true });
+        return;
       }
 
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Failed to remove product"
+        );
+      }
+
+      // Remove product from frontend state
       setWishlist((prev) =>
         prev.filter(
           (product) =>
@@ -131,8 +151,18 @@ const fetchWishlist = async () => {
 
       const data = await response.json();
 
+      if (response.status === 401) {
+        localStorage.removeItem("rhythm-token");
+        localStorage.removeItem("rhythm-user");
+
+        navigate("/login", { replace: true });
+        return;
+      }
+
       if (!response.ok) {
-        throw new Error(data.message || "Failed to add to cart");
+        throw new Error(
+          data.message || "Failed to add to cart"
+        );
       }
 
       alert("Product added to cart!");
@@ -146,6 +176,7 @@ const fetchWishlist = async () => {
     return (
       <div className="wishlist-loading">
         <Loader2 className="wishlist-loader" size={40} />
+
         <p>Loading your wishlist...</p>
       </div>
     );
@@ -183,6 +214,7 @@ const fetchWishlist = async () => {
         </button>
 
         <div className="wishlist-title-section">
+
           <div className="wishlist-title-icon">
             <Heart size={28} fill="currentColor" />
           </div>
@@ -196,6 +228,7 @@ const fetchWishlist = async () => {
               Your favorite products, all in one place.
             </p>
           </div>
+
         </div>
 
         <div className="wishlist-count">
@@ -206,6 +239,7 @@ const fetchWishlist = async () => {
 
       {/* Wishlist Products */}
       {wishlist.length > 0 ? (
+
         <div className="wishlist-content">
 
           <div className="wishlist-products">
@@ -224,6 +258,7 @@ const fetchWishlist = async () => {
                     handleProductClick(product._id)
                   }
                 >
+
                   <img
                     src={
                       product.image ||
@@ -238,8 +273,10 @@ const fetchWishlist = async () => {
                       size={14}
                       fill="currentColor"
                     />
+
                     SAVED
                   </span>
+
                 </div>
 
                 {/* Product Information */}
@@ -263,11 +300,12 @@ const fetchWishlist = async () => {
 
                   <div className="wishlist-product-price">
                     ₹
-                    {Number(product.price || 0).toLocaleString(
-                      "en-IN"
-                    )}
+                    {Number(
+                      product.price || 0
+                    ).toLocaleString("en-IN")}
                   </div>
 
+                  {/* Product Actions */}
                   <div className="wishlist-product-actions">
 
                     <button
@@ -277,6 +315,7 @@ const fetchWishlist = async () => {
                       }
                     >
                       <ShoppingBag size={17} />
+
                       ADD TO CART
                     </button>
 
@@ -290,11 +329,13 @@ const fetchWishlist = async () => {
                       }
                       title="Remove from wishlist"
                     >
+
                       {removingId === product._id ? (
                         <Loader2 size={18} />
                       ) : (
                         <Trash2 size={18} />
                       )}
+
                     </button>
 
                   </div>
@@ -319,12 +360,14 @@ const fetchWishlist = async () => {
               onClick={() => navigate("/products")}
             >
               CONTINUE SHOPPING
+
               <ArrowRight size={18} />
             </button>
 
           </div>
 
         </div>
+
       ) : (
 
         /* Empty Wishlist */
@@ -348,6 +391,7 @@ const fetchWishlist = async () => {
             onClick={() => navigate("/products")}
           >
             EXPLORE PRODUCTS
+
             <ArrowRight size={18} />
           </button>
 
