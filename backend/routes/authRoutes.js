@@ -8,7 +8,8 @@ const {
   login,
   forgotPassword,
   resetPassword,
-  updateProfile
+  updateProfile,
+  getProfile
 } = require("../controller/authController");
 
 const authMiddleware = require("../middleware/authMiddleware");
@@ -24,6 +25,13 @@ router.post("/forgotpassword", forgotPassword);
 
 // Reset Password
 router.post("/reset-password", resetPassword);
+
+// Get logged-in user's profile
+router.get(
+  "/profile",
+  authMiddleware,
+  getProfile
+);
 
 // Update Profile Photo
 router.put(
