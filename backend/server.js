@@ -44,7 +44,12 @@ app.get("/", (req, res) => {
     message: "Backend is working successfully",
   });
 });
-
+app.get("/api/auth/test", (req, res) => {
+  res.json({
+    success: true,
+    message: "Auth test route works"
+  });
+});
 // Authentication routes
 app.use("/api/auth", authRoutes);
 
