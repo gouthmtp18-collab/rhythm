@@ -1,7 +1,10 @@
 
 import React, { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-
+import {
+  useParams,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
 import {
   ShoppingBag,
   ArrowLeft,
@@ -19,7 +22,8 @@ import "../style/pagescss/productDetails.css";
 
 function ProductDetails() {
   const { id } = useParams();
-  const navigate = useNavigate();
+const navigate = useNavigate();
+const location = useLocation();
 
   const { addToCart } = useCart();
 
@@ -30,38 +34,49 @@ function ProductDetails() {
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState("description");
 
-  useEffect(() => {
-    const fetchProduct = async () => {
-      try {
-        setLoading(true);
-        setError("");
+  
+useEffect(() => {
+  // Product passed from Wishlist page
+  const productFromWishlist = location.state?.product;
 
-        const response = await fetch(
-          `http://localhost:5000/api/products/${id}`
+  if (productFromWishlist) {
+    setProduct(productFromWishlist);
+    setLoading(false);
+    setError("");
+    return;
+  }
+
+  // Fetch product when opened directly or refreshed
+  const fetchProduct = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await fetch(
+        `http://localhost:5000/api/products/${id}`
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message || "Product not found"
         );
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-          throw new Error(
-            data.message || "Product not found"
-          );
-        }
-
-        setProduct(data.product);
-      } catch (err) {
-        console.error("Product details error:", err);
-
-        setError(
-          err.message || "Failed to load product"
-        );
-      } finally {
-        setLoading(false);
       }
-    };
 
+      setProduct(data.product);
+    } catch (err) {
+      console.error("Product details error:", err);
+      setError(err.message || "Failed to load product");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (id) {
     fetchProduct();
-  }, [id]);
+  }
+}, [id, location.state]);
 
   const increaseQuantity = () => {
     if (product && quantity < Number(product.stock)) {
