@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
 import {
   Heart,
   ShoppingBag,
@@ -22,6 +23,16 @@ function Wishlist() {
 
   const API_URL = "http://localhost:5000/api";
 
+  // Get JWT token and create authentication headers
+  const getAuthHeaders = () => {
+    const token = localStorage.getItem("token");
+
+    return {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    };
+  };
+
   // Get wishlist products
   const fetchWishlist = async () => {
     try {
@@ -30,10 +41,7 @@ function Wishlist() {
 
       const response = await fetch(`${API_URL}/wishlist`, {
         method: "GET",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: getAuthHeaders(),
       });
 
       const data = await response.json();
@@ -63,10 +71,7 @@ function Wishlist() {
         `${API_URL}/wishlist/${productId}`,
         {
           method: "DELETE",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: getAuthHeaders(),
         }
       );
 
@@ -99,10 +104,7 @@ function Wishlist() {
     try {
       const response = await fetch(`${API_URL}/cart/add`, {
         method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: getAuthHeaders(),
         body: JSON.stringify({
           productId: product._id,
           quantity: 1,
@@ -126,7 +128,6 @@ function Wishlist() {
     return (
       <div className="wishlist-loading">
         <Loader2 className="wishlist-loader" size={40} />
-
         <p>Loading your wishlist...</p>
       </div>
     );
@@ -243,7 +244,10 @@ function Wishlist() {
                   </p>
 
                   <div className="wishlist-product-price">
-                    ₹{Number(product.price || 0).toLocaleString("en-IN")}
+                    ₹
+                    {Number(product.price || 0).toLocaleString(
+                      "en-IN"
+                    )}
                   </div>
 
                   <div className="wishlist-product-actions">
