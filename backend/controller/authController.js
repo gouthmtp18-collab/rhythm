@@ -427,73 +427,131 @@ const getProfile = async (req, res) => {
 
 const updateProfile = async (req, res) => {
   try {
-    const { profileImage } = req.body;
+    const { name, email, phone, profileImage } = req.body;
 
-    if (typeof profileImage !== "string") {
-      return res.status(400).json({
-        success: false,
-        message: "Profile image URL is required"
-      });
-    }
-
-    // Validate Cloudinary URL
-    let imageUrl;
-
-    try {
-      imageUrl = new URL(profileImage);
-    } catch {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid image URL"
-      });
-    }
-
-    if (
-      imageUrl.protocol !== "https:" ||
-      imageUrl.hostname !== "res.cloudinary.com"
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Please upload a valid Cloudinary image"
-      });
-    }
-
-    // Find the logged-in user using JWT
+    // Find the logged-in user
     const user = await User.findById(req.user.id);
-
-    // Update profile image
-    
 
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found"
+        message: "User not found",
       });
     }
 
-    // Update profile image
-    user.profileImage = imageUrl.href;
+    // Update name
+    if (name !== undefined) {
+      if (typeof name !== "string" || !name.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: "Name is required",
+        });
+      }
 
+      user.name = name.trim();
+    }
+
+    // Update email
+    if (email !== undefined) {
+      if (typeof email !== "string" || !email.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: "Email is required",
+        });
+      }
+
+      const normalizedEmail = email.trim().toLowerCase();
+
+      // Check if another user already has this email
+      const existingUser = await User.findOne({
+        email: normalizedEmail,
+        _id: { $ne: user._id },
+      });
+
+      if (existingUser) {
+        return res.status(409).json({
+          success: false,
+          message: "Email already registered",
+        });
+      }
+
+      user.email = normalizedEmail;
+    }
+
+    // Update phone number
+    if (phone !== undefined) {
+      if (typeof phone !== "string") {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid phone number",
+        });
+      }
+
+      user.phone = phone.trim();
+    }
+
+    // Update profile photo if provided
+    if (profileImage !== undefined) {
+      if (typeof profileImage !== "string") {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid profile image URL",
+        });
+      }
+
+      let imageUrl;
+
+      try {
+        imageUrl = new URL(profileImage);
+      } catch {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid image URL",
+        });
+      }
+
+      if (
+        imageUrl.protocol !== "https:" ||
+        imageUrl.hostname !== "res.cloudinary.com"
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Please upload a valid Cloudinary image",
+        });
+      }
+
+      user.profileImage = imageUrl.href;
+    }
+
+    // Save all changes to MongoDB
     await user.save();
 
     return res.status(200).json({
       success: true,
-      message: "Profile photo updated successfully",
+      message: "Profile updated successfully",
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
         phone: user.phone,
-        profileImage: user.profileImage
-      }
+        role: user.role,
+        profileImage: user.profileImage || "",
+      },
     });
-
   } catch (error) {
     console.log("Update Profile Error:", error);
 
+    // Duplicate email error
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "Email already registered",
+      });
+    }
+
     return res.status(500).json({
       success: false,
-      message: "Server error while updating profile"
+      message: "Server error while updating profile",
     });
   }
 };
