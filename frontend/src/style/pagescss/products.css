@@ -714,48 +714,160 @@
 
 
 
-/* Wishlist heart button */
+
+/* =========================================
+   ADIPOLI WISHLIST HEART
+========================================= */
+
 .rhythm-product-card-image {
   position: relative;
 }
 
+/* Heart button */
 .rhythm-product-wishlist-button {
   position: absolute;
-  top: 15px;
-  right: 15px;
+  top: 14px;
+  right: 14px;
   z-index: 5;
 
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: 50%;
 
-  background: rgba(20, 20, 20, 0.85);
-  color: white;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 
+  color: #777;
   cursor: pointer;
-  transition: 0.3s ease;
+
+  box-shadow:
+    0 4px 15px rgba(0, 0, 0, 0.12),
+    0 1px 3px rgba(0, 0, 0, 0.05);
+
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
 }
 
+/* Heart icon */
+.rhythm-product-wishlist-button svg {
+  width: 21px;
+  height: 21px;
+
+  stroke-width: 2;
+  fill: transparent;
+
+  transition:
+    fill 0.25s ease,
+    stroke 0.25s ease,
+    transform 0.3s ease;
+}
+
+/* Hover effect */
 .rhythm-product-wishlist-button:hover {
-  color: #ff5145;
-  border-color: #ff5145;
-  transform: scale(1.08);
+  background: #fff;
+  color: #ff4d6d;
+
+  border-color: rgba(255, 77, 109, 0.35);
+
+  transform: translateY(-3px) scale(1.08);
+
+  box-shadow:
+    0 8px 22px rgba(255, 77, 109, 0.18),
+    0 3px 8px rgba(0, 0, 0, 0.08);
 }
 
+.rhythm-product-wishlist-button:hover svg {
+  transform: scale(1.12);
+}
+
+/* Selected / wishlisted heart */
 .rhythm-product-wishlist-button.wishlisted {
-  color: #ff5145;
-  border-color: #ff5145;
+  color: #fff;
+
+  background: linear-gradient(
+    135deg,
+    #ff6b81 0%,
+    #ff3158 55%,
+    #ed1745 100%
+  );
+
+  border-color: transparent;
+
+  box-shadow:
+    0 5px 16px rgba(255, 49, 88, 0.32),
+    0 0 0 4px rgba(255, 49, 88, 0.08);
 }
 
-.rhythm-product-wishlist-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+/* Fill the heart when selected */
+.rhythm-product-wishlist-button.wishlisted svg {
+  fill: #fff;
+  stroke: #fff;
+
+  animation: rhythm-heart-pop 0.35s ease;
 }
+
+/* Selected heart hover */
+.rhythm-product-wishlist-button.wishlisted:hover {
+  background: linear-gradient(
+    135deg,
+    #ff8295,
+    #ff1748
+  );
+
+  transform: translateY(-3px) scale(1.1);
+
+  box-shadow:
+    0 8px 24px rgba(255, 49, 88, 0.4),
+    0 0 0 5px rgba(255, 49, 88, 0.08);
+}
+
+/* Heart pop animation */
+@keyframes rhythm-heart-pop {
+  0% {
+    transform: scale(0.65);
+  }
+
+  55% {
+    transform: scale(1.3);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Keyboard accessibility */
+.rhythm-product-wishlist-button:focus-visible {
+  outline: 3px solid rgba(255, 49, 88, 0.45);
+  outline-offset: 3px;
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .rhythm-product-wishlist-button {
+    top: 10px;
+    right: 10px;
+
+    width: 38px;
+    height: 38px;
+  }
+
+  .rhythm-product-wishlist-button svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+
 
 }
