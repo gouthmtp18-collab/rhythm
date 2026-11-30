@@ -90,16 +90,41 @@ const createCroppedImage = (imageSrc, pixelCrop) => {
 
   // Load logged-in user information
 
+
 useEffect(() => {
   const loadProfile = async () => {
-    try {
-      const token = localStorage.getItem("rhythm-token");
+    // First load cached user details so the name/email
+    // do not disappear while the API request is running.
+    const savedUser = localStorage.getItem("rhythm-user");
 
-      if (!token) {
-        navigate("/login");
-        return;
+    if (savedUser) {
+      try {
+        const cachedUser = JSON.parse(savedUser);
+
+        setUser((prev) => ({
+          ...prev,
+          ...cachedUser,
+        }));
+
+        setForm({
+          name: cachedUser.name || "",
+          email: cachedUser.email || "",
+          phone: cachedUser.phone || "",
+        });
+      } catch (error) {
+        console.error("Invalid saved user data:", error);
       }
+    }
 
+    // Fetch latest profile data from backend
+    const token = localStorage.getItem("rhythm-token");
+
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
+    try {
       const response = await fetch(
         "http://localhost:5000/api/auth/profile",
         {
@@ -115,17 +140,29 @@ useEffect(() => {
       console.log("PROFILE API RESPONSE:", data);
 
       if (!response.ok) {
-        throw new Error(data.message || "Failed to load profile");
+        throw new Error(
+          data.message || "Failed to load profile"
+        );
+      }
+
+      // Backend should return { success: true, user: {...} }
+      const profile = data.user;
+
+      if (!profile) {
+        console.error(
+          "Profile API did not return data.user:",
+          data
+        );
+        return;
       }
 
       const loadedUser = {
-        name: data.user.name || "",
-        email: data.user.email || "",
-        phone: data.user.phone || "",
-        profileImage: data.user.profileImage || "",
+        name: profile.name || "",
+        email: profile.email || "",
+        phone: profile.phone || "",
+        profileImage: profile.profileImage || "",
       };
 
-      // Update React state
       setUser(loadedUser);
 
       setForm({
@@ -134,7 +171,6 @@ useEffect(() => {
         phone: loadedUser.phone,
       });
 
-      // Save user data in localStorage
       localStorage.setItem(
         "rhythm-user",
         JSON.stringify(loadedUser)
@@ -147,6 +183,7 @@ useEffect(() => {
 
   loadProfile();
 }, [navigate]);
+
 
   // Handle input changes
   const handleChange = (e) => {
