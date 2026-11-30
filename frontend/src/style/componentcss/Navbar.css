@@ -1,0 +1,347 @@
+
+/* =========================================
+   RHYTHM PREMIUM NAVBAR
+========================================= */
+
+.rhythm-navbar {
+  width: 100%;
+  height: 85px;
+  padding: 0 6%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  background: #080808;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+/* LOGO */
+
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  text-decoration: none;
+  color: #ffffff;
+}
+
+.navbar-logo-icon {
+  width: 44px;
+  height: 44px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #ff5145;
+  color: #ffffff;
+
+  border-radius: 12px;
+}
+
+.navbar-logo span {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 2px;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.navbar-logo small {
+  margin-top: 3px;
+
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+
+  color: #888888;
+}
+
+/* NAVIGATION LINKS */
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+}
+
+.nav-link {
+  color: #a5a5a5;
+  text-decoration: none;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  transition: color 0.3s ease;
+}
+
+.nav-link:hover,
+.nav-link.active-link {
+  color: #ff5145;
+}
+
+/* NAVBAR ACTIONS */
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.navbar-icon {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #ffffff;
+  text-decoration: none;
+
+  transition: color 0.3s ease;
+}
+
+.navbar-icon:hover {
+  color: #ff5145;
+}
+
+/* CART COUNT */
+
+.cart-count {
+  position: absolute;
+  top: -9px;
+  right: -10px;
+
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #ff5145;
+  color: #ffffff;
+
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* MOBILE MENU BUTTON */
+
+.mobile-menu-btn {
+  display: none;
+
+  background: transparent;
+  border: none;
+
+  color: #ffffff;
+  cursor: pointer;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1024px) {
+  .rhythm-navbar {
+    padding: 0 4%;
+  }
+
+  .navbar-links {
+    gap: 22px;
+  }
+
+  .navbar-actions {
+    gap: 16px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 768px) {
+  .rhythm-navbar {
+    height: 75px;
+    padding: 0 5%;
+  }
+
+  .navbar-logo span {
+    font-size: 19px;
+  }
+
+  .navbar-logo-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .navbar-links {
+    position: absolute;
+    top: 75px;
+    left: 0;
+
+    width: 100%;
+    padding: 25px 5%;
+
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+
+    background: #101010;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .navbar-links.active {
+    display: flex;
+  }
+
+  .nav-link {
+    font-size: 15px;
+  }
+
+  .navbar-actions {
+    gap: 15px;
+  }
+
+  .navbar-actions .navbar-icon:nth-child(1) {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 480px) {
+  .navbar-logo {
+    gap: 8px;
+  }
+
+  .navbar-logo span {
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+
+  .navbar-logo small {
+    font-size: 7px;
+  }
+
+  .navbar-logo-icon {
+    width: 35px;
+    height: 35px;
+  }
+
+  .navbar-actions {
+    gap: 12px;
+  }
+
+/* =========================================
+   NAVBAR USER PROFILE PHOTO
+========================================= */
+
+.navbar-profile-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.navbar-profile-photo {
+  width: 32px;
+  height: 32px;
+
+  display: block;
+  border-radius: 50%;
+
+  object-fit: cover;
+  object-position: center;
+
+  border: 2px solid #ff5145;
+
+  transition: transform 0.2s ease;
+}
+
+.navbar-profile-photo:hover {
+  transform: scale(1.08);
+}
+
+@media (max-width: 768px) {
+  .navbar-profile-photo {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* Fix search button background */
+.navbar-search-container .navbar-icon {
+  background: transparent !important;
+  border: none !important;
+  color: #ffffff;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+/* Remove white background from search input buttons */
+.navbar-search-container button {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Search icon hover effect */
+.navbar-search-container .navbar-icon:hover {
+  color: #ff5145;
+}
+
+
+.navbar-search-container .navbar-search-toggle {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+
+  background-color: transparent !important;
+  background: transparent !important;
+
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+
+  color: white;
+  padding: 8px;
+  margin: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.navbar-search-container .navbar-search-toggle svg {
+  color: white;
+  background: transparent;
+}
+
+.navbar-search-container .navbar-search-toggle:hover {
+  color: #ff5145;
+}
+
+}
