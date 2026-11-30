@@ -1,6 +1,6 @@
 
 /* ========================================
-   RHYTHM CHECKOUT PAGE
+   RHYTHM FLIPKART-INSPIRED CHECKOUT
 ======================================== */
 
 .rhythm-checkout-page {
@@ -10,17 +10,16 @@
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* ========================================
-   HEADER
-======================================== */
+/* HEADER */
 
 .rhythm-checkout-header {
-  height: 65px;
-  padding: 0 4%;
+  height: 70px;
+  padding: 0 5%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #242424;
+  background: #0d0d0f;
+  border-bottom: 1px solid #252525;
 }
 
 .rhythm-checkout-logo {
@@ -36,92 +35,139 @@
   cursor: pointer;
 }
 
-.rhythm-checkout-continue {
-  background: transparent;
-  border: none;
-  color: #eeeeee;
-  font-size: 14px;
-  cursor: pointer;
-  transition: color 0.2s ease;
+.rhythm-checkout-header-secure {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #a4a4ad;
+  font-size: 13px;
 }
 
-.rhythm-checkout-continue:hover {
-  color: #ff5145;
-}
-
-/* ========================================
-   MAIN CONTAINER
-======================================== */
+/* MAIN */
 
 .rhythm-checkout-container {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 65px 25px 90px;
+  padding: 45px 25px 80px;
 }
 
-.rhythm-checkout-heading {
+.rhythm-checkout-title {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 25px;
-  margin-bottom: 45px;
+  margin-bottom: 35px;
 }
 
-.rhythm-checkout-eyebrow {
-  margin: 0 0 15px;
+.rhythm-checkout-title p {
+  margin: 0 0 12px;
   color: #ff5145;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 3px;
 }
 
-.rhythm-checkout-heading h1 {
+.rhythm-checkout-title h1 {
   margin: 0;
-  font-size: clamp(36px, 5vw, 54px);
+  font-size: 42px;
   font-weight: 800;
-  letter-spacing: -2px;
+  letter-spacing: -1.5px;
 }
 
-.rhythm-checkout-subtitle {
-  margin: 12px 0 0;
-  color: #8e8e96;
-  font-size: 14px;
+.rhythm-checkout-title > span {
+  color: #a5a5ad;
+  font-size: 12px;
 }
 
-.rhythm-checkout-secure {
+/* CHECKOUT PROGRESS */
+
+.rhythm-checkout-steps {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: #a5a5ad;
-  font-size: 13px;
+  margin-bottom: 30px;
+  padding: 20px 25px;
+  background: #141414;
+  border: 1px solid #292929;
+  border-radius: 8px;
 }
 
-/* ========================================
-   CHECKOUT LAYOUT
-======================================== */
+.rhythm-checkout-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  color: #777780;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: default;
+}
+
+.rhythm-checkout-step.active {
+  color: #ff5145;
+}
+
+.rhythm-checkout-step.completed {
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.rhythm-checkout-step-number {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #222225;
+  border: 1px solid #37373b;
+  border-radius: 50%;
+  color: #888890;
+}
+
+.rhythm-checkout-step.active .rhythm-checkout-step-number {
+  background: #ff5145;
+  border-color: #ff5145;
+  color: #ffffff;
+}
+
+.rhythm-checkout-step.completed .rhythm-checkout-step-number {
+  background: #1c3428;
+  border-color: #2e6545;
+  color: #43d98b;
+}
+
+.rhythm-checkout-step-line {
+  height: 1px;
+  flex: 1;
+  min-width: 20px;
+  margin: 0 20px;
+  background: #353535;
+}
+
+.rhythm-checkout-step-line.completed {
+  background: #ff5145;
+}
+
+/* CHECKOUT GRID */
 
 .rhythm-checkout-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 350px;
+  grid-template-columns: minmax(0, 1fr) 340px;
   align-items: start;
-  gap: 35px;
+  gap: 25px;
 }
 
-.rhythm-checkout-form-column {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+.rhythm-checkout-main {
+  min-width: 0;
 }
 
-/* ========================================
-   CHECKOUT CARDS
-======================================== */
+/* CHECKOUT CARD */
 
 .rhythm-checkout-card {
   padding: 28px;
   background: #141414;
   border: 1px solid #292929;
-  border-radius: 14px;
+  border-radius: 8px;
 }
 
 .rhythm-checkout-card-heading {
@@ -131,46 +177,38 @@
   margin-bottom: 28px;
 }
 
-.rhythm-checkout-step {
-  width: 36px;
-  height: 36px;
+.rhythm-checkout-card-number {
+  width: 35px;
+  height: 35px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: #2a1716;
-  border: 1px solid #4b2523;
-  border-radius: 8px;
-  color: #ff5145;
-  font-size: 12px;
+  background: #ff5145;
+  border-radius: 4px;
+  color: #ffffff;
+  font-size: 14px;
   font-weight: 700;
 }
 
 .rhythm-checkout-card-heading h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 700;
 }
 
 .rhythm-checkout-card-heading p {
   margin: 7px 0 0;
-  color: #888890;
+  color: #85858d;
   font-size: 13px;
 }
 
-.rhythm-checkout-card-heading > svg {
-  margin-left: auto;
-  color: #ff5145;
-}
-
-/* ========================================
-   FORM FIELDS
-======================================== */
+/* ADDRESS FORM */
 
 .rhythm-checkout-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px 18px;
+  gap: 20px;
 }
 
 .rhythm-checkout-field {
@@ -185,7 +223,7 @@
 }
 
 .rhythm-checkout-field label {
-  color: #d8d8dc;
+  color: #d7d7dc;
   font-size: 13px;
   font-weight: 600;
 }
@@ -194,10 +232,10 @@
 .rhythm-checkout-field textarea {
   width: 100%;
   box-sizing: border-box;
-  padding: 14px 15px;
+  padding: 14px;
   background: #0c0c0e;
   border: 1px solid #303034;
-  border-radius: 8px;
+  border-radius: 5px;
   color: #ffffff;
   font-family: inherit;
   font-size: 14px;
@@ -207,7 +245,7 @@
 
 .rhythm-checkout-field input::placeholder,
 .rhythm-checkout-field textarea::placeholder {
-  color: #65656d;
+  color: #686870;
 }
 
 .rhythm-checkout-field input:focus,
@@ -217,295 +255,325 @@
 
 .rhythm-checkout-field textarea {
   resize: vertical;
-  min-height: 95px;
 }
 
-/* ========================================
-   PAYMENT OPTIONS
-======================================== */
+/* ADDRESS PREVIEW */
+
+.rhythm-checkout-address-preview {
+  position: relative;
+  margin-bottom: 25px;
+  padding: 20px;
+  background: #0c0c0e;
+  border: 1px solid #303034;
+  border-radius: 6px;
+}
+
+.rhythm-checkout-address-preview > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rhythm-checkout-address-preview svg {
+  color: #ff5145;
+}
+
+.rhythm-checkout-address-preview strong {
+  font-size: 13px;
+}
+
+.rhythm-checkout-address-preview span {
+  color: #b8b8c0;
+  font-size: 13px;
+}
+
+.rhythm-checkout-address-preview p {
+  margin: 12px 0 8px;
+  color: #a5a5ad;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.rhythm-checkout-address-preview button {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  background: transparent;
+  border: none;
+  color: #ff5145;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ORDER PRODUCTS */
+
+.rhythm-checkout-product-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.rhythm-checkout-product {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #292929;
+}
+
+.rhythm-checkout-product-image {
+  width: 100px;
+  height: 100px;
+  flex-shrink: 0;
+  padding: 8px;
+  background: #ffffff;
+  border-radius: 5px;
+}
+
+.rhythm-checkout-product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.rhythm-checkout-product-info {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.rhythm-checkout-product-info h3 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.rhythm-checkout-product-info p {
+  margin: 0;
+  color: #ff5145;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.rhythm-checkout-product-info span {
+  color: #a5a5ad;
+  font-size: 12px;
+}
+
+.rhythm-checkout-product-info strong {
+  margin-top: 4px;
+  color: #ffffff;
+  font-size: 16px;
+}
+
+/* DELIVERY */
+
+.rhythm-checkout-delivery {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 0;
+  border-bottom: 1px solid #292929;
+}
+
+.rhythm-checkout-delivery svg {
+  color: #ff5145;
+}
+
+.rhythm-checkout-delivery span {
+  color: #a5a5ad;
+  font-size: 13px;
+}
+
+.rhythm-checkout-delivery strong {
+  margin-left: auto;
+  color: #43d98b;
+  font-size: 13px;
+}
+
+/* PAYMENT */
 
 .rhythm-checkout-payment-options {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 15px;
 }
 
 .rhythm-checkout-payment-option {
   display: flex;
   align-items: center;
   gap: 15px;
-  padding: 18px;
+  padding: 20px;
   background: #0c0c0e;
   border: 1px solid #303034;
-  border-radius: 10px;
+  border-radius: 6px;
   cursor: pointer;
-  transition: border-color 0.2s ease,
-    background 0.2s ease;
+  transition: border-color 0.2s ease;
 }
 
 .rhythm-checkout-payment-option.selected {
-  background: #211312;
   border-color: #ff5145;
+  background: #211312;
 }
 
 .rhythm-checkout-payment-option input {
   accent-color: #ff5145;
-  cursor: pointer;
 }
 
-.rhythm-checkout-payment-option > svg {
+.rhythm-checkout-payment-option svg {
   color: #ff5145;
-  flex-shrink: 0;
 }
 
 .rhythm-checkout-payment-option div {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .rhythm-checkout-payment-option strong {
-  color: #ffffff;
   font-size: 14px;
 }
 
-.rhythm-checkout-payment-option span {
+.rhythm-checkout-payment-option p {
+  margin: 0;
   color: #85858d;
   font-size: 12px;
 }
 
-/* ========================================
-   ORDER SUMMARY
-======================================== */
+/* PRICE DETAILS */
 
-.rhythm-checkout-summary {
+.rhythm-checkout-price-card {
   position: sticky;
   top: 25px;
-  padding: 28px;
+  padding: 25px;
   background: #141414;
   border: 1px solid #292929;
-  border-radius: 14px;
+  border-radius: 8px;
 }
 
-.rhythm-checkout-summary h2 {
-  margin: 0;
-  font-size: 22px;
-}
-
-.rhythm-checkout-items-count {
-  margin: 9px 0 25px;
-  color: #888890;
-  font-size: 13px;
-}
-
-/* ========================================
-   ORDER ITEMS
-======================================== */
-
-.rhythm-checkout-items {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  max-height: 320px;
-  overflow-y: auto;
-  padding-right: 4px;
-}
-
-.rhythm-checkout-item {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-
-.rhythm-checkout-item-image {
-  position: relative;
-  width: 65px;
-  height: 65px;
-  flex-shrink: 0;
-  padding: 5px;
-  background: #ffffff;
-  border-radius: 7px;
-}
-
-.rhythm-checkout-item-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.rhythm-checkout-item-image span {
-  position: absolute;
-  top: -7px;
-  right: -7px;
-  width: 21px;
-  height: 21px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #ff5145;
-  border-radius: 50%;
+.rhythm-checkout-price-card h2 {
+  margin: 0 0 25px;
   color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 20px;
 }
 
-.rhythm-checkout-item-info {
-  min-width: 0;
-  flex: 1;
-}
-
-.rhythm-checkout-item-info strong {
-  display: block;
-  color: #ffffff;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.rhythm-checkout-item-info span {
-  display: block;
-  margin-top: 4px;
-  color: #85858d;
-  font-size: 12px;
-}
-
-.rhythm-checkout-item-info p {
-  margin: 7px 0 0;
-  color: #ff5145;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-/* ========================================
-   SUMMARY TOTALS
-======================================== */
-
-.rhythm-checkout-summary-lines {
-  display: flex;
-  flex-direction: column;
-  gap: 17px;
-  margin-top: 25px;
-  padding: 22px 0;
-  border-top: 1px solid #303034;
-}
-
-.rhythm-checkout-summary-lines div {
+.rhythm-checkout-price-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 15px;
+  margin-bottom: 20px;
 }
 
-.rhythm-checkout-summary-lines span {
+.rhythm-checkout-price-row span {
   color: #a5a5ad;
   font-size: 13px;
 }
 
-.rhythm-checkout-summary-lines strong {
+.rhythm-checkout-price-row strong {
   color: #ffffff;
   font-size: 13px;
 }
 
-.rhythm-checkout-summary-lines .rhythm-checkout-free {
+.rhythm-checkout-price-row .rhythm-checkout-free {
   color: #43d98b;
 }
 
-.rhythm-checkout-total {
+.rhythm-checkout-price-total {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 15px;
+  margin-top: 25px;
   padding-top: 22px;
-  border-top: 1px solid #303034;
+  border-top: 1px dashed #414141;
 }
 
-.rhythm-checkout-total span {
+.rhythm-checkout-price-total span {
   color: #ffffff;
   font-size: 15px;
   font-weight: 700;
 }
 
-.rhythm-checkout-total strong {
+.rhythm-checkout-price-total strong {
   color: #ff5145;
-  font-size: 25px;
+  font-size: 23px;
   font-weight: 800;
 }
 
-/* ========================================
-   PLACE ORDER BUTTON
-======================================== */
+.rhythm-checkout-savings {
+  margin: 20px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid #292929;
+  color: #43d98b;
+  font-size: 12px;
+  line-height: 1.5;
+}
 
-.rhythm-checkout-primary-button {
-  width: 100%;
-  min-height: 54px;
+/* ACTION BUTTONS */
+
+.rhythm-checkout-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: 30px;
+}
+
+.rhythm-checkout-button {
+  min-height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  margin-top: 25px;
-  background: #ff443a;
+  gap: 10px;
+  padding: 0 25px;
+  background: #ff5145;
   border: none;
-  border-radius: 9px;
+  border-radius: 5px;
   color: #ffffff;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s ease,
-    transform 0.2s ease;
+  transition: background 0.2s ease;
 }
 
-.rhythm-checkout-primary-button:hover {
-  background: #e9362e;
-  transform: translateY(-1px);
+.rhythm-checkout-button:hover {
+  background: #e83d32;
 }
 
-.rhythm-checkout-secure-note {
+.rhythm-checkout-back {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 7px;
-  margin: 17px 0 0;
-  color: #777780;
-  font-size: 11px;
-}
-
-.rhythm-checkout-back-button {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   gap: 8px;
-  margin-top: 22px;
-  padding-top: 20px;
   background: transparent;
   border: none;
-  border-top: 1px solid #303034;
   color: #a5a5ad;
   font-size: 13px;
   cursor: pointer;
 }
 
-.rhythm-checkout-back-button:hover {
+.rhythm-checkout-back:hover {
   color: #ff5145;
 }
 
-/* ========================================
-   CHECKOUT MESSAGE
-======================================== */
+/* MESSAGE */
 
 .rhythm-checkout-message {
-  margin-top: 18px;
-  padding: 13px;
+  margin-top: 20px;
+  padding: 14px;
   background: #211312;
   border: 1px solid #4b2523;
-  border-radius: 8px;
+  border-radius: 6px;
   color: #ffb2ac;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
-/* ========================================
-   EMPTY CART
-======================================== */
+/* EMPTY CART */
 
 .rhythm-checkout-empty {
   min-height: 75vh;
@@ -517,12 +585,12 @@
   text-align: center;
 }
 
-.rhythm-checkout-empty > svg {
+.rhythm-checkout-empty svg {
   color: #ff5145;
 }
 
 .rhythm-checkout-empty h2 {
-  margin: 22px 0 10px;
+  margin: 20px 0 10px;
   font-size: 30px;
 }
 
@@ -531,21 +599,15 @@
   font-size: 14px;
 }
 
-/* ========================================
-   RESPONSIVE
-======================================== */
+/* RESPONSIVE */
 
 @media (max-width: 900px) {
   .rhythm-checkout-layout {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .rhythm-checkout-summary {
+  .rhythm-checkout-price-card {
     position: static;
-  }
-
-  .rhythm-checkout-container {
-    padding-top: 45px;
   }
 }
 
@@ -558,22 +620,28 @@
     font-size: 20px;
   }
 
-  .rhythm-checkout-continue {
-    font-size: 12px;
-  }
-
   .rhythm-checkout-container {
-    padding: 35px 15px 60px;
+    padding: 30px 15px 60px;
   }
 
-  .rhythm-checkout-heading {
-    align-items: flex-start;
+  .rhythm-checkout-title h1 {
+    font-size: 34px;
+  }
+
+  .rhythm-checkout-steps {
+    padding: 15px 10px;
+  }
+
+  .rhythm-checkout-step {
     flex-direction: column;
-    margin-bottom: 30px;
+    gap: 7px;
+    font-size: 10px;
+    text-align: center;
   }
 
-  .rhythm-checkout-heading h1 {
-    font-size: 38px;
+  .rhythm-checkout-step-line {
+    min-width: 10px;
+    margin: 0 8px;
   }
 
   .rhythm-checkout-card {
@@ -588,7 +656,16 @@
     grid-column: auto;
   }
 
-  .rhythm-checkout-summary {
-    padding: 22px;
+  .rhythm-checkout-product-image {
+    width: 75px;
+    height: 75px;
+  }
+
+  .rhythm-checkout-actions {
+    align-items: stretch;
+  }
+
+  .rhythm-checkout-button {
+    padding: 0 16px;
   }
 }
