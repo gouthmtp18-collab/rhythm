@@ -25,6 +25,7 @@ function Checkout() {
   const [step, setStep] = useState(1);
   const [paymentMethod, setPaymentMethod] = useState("cod");
   const [message, setMessage] = useState("");
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
 
   const [address, setAddress] = useState({
     fullName: "",
@@ -35,6 +36,10 @@ function Checkout() {
     state: "",
   });
 
+  // ========================================
+  // PRICE CALCULATION
+  // ========================================
+
   const subtotal = cartItems.reduce(
     (total, item) =>
       total +
@@ -43,8 +48,14 @@ function Checkout() {
     0
   );
 
-  const shipping = 0;
+  // Same shipping rule as the backend
+  const shipping = subtotal >= 5000 ? 0 : 99;
+
   const total = subtotal + shipping;
+
+  // ========================================
+  // ADDRESS CHANGE
+  // ========================================
 
   const handleAddressChange = (event) => {
     const { name, value } = event.target;
@@ -54,6 +65,10 @@ function Checkout() {
       [name]: value,
     }));
   };
+
+  // ========================================
+  // CONTINUE TO NEXT STEP
+  // ========================================
 
   const handleContinue = (event) => {
     event.preventDefault();
@@ -65,13 +80,137 @@ function Checkout() {
     }
   };
 
-  const handlePlaceOrder = (event) => {
+  // ========================================
+  // PLACE ORDER
+  // ========================================
+
+  const handlePlaceOrder = async (event) => {
     event.preventDefault();
 
-    setMessage(
-      "Your checkout details are ready. Order placement will be enabled after connecting the backend order API."
-    );
+    setMessage("");
+
+    // Prevent multiple clicks
+    if (isPlacingOrder) {
+      return;
+    }
+
+    // Check cart
+    if (!cartItems || cartItems.length === 0) {
+      setMessage("Your cart is empty.");
+      return;
+    }
+
+    // Online payment is not connected yet
+    if (paymentMethod === "upi") {
+      setMessage(
+        "Online payment is not available yet. Please select Cash on Delivery."
+      );
+      return;
+    }
+
+    try {
+      setIsPlacingOrder(true);
+
+      // Get login token
+      const token = localStorage.getItem("rhythm-token");
+
+      if (!token) {
+        setMessage("Please login before placing your order.");
+
+        setIsPlacingOrder(false);
+
+        navigate("/login");
+
+        return;
+      }
+
+      // Prepare products for backend
+      const orderItems = cartItems.map((item) => ({
+        productId:
+          item._id ||
+          item.id ||
+          item.product?._id ||
+          item.product,
+
+        quantity: Number(item.quantity || 1),
+      }));
+
+      // Check product IDs
+      const invalidProduct = orderItems.some(
+        (item) => !item.productId
+      );
+
+      if (invalidProduct) {
+        setMessage(
+          "Product information is missing. Please refresh your cart."
+        );
+
+        setIsPlacingOrder(false);
+
+        return;
+      }
+
+      // Prepare address for backend
+      const shippingAddress = {
+        name: address.fullName,
+        phone: address.phone,
+        address: address.address,
+        city: address.city,
+        state: address.state,
+        pincode: address.pincode,
+      };
+
+      // Send order to backend
+      const response = await fetch(
+        "http://localhost:5000/api/orders",
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+
+          body: JSON.stringify({
+            items: orderItems,
+            shippingAddress,
+            paymentMethod: "COD",
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Failed to place your order"
+        );
+      }
+
+      // Order successfully saved
+      setMessage("Order placed successfully!");
+
+      // Navigate to success page
+      navigate("/order-success", {
+        state: {
+          order: data.order,
+        },
+      });
+    } catch (error) {
+      console.error("Place order error:", error);
+
+      setMessage(
+        error.message ||
+          "Unable to place your order. Please try again."
+      );
+    } finally {
+      setIsPlacingOrder(false);
+    }
   };
+
+  // ========================================
+  // CHECKOUT STEPS
+  // ========================================
 
   const steps = [
     {
@@ -90,6 +229,10 @@ function Checkout() {
       icon: CreditCard,
     },
   ];
+
+  // ========================================
+  // EMPTY CART
+  // ========================================
 
   if (cartItems.length === 0) {
     return (
@@ -115,6 +258,10 @@ function Checkout() {
       </div>
     );
   }
+
+  // ========================================
+  // CHECKOUT PAGE
+  // ========================================
 
   return (
     <div className="rhythm-checkout-page">
@@ -389,7 +536,12 @@ function Checkout() {
                 <div className="rhythm-checkout-delivery">
                   <Truck size={18} />
                   <span>Delivery</span>
-                  <strong>FREE</strong>
+
+                  <strong>
+                    {shipping === 0
+                      ? "FREE"
+                      : `₹${shipping.toLocaleString("en-IN")}`}
+                  </strong>
                 </div>
 
                 <div className="rhythm-checkout-actions">
@@ -474,7 +626,9 @@ function Checkout() {
 
                     <div>
                       <strong>UPI / Online Payment</strong>
-                      <p>Online payment gateway integration required.</p>
+                      <p>
+                        Razorpay integration required.
+                      </p>
                     </div>
                   </label>
                 </div>
@@ -490,6 +644,7 @@ function Checkout() {
                     type="button"
                     className="rhythm-checkout-back"
                     onClick={() => setStep(2)}
+                    disabled={isPlacingOrder}
                   >
                     <ArrowLeft size={17} />
                     Back
@@ -498,9 +653,15 @@ function Checkout() {
                   <button
                     type="submit"
                     className="rhythm-checkout-button"
+                    disabled={isPlacingOrder}
                   >
-                    Place Order
-                    <ArrowRight size={18} />
+                    {isPlacingOrder
+                      ? "Placing Order..."
+                      : "Place Order"}
+
+                    {!isPlacingOrder && (
+                      <ArrowRight size={18} />
+                    )}
                   </button>
                 </div>
               </form>
@@ -526,7 +687,9 @@ function Checkout() {
               <span>Delivery Charges</span>
 
               <strong className="rhythm-checkout-free">
-                FREE
+                {shipping === 0
+                  ? "FREE"
+                  : `₹${shipping.toLocaleString("en-IN")}`}
               </strong>
             </div>
 
@@ -539,7 +702,9 @@ function Checkout() {
             </div>
 
             <p className="rhythm-checkout-savings">
-              Your total includes free delivery.
+              {shipping === 0
+                ? "Your total includes free delivery."
+                : "Shipping charges have been included."}
             </p>
           </aside>
         </div>
