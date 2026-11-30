@@ -25,38 +25,55 @@ function Wishlist() {
 
   // Get JWT token and create authentication headers
   const getAuthHeaders = () => {
-    const token = localStorage.getItem("rhythm-token");
+  const token = localStorage.getItem("rhythm-token");
 
-    return {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    };
+  if (!token) {
+    throw new Error("Please login to access your wishlist");
+  }
+
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
   };
+};
 
   // Get wishlist products
   const fetchWishlist = async () => {
-    try {
-      setLoading(true);
-      setError("");
+  try {
+    setLoading(true);
+    setError("");
 
-      const response = await fetch(`${API_URL}/wishlist`, {
-        method: "GET",
-        headers: getAuthHeaders(),
-      });
+    const headers = getAuthHeaders();
 
-      const data = await response.json();
+    const response = await fetch(`${API_URL}/wishlist`, {
+      method: "GET",
+      headers,
+    });
 
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to load wishlist");
-      }
+    const data = await response.json();
 
-      setWishlist(data.wishlist || data.products || []);
-    } catch (err) {
-      setError(err.message || "Something went wrong");
-    } finally {
-      setLoading(false);
+    if (response.status === 401) {
+      localStorage.removeItem("rhythm-token");
+      localStorage.removeItem("rhythm-user");
+
+      navigate("/login");
+
+      return;
     }
-  };
+
+    if (!response.ok) {
+      throw new Error(
+        data.message || "Failed to load wishlist"
+      );
+    }
+
+    setWishlist(data.wishlist || data.products || []);
+  } catch (err) {
+    setError(err.message || "Something went wrong");
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => {
     fetchWishlist();
