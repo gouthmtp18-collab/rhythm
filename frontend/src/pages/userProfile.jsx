@@ -89,32 +89,64 @@ const createCroppedImage = (imageSrc, pixelCrop) => {
   const [uploading, setUploading] = useState(false);
 
   // Load logged-in user information
-  useEffect(() => {
-    const savedUser = localStorage.getItem("rhythm-user");
 
-    if (savedUser) {
-      try {
-        const userData = JSON.parse(savedUser);
+useEffect(() => {
+  const loadProfile = async () => {
+    try {
+      const token = localStorage.getItem("rhythm-token");
 
-        const loadedUser = {
-          name: userData.name || "",
-          email: userData.email || "",
-          phone: userData.phone || "",
-          profileImage: userData.profileImage || "",
-        };
-
-        setUser(loadedUser);
-
-        setForm({
-          name: loadedUser.name,
-          email: loadedUser.email,
-          phone: loadedUser.phone,
-        });
-      } catch (error) {
-        console.error("Error loading user:", error);
+      if (!token) {
+        navigate("/login");
+        return;
       }
+
+      const response = await fetch(
+        "http://localhost:5000/api/auth/profile",
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      console.log("PROFILE API RESPONSE:", data);
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to load profile");
+      }
+
+      const loadedUser = {
+        name: data.user.name || "",
+        email: data.user.email || "",
+        phone: data.user.phone || "",
+        profileImage: data.user.profileImage || "",
+      };
+
+      // Update React state
+      setUser(loadedUser);
+
+      setForm({
+        name: loadedUser.name,
+        email: loadedUser.email,
+        phone: loadedUser.phone,
+      });
+
+      // Save user data in localStorage
+      localStorage.setItem(
+        "rhythm-user",
+        JSON.stringify(loadedUser)
+      );
+
+    } catch (error) {
+      console.error("Load Profile Error:", error);
     }
-  }, []);
+  };
+
+  loadProfile();
+}, [navigate]);
 
   // Handle input changes
   const handleChange = (e) => {
