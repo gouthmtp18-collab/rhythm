@@ -18,8 +18,10 @@ import ProductDiscovery from "../components/productDiscovery";
 function Products() {
   const navigate = useNavigate();
   const { addToCart } = useCart();
-const [wishlistIds, setWishlistIds] = useState([]);
-const [wishlistLoading, setWishlistLoading] = useState({});
+
+  const [wishlistIds, setWishlistIds] = useState([]);
+  const [wishlistLoading, setWishlistLoading] = useState({});
+
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -28,51 +30,61 @@ const [wishlistLoading, setWishlistLoading] = useState({});
   const [activeCategory, setActiveCategory] = useState("all");
   const [message, setMessage] = useState("");
 
+  // Product discovery states
+  const [maxPrice, setMaxPrice] = useState(100000);
+  const [sortOrder, setSortOrder] = useState("default");
 
+  // =====================================
+  // FETCH WISHLIST
+  // =====================================
 
-useEffect(() => {
-  const fetchWishlist = async () => {
-    const token = localStorage.getItem("rhythm-token");
+  useEffect(() => {
+    const fetchWishlist = async () => {
+      const token = localStorage.getItem("rhythm-token");
 
-    if (!token) {
-      return;
-    }
-
-    try {
-      const response = await fetch(
-        "http://localhost:5000/api/wishlist",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(
-          data.message || "Failed to load wishlist"
-        );
+      if (!token) {
+        return;
       }
 
-      const ids = (data.wishlist || []).map((item) => {
-        const product = item.product || item;
-
-        return String(
-          product._id || item.productId || item._id
+      try {
+        const response = await fetch(
+          "http://localhost:5000/api/wishlist",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
         );
-      });
 
-      setWishlistIds(ids);
-    } catch (error) {
-      console.error("Wishlist fetch error:", error);
-    }
-  };
+        const data = await response.json();
 
-  fetchWishlist();
-}, []);
+        if (!response.ok || !data.success) {
+          throw new Error(
+            data.message || "Failed to load wishlist"
+          );
+        }
+
+        const ids = (data.wishlist || []).map((item) => {
+          const product = item.product || item;
+
+          return String(
+            product._id || item.productId || item._id
+          );
+        });
+
+        setWishlistIds(ids);
+      } catch (error) {
+        console.error("Wishlist fetch error:", error);
+      }
+    };
+
+    fetchWishlist();
+  }, []);
+
+  // =====================================
+  // FETCH PRODUCTS
+  // =====================================
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -81,7 +93,9 @@ useEffect(() => {
         setError("");
 
         const response = await fetch(
-          `http://localhost:5000/api/products?search=${encodeURIComponent(search)}`
+          `http://localhost:5000/api/products?search=${encodeURIComponent(
+            search
+          )}`
         );
 
         const data = await response.json();
@@ -107,6 +121,10 @@ useEffect(() => {
     fetchProducts();
   }, [search]);
 
+  // =====================================
+  // PRODUCT CATEGORIES
+  // =====================================
+
   const categories = [
     { label: "All Products", value: "all" },
     { label: "Electric", value: "electric" },
@@ -115,87 +133,128 @@ useEffect(() => {
     { label: "Accessories", value: "accessories" },
   ];
 
-  const filteredProducts = products.filter((product) => {
-    if (activeCategory === "all") {
-      return true;
-    }
+  // =====================================
+  // PRODUCT DISCOVERY
+  // SEARCH + CATEGORY + PRICE + SORTING
+  // =====================================
 
-    return (
-      product.category?.toLowerCase() === activeCategory
-    );
-  });
-    
-const handleWishlist = async (product) => {
-  const productId = String(product._id);
+  const filteredProducts = products
+    .filter((product) => {
+      const productCategory = (
+        product.category || ""
+      ).toLowerCase();
 
-  const token = localStorage.getItem("rhythm-token");
+      const productPrice = Number(product.price || 0);
 
-  if (!token) {
-    navigate("/login");
-    return;
-  }
+      const matchesCategory =
+        activeCategory === "all" ||
+        productCategory === activeCategory;
 
-  if (wishlistLoading[productId]) {
-    return;
-  }
+      const matchesPrice = productPrice <= maxPrice;
 
-  const isWishlisted = wishlistIds.includes(productId);
-
-  setWishlistLoading((prev) => ({
-    ...prev,
-    [productId]: true,
-  }));
-
-  try {
-    const response = await fetch(
-      `http://localhost:5000/api/wishlist/${productId}`,
-      {
-        method: isWishlisted ? "DELETE" : "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
+      return matchesCategory && matchesPrice;
+    })
+    .sort((a, b) => {
+      if (sortOrder === "low-to-high") {
+        return Number(a.price || 0) - Number(b.price || 0);
       }
-    );
 
-    const data = await response.json();
+      if (sortOrder === "high-to-low") {
+        return Number(b.price || 0) - Number(a.price || 0);
+      }
 
-    if (!response.ok || !data.success) {
-      throw new Error(
-        data.message || "Wishlist action failed"
-      );
+      return 0;
+    });
+
+  // =====================================
+  // CLEAR DISCOVERY FILTERS
+  // =====================================
+
+  const handleClearFilters = () => {
+    setSearch("");
+    setActiveCategory("all");
+    setMaxPrice(100000);
+    setSortOrder("default");
+  };
+
+  // =====================================
+  // WISHLIST
+  // =====================================
+
+  const handleWishlist = async (product) => {
+    const productId = String(product._id);
+    const token = localStorage.getItem("rhythm-token");
+
+    if (!token) {
+      navigate("/login");
+      return;
     }
 
-    setWishlistIds((prev) =>
-      isWishlisted
-        ? prev.filter((id) => id !== productId)
-        : [...prev, productId]
-    );
+    if (wishlistLoading[productId]) {
+      return;
+    }
 
-    setMessage(
-      isWishlisted
-        ? `${product.name} removed from wishlist`
-        : `${product.name} added to wishlist`
-    );
+    const isWishlisted = wishlistIds.includes(productId);
 
-    setTimeout(() => {
-      setMessage("");
-    }, 2500);
-  } catch (error) {
-    console.error("Wishlist error:", error);
-
-    setMessage(error.message || "Wishlist action failed");
-
-    setTimeout(() => {
-      setMessage("");
-    }, 2500);
-  } finally {
     setWishlistLoading((prev) => ({
       ...prev,
-      [productId]: false,
+      [productId]: true,
     }));
-  }
-};
+
+    try {
+      const response = await fetch(
+        `http://localhost:5000/api/wishlist/${productId}`,
+        {
+          method: isWishlisted ? "DELETE" : "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message || "Wishlist action failed"
+        );
+      }
+
+      setWishlistIds((prev) =>
+        isWishlisted
+          ? prev.filter((id) => id !== productId)
+          : [...prev, productId]
+      );
+
+      setMessage(
+        isWishlisted
+          ? `${product.name} removed from wishlist`
+          : `${product.name} added to wishlist`
+      );
+
+      setTimeout(() => {
+        setMessage("");
+      }, 2500);
+    } catch (error) {
+      console.error("Wishlist error:", error);
+
+      setMessage(error.message || "Wishlist action failed");
+
+      setTimeout(() => {
+        setMessage("");
+      }, 2500);
+    } finally {
+      setWishlistLoading((prev) => ({
+        ...prev,
+        [productId]: false,
+      }));
+    }
+  };
+
+  // =====================================
+  // ADD TO CART
+  // =====================================
 
   const handleAddToCart = (product) => {
     addToCart(product);
@@ -207,9 +266,24 @@ const handleWishlist = async (product) => {
     }, 2500);
   };
 
+  // =====================================
+  // PRODUCT DETAILS NAVIGATION
+  // =====================================
+
+  const handleProductClick = (product) => {
+    const productId = product.id || product._id;
+
+    navigate(`/product/${productId}`, {
+      state: { product },
+    });
+  };
+
+  // =====================================
+  // RENDER
+  // =====================================
+
   return (
     <div className="rhythm-products-page">
-
       {/* Hero section */}
       <section className="rhythm-products-hero">
         <div className="rhythm-products-hero-content">
@@ -238,7 +312,6 @@ const handleWishlist = async (product) => {
 
       {/* Product listing */}
       <section className="rhythm-products-section">
-
         {/* Section heading */}
         <div className="rhythm-products-section-heading">
           <div>
@@ -253,6 +326,7 @@ const handleWishlist = async (product) => {
             </p>
           </div>
 
+          {/* Existing search */}
           <div className="rhythm-products-search">
             <Search size={18} />
 
@@ -267,7 +341,7 @@ const handleWishlist = async (product) => {
           </div>
         </div>
 
-        {/* Category filters */}
+        {/* Existing category filters */}
         <div className="rhythm-products-filter-row">
           <div className="rhythm-products-filter-title">
             <SlidersHorizontal size={16} />
@@ -292,6 +366,15 @@ const handleWishlist = async (product) => {
             ))}
           </div>
         </div>
+
+        {/* Product Discovery: Price + Sorting */}
+        <ProductDiscovery
+          maxPrice={maxPrice}
+          setMaxPrice={setMaxPrice}
+          sortOrder={sortOrder}
+          setSortOrder={setSortOrder}
+          productCount={filteredProducts.length}
+        />
 
         {/* Toast message */}
         {message && (
@@ -329,153 +412,154 @@ const handleWishlist = async (product) => {
           filteredProducts.length === 0 && (
             <div className="rhythm-products-status">
               <h3>No products found</h3>
+
               <p>
-                Try another search or category.
+                Try another search, category, or price range.
               </p>
 
-              <button
-                onClick={() => {
-                  setSearch("");
-                  setActiveCategory("all");
-                }}
-              >
+              <button onClick={handleClearFilters}>
                 Clear Filters
               </button>
             </div>
           )}
 
         {/* Product grid */}
-        {!loading && !error && filteredProducts.length > 0 && (
-          <div className="rhythm-products-grid">
+        {!loading &&
+          !error &&
+          filteredProducts.length > 0 && (
+            <div className="rhythm-products-grid">
+              {filteredProducts.map((product, index) => {
+                const productId = String(
+                  product._id || product.id
+                );
 
-            {filteredProducts.map((product, index) => (
-              <article
-                className="rhythm-product-card"
-                key={product._id || product.id}
-              >
+                const isWishlisted =
+                  wishlistIds.includes(String(product._id));
 
-                {/* Image */}
-                <div
-                  className="rhythm-product-card-image"
-                  onClick={() =>
-                    navigate(`/product/${product.id}`)
-                  }
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      navigate(`/product/${product.id}`);
-                    }
-                  }}
-                >
-                  <span className="rhythm-product-card-number">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-
-<button
-  className={`rhythm-product-wishlist-button ${
-    wishlistIds.includes(String(product._id))
-      ? "wishlisted"
-      : ""
-  }`}
-  onClick={(event) => {
-    event.stopPropagation();
-    handleWishlist(product);
-  }}
-  disabled={wishlistLoading[String(product._id)]}
-  aria-label={
-    wishlistIds.includes(String(product._id))
-      ? "Remove from wishlist"
-      : "Add to wishlist"
-  }
->
-  <Heart
-    size={22}
-    fill={
-      wishlistIds.includes(String(product._id))
-        ? "currentColor"
-        : "none"
-    }
-  />
-</button>
-
-
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    loading="lazy"
-                  />
-
-                  <button
-                    className="rhythm-product-quick-view"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      navigate(`/product/${product.id}`);
-                    }}
-                    aria-label={`View ${product.name}`}
+                return (
+                  <article
+                    className="rhythm-product-card"
+                    key={product._id || product.id}
                   >
-                    <ArrowUpRight size={18} />
-                  </button>
-                </div>
-
-                {/* Product information */}
-                <div className="rhythm-product-card-info">
-
-                  <div className="rhythm-product-card-meta">
-                    <span>
-                      {product.brand || "RhyThm"}
-                    </span>
-
-                    <span>
-                      {product.category}
-                    </span>
-                  </div>
-
-                  <h3
-                    onClick={() =>
-                      navigate(`/product/${product.id}`)
-                    }
-                  >
-                    {product.name}
-                  </h3>
-
-                  <div className="rhythm-product-card-bottom">
-                    <p className="rhythm-product-card-price">
-                      ₹
-                      {Number(product.price).toLocaleString(
-                        "en-IN"
-                      )}
-                    </p>
-
-                    <button
-                      className="rhythm-product-add-button"
+                    {/* Image */}
+                    <div
+                      className="rhythm-product-card-image"
                       onClick={() =>
-                        handleAddToCart(product)
+                        handleProductClick(product)
                       }
-                      disabled={Number(product.stock) <= 0}
-                      aria-label={`Add ${product.name} to cart`}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          handleProductClick(product);
+                        }
+                      }}
                     >
-                      <ShoppingBag size={17} />
-                    </button>
-                  </div>
+                      <span className="rhythm-product-card-number">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
 
-                  <button
-                    className="rhythm-product-view-button"
-                    onClick={() =>
-                      navigate(`/product/${product.id}`)
-                    }
-                  >
-                    VIEW PRODUCT
-                    <ArrowUpRight size={15} />
-                  </button>
+                      {/* Wishlist heart */}
+                      <button
+                        className={`rhythm-product-wishlist-button ${
+                          isWishlisted ? "wishlisted" : ""
+                        }`}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          handleWishlist(product);
+                        }}
+                        disabled={
+                          wishlistLoading[String(product._id)]
+                        }
+                        aria-label={
+                          isWishlisted
+                            ? "Remove from wishlist"
+                            : "Add to wishlist"
+                        }
+                      >
+                        <Heart
+                          size={22}
+                          fill={
+                            isWishlisted
+                              ? "currentColor"
+                              : "none"
+                          }
+                        />
+                      </button>
 
-                </div>
-              </article>
-            ))}
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        loading="lazy"
+                      />
 
-          </div>
-        )}
+                      <button
+                        className="rhythm-product-quick-view"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          handleProductClick(product);
+                        }}
+                        aria-label={`View ${product.name}`}
+                      >
+                        <ArrowUpRight size={18} />
+                      </button>
+                    </div>
 
+                    {/* Product information */}
+                    <div className="rhythm-product-card-info">
+                      <div className="rhythm-product-card-meta">
+                        <span>
+                          {product.brand || "Rhythm"}
+                        </span>
+
+                        <span>{product.category}</span>
+                      </div>
+
+                      <h3
+                        onClick={() =>
+                          handleProductClick(product)
+                        }
+                      >
+                        {product.name}
+                      </h3>
+
+                      <div className="rhythm-product-card-bottom">
+                        <p className="rhythm-product-card-price">
+                          ₹
+                          {Number(
+                            product.price
+                          ).toLocaleString("en-IN")}
+                        </p>
+
+                        <button
+                          className="rhythm-product-add-button"
+                          onClick={() =>
+                            handleAddToCart(product)
+                          }
+                          disabled={
+                            Number(product.stock) <= 0
+                          }
+                          aria-label={`Add ${product.name} to cart`}
+                        >
+                          <ShoppingBag size={17} />
+                        </button>
+                      </div>
+
+                      <button
+                        className="rhythm-product-view-button"
+                        onClick={() =>
+                          handleProductClick(product)
+                        }
+                      >
+                        VIEW PRODUCT
+                        <ArrowUpRight size={15} />
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
       </section>
 
       {/* Bottom brand section */}
@@ -483,7 +567,6 @@ const handleWishlist = async (product) => {
         <p>YOUR SOUND. YOUR STYLE.</p>
         <h2>Make Some Noise.</h2>
       </section>
-
     </div>
   );
 }
