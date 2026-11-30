@@ -21,7 +21,7 @@ function Wishlist() {
   const [error, setError] = useState("");
   const [removingId, setRemovingId] = useState(null);
 
-  const API_URL = "http://localhost:5000/api";
+  const API_URL = "http://localhost:5000/api/wishlist";
 
   // Get JWT token and create authentication headers
   const getAuthHeaders = () => {
