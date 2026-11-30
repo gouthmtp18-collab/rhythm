@@ -461,13 +461,18 @@ const updateProfile = async (req, res) => {
     // Find the logged-in user using JWT
     const user = await User.findById(req.user.id);
 
+    // Update profile image
+    
+
     if (!user) {
       return res.status(404).json({
         success: false,
         message: "User not found"
       });
     }
+user.profileImage = imageUrl.href;
 
+await user.save();
     // Update profile image
     user.profileImage = imageUrl.href;
 
