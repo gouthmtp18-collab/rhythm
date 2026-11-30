@@ -355,10 +355,44 @@ const handleCropUpload = async () => {
 
 
   // Save profile information
-  const handleSave = () => {
+  
+const handleSave = async () => {
+  const token = localStorage.getItem("rhythm-token");
+
+  if (!token) {
+    alert("Please log in again");
+    navigate("/login");
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      "http://localhost:5000/api/auth/profile",
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          phone: form.phone,
+        }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to update profile");
+    }
+
     const updatedUser = {
       ...user,
-      ...form,
+      name: form.name,
+      email: form.email,
+      phone: form.phone,
     };
 
     setUser(updatedUser);
@@ -369,7 +403,14 @@ const handleCropUpload = async () => {
     );
 
     setIsEditing(false);
-  };
+
+    alert("Profile updated successfully!");
+  } catch (error) {
+    console.error("Update Profile Error:", error);
+    alert(error.message || "Failed to update profile");
+  }
+};
+
 
   // Logout
   const handleLogout = () => {
