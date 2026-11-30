@@ -58,7 +58,7 @@ app.use("/api/products", productRoutes);
 app.use("/api/auth", otpRoutes);
 
 app.use("/api/wishlist", wishlistRoutes);
-const authRoutes = require("./routes/authRoutes");
+
 
 // Start server
 const PORT = process.env.PORT || 5000;
