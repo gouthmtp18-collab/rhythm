@@ -123,6 +123,78 @@ useEffect(() => {
       product.category?.toLowerCase() === activeCategory
     );
   });
+    
+const handleWishlist = async (product) => {
+  const productId = String(product._id);
+
+  const token = localStorage.getItem("rhythm-token");
+
+  if (!token) {
+    navigate("/login");
+    return;
+  }
+
+  if (wishlistLoading[productId]) {
+    return;
+  }
+
+  const isWishlisted = wishlistIds.includes(productId);
+
+  setWishlistLoading((prev) => ({
+    ...prev,
+    [productId]: true,
+  }));
+
+  try {
+    const response = await fetch(
+      `http://localhost:5000/api/wishlist/${productId}`,
+      {
+        method: isWishlisted ? "DELETE" : "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.message || "Wishlist action failed"
+      );
+    }
+
+    setWishlistIds((prev) =>
+      isWishlisted
+        ? prev.filter((id) => id !== productId)
+        : [...prev, productId]
+    );
+
+    setMessage(
+      isWishlisted
+        ? `${product.name} removed from wishlist`
+        : `${product.name} added to wishlist`
+    );
+
+    setTimeout(() => {
+      setMessage("");
+    }, 2500);
+  } catch (error) {
+    console.error("Wishlist error:", error);
+
+    setMessage(error.message || "Wishlist action failed");
+
+    setTimeout(() => {
+      setMessage("");
+    }, 2500);
+  } finally {
+    setWishlistLoading((prev) => ({
+      ...prev,
+      [productId]: false,
+    }));
+  }
+};
 
   const handleAddToCart = (product) => {
     addToCart(product);
