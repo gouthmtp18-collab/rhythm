@@ -5,19 +5,24 @@ const express = require("express");
 const cors = require("cors");
 
 const connectDB = require("./config/db");
-const productRoutes = require("./routes/productRoutes");
 
+const productRoutes = require("./routes/productRoutes");
 const authRoutes = require("./routes/authRoutes");
 const otpRoutes = require("./routes/otpRoutes");
+const adminRoutes = require("./routes/adminRoutes");
+const wishlistRoutes = require("./routes/wishlistRoutes");
+
+// Correct order route filename
+const orderRoutes = require("./routes/orderRoute");
 
 const transporter = require("./config/email");
-const adminRoutes = require("./routes/adminRoutes");
 
-const wishlistRoutes = require("./routes/wishlistRoutes");
-const orderRoutes = require("./routes/orderRoutes");
 const app = express();
 
-// Email connection
+// ========================================
+// EMAIL CONNECTION
+// ========================================
+
 transporter.verify((error, success) => {
   if (error) {
     console.log("EMAIL CONNECTION FAILED:");
@@ -27,46 +32,81 @@ transporter.verify((error, success) => {
   }
 });
 
-// Middleware
+// ========================================
+// MIDDLEWARE
+// ========================================
+
 app.use(
   cors({
     origin: process.env.FRONTEND_URL,
-    credentials : true,
+    credentials: true,
   })
 );
 
 app.use(express.json());
 
-// Home API
+// ========================================
+// HOME API
+// ========================================
+
 app.get("/", (req, res) => {
   res.json({
     success: true,
     message: "Backend is working successfully",
   });
 });
+
+// ========================================
+// AUTH TEST API
+// ========================================
+
 app.get("/api/auth/test", (req, res) => {
   res.json({
     success: true,
-    message: "Auth test route works"
+    message: "Auth test route works",
   });
 });
-// Authentication routes
+
+// ========================================
+// AUTHENTICATION ROUTES
+// ========================================
+
 app.use("/api/auth", authRoutes);
 
-// Admin routes
+// ========================================
+// ADMIN ROUTES
+// ========================================
+
 app.use("/api/admin", adminRoutes);
 
-// Product routes
+// ========================================
+// PRODUCT ROUTES
+// ========================================
+
 app.use("/api/products", productRoutes);
 
-// OTP routes
+// ========================================
+// OTP ROUTES
+// ========================================
+
 app.use("/api/auth", otpRoutes);
 
+// ========================================
+// WISHLIST ROUTES
+// ========================================
+
 app.use("/api/wishlist", wishlistRoutes);
-app.use("/api/orders", orderRoute);
 
+// ========================================
+// ORDER ROUTES
+// ========================================
 
-// Start server
+app.use("/api/orders", orderRoutes);
+
+// ========================================
+// START SERVER
+// ========================================
+
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
