@@ -470,9 +470,7 @@ const updateProfile = async (req, res) => {
         message: "User not found"
       });
     }
-user.profileImage = imageUrl.href;
 
-await user.save();
     // Update profile image
     user.profileImage = imageUrl.href;
 
