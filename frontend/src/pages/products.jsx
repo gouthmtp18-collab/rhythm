@@ -27,6 +27,52 @@ const [wishlistLoading, setWishlistLoading] = useState({});
   const [activeCategory, setActiveCategory] = useState("all");
   const [message, setMessage] = useState("");
 
+
+
+useEffect(() => {
+  const fetchWishlist = async () => {
+    const token = localStorage.getItem("rhythm-token");
+
+    if (!token) {
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/wishlist",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message || "Failed to load wishlist"
+        );
+      }
+
+      const ids = (data.wishlist || []).map((item) => {
+        const product = item.product || item;
+
+        return String(
+          product._id || item.productId || item._id
+        );
+      });
+
+      setWishlistIds(ids);
+    } catch (error) {
+      console.error("Wishlist fetch error:", error);
+    }
+  };
+
+  fetchWishlist();
+}, []);
+
   useEffect(() => {
     const fetchProducts = async () => {
       try {
