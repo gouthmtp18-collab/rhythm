@@ -13,6 +13,7 @@ import {
 import { useCart } from "../context/cartContext";
 
 import "../style/pagescss/products.css";
+import ProductDiscovery from "../components/productDiscovery";
 
 function Products() {
   const navigate = useNavigate();

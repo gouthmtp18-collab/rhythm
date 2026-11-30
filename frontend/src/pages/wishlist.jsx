@@ -23,6 +23,24 @@ function Wishlist() {
 
   const API_URL = "http://localhost:5000/api";
 
+  // Get the actual product from a wishlist entry
+  const getProduct = (item) => {
+    return item?.product || item;
+  };
+
+  // Get actual product ID
+  const getProductId = (item) => {
+    const product = getProduct(item);
+
+    return String(
+      product?._id ||
+      product?.id ||
+      item?.productId?._id ||
+      item?.productId ||
+      ""
+    );
+  };
+
   // Authentication headers
   const getAuthHeaders = () => {
     const token = localStorage.getItem("rhythm-token");
@@ -45,7 +63,6 @@ function Wishlist() {
 
       const token = localStorage.getItem("rhythm-token");
 
-      // Check token
       if (!token) {
         navigate("/login", { replace: true });
         return;
@@ -61,7 +78,6 @@ function Wishlist() {
 
       const data = await response.json();
 
-      // Invalid or expired token
       if (response.status === 401) {
         localStorage.removeItem("rhythm-token");
         localStorage.removeItem("rhythm-user");
@@ -89,8 +105,32 @@ function Wishlist() {
     fetchWishlist();
   }, []);
 
+  // Navigate to product details
+  const handleProductClick = (item) => {
+    const product = getProduct(item);
+    const productId = getProductId(item);
+
+    if (!productId || productId === "undefined") {
+      console.error("Product ID missing:", item);
+      return;
+    }
+
+    navigate(`/product/${productId}`, {
+      state: {
+        product,
+      },
+    });
+  };
+
   // Remove product from wishlist
-  const handleRemove = async (productId) => {
+  const handleRemove = async (item) => {
+    const productId = getProductId(item);
+
+    if (!productId) {
+      console.error("Product ID missing:", item);
+      return;
+    }
+
     try {
       setRemovingId(productId);
 
@@ -118,11 +158,9 @@ function Wishlist() {
         );
       }
 
-      // Remove product from frontend state
       setWishlist((prev) =>
         prev.filter(
-          (product) =>
-            String(product._id) !== String(productId)
+          (item) => getProductId(item) !== productId
         )
       );
     } catch (err) {
@@ -132,38 +170,22 @@ function Wishlist() {
     }
   };
 
-  // Navigate to product details
- 
-
-const handleProductClick = (item) => {
-  const product = item.product || item;
-
-  const productId =
-    product._id ||
-    product.id ||
-    item.productId;
-
-  if (!productId) {
-    console.error("Product ID missing:", item);
-    return;
-  }
-
-  navigate(`/product/${productId}`, {
-    state: {
-      product: product,
-    },
-  });
-};
-
-
   // Add product to cart
-  const handleAddToCart = async (product) => {
+  const handleAddToCart = async (item) => {
+    const product = getProduct(item);
+    const productId = getProductId(item);
+
+    if (!productId) {
+      console.error("Product ID missing:", item);
+      return;
+    }
+
     try {
       const response = await fetch(`${API_URL}/cart/add`, {
         method: "POST",
         headers: getAuthHeaders(),
         body: JSON.stringify({
-          productId: product._id,
+          productId,
           quantity: 1,
         }),
       });
@@ -195,7 +217,6 @@ const handleProductClick = (item) => {
     return (
       <div className="wishlist-loading">
         <Loader2 className="wishlist-loader" size={40} />
-
         <p>Loading your wishlist...</p>
       </div>
     );
@@ -208,7 +229,6 @@ const handleProductClick = (item) => {
         <Heart size={50} />
 
         <h2>Unable to load wishlist</h2>
-
         <p>{error}</p>
 
         <button onClick={fetchWishlist}>
@@ -233,7 +253,6 @@ const handleProductClick = (item) => {
         </button>
 
         <div className="wishlist-title-section">
-
           <div className="wishlist-title-icon">
             <Heart size={28} fill="currentColor" />
           </div>
@@ -247,7 +266,6 @@ const handleProductClick = (item) => {
               Your favorite products, all in one place.
             </p>
           </div>
-
         </div>
 
         <div className="wishlist-count">
@@ -263,108 +281,101 @@ const handleProductClick = (item) => {
 
           <div className="wishlist-products">
 
-            {wishlist.map((product) => (
+            {wishlist.map((item) => {
+              const product = getProduct(item);
+              const productId = getProductId(item);
 
-              <div
-                className="wishlist-product-card"
-                key={product._id}
-                onClick={() => handleProductClick(item)}
-              >
-
-                {/* Product Image */}
+              return (
                 <div
-                  className="wishlist-product-image"
-                  onClick={() =>
-                    handleProductClick(product._id)
-                  }
+                  className="wishlist-product-card"
+                  key={productId || item._id}
+                  onClick={() => handleProductClick(item)}
+                  style={{ cursor: "pointer" }}
                 >
 
-                  <img
-                    src={
-                      product.image ||
-                      product.imageUrl ||
-                      "/placeholder.png"
-                    }
-                    alt={product.name}
-                  />
+                  {/* Product Image */}
+                  <div className="wishlist-product-image">
 
-                  <span className="wishlist-saved-label">
-                    <Heart
-                      size={14}
-                      fill="currentColor"
+                    <img
+                      src={
+                        product.image ||
+                        product.imageUrl ||
+                        "/placeholder.png"
+                      }
+                      alt={product.name}
                     />
 
-                    SAVED
-                  </span>
-
-                </div>
-
-                {/* Product Information */}
-                <div className="wishlist-product-info">
-
-                  <p className="wishlist-product-brand">
-                    {product.brand || "RHYTHM"}
-                  </p>
-
-                  <h3
-                    onClick={() =>
-                      handleProductClick(product._id)
-                    }
-                  >
-                    {product.name}
-                  </h3>
-
-                  <p className="wishlist-product-category">
-                    {product.category}
-                  </p>
-
-                  <div className="wishlist-product-price">
-                    ₹
-                    {Number(
-                      product.price || 0
-                    ).toLocaleString("en-IN")}
-                  </div>
-
-                  {/* Product Actions */}
-                  <div className="wishlist-product-actions">
-
-                    <button
-                      className="wishlist-cart-btn"
-                      onClick={() =>
-                        handleAddToCart(product)
-                      }
-                    >
-                      <ShoppingBag size={17} />
-
-                      ADD TO CART
-                    </button>
-
-                    <button
-                      className="wishlist-remove-btn"
-                      onClick={() =>
-                        handleRemove(product._id)
-                      }
-                      disabled={
-                        removingId === product._id
-                      }
-                      title="Remove from wishlist"
-                    >
-
-                      {removingId === product._id ? (
-                        <Loader2 size={18} />
-                      ) : (
-                        <Trash2 size={18} />
-                      )}
-
-                    </button>
+                    <span className="wishlist-saved-label">
+                      <Heart
+                        size={14}
+                        fill="currentColor"
+                      />
+                      SAVED
+                    </span>
 
                   </div>
 
+                  {/* Product Information */}
+                  <div className="wishlist-product-info">
+
+                    <p className="wishlist-product-brand">
+                      {product.brand || "RHYTHM"}
+                    </p>
+
+                    <h3>
+                      {product.name}
+                    </h3>
+
+                    <p className="wishlist-product-category">
+                      {product.category}
+                    </p>
+
+                    <div className="wishlist-product-price">
+                      ₹
+                      {Number(
+                        product.price || 0
+                      ).toLocaleString("en-IN")}
+                    </div>
+
+                    {/* Product Actions */}
+                    <div className="wishlist-product-actions">
+
+                      <button
+                        type="button"
+                        className="wishlist-cart-btn"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          handleAddToCart(item);
+                        }}
+                      >
+                        <ShoppingBag size={17} />
+                        ADD TO CART
+                      </button>
+
+                      <button
+                        type="button"
+                        className="wishlist-remove-btn"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          handleRemove(item);
+                        }}
+                        disabled={removingId === productId}
+                        title="Remove from wishlist"
+                      >
+                        {removingId === productId ? (
+                          <Loader2 size={18} />
+                        ) : (
+                          <Trash2 size={18} />
+                        )}
+                      </button>
+
+                    </div>
+
+                  </div>
+
                 </div>
-
-              </div>
-
-            ))}
+              );
+            })}
 
           </div>
 
@@ -380,7 +391,6 @@ const handleProductClick = (item) => {
               onClick={() => navigate("/products")}
             >
               CONTINUE SHOPPING
-
               <ArrowRight size={18} />
             </button>
 
@@ -411,7 +421,6 @@ const handleProductClick = (item) => {
             onClick={() => navigate("/products")}
           >
             EXPLORE PRODUCTS
-
             <ArrowRight size={18} />
           </button>
 
