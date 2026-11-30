@@ -268,6 +268,7 @@ const handleProductClick = (item) => {
               <div
                 className="wishlist-product-card"
                 key={product._id}
+                onClick={() => handleProductClick(item)}
               >
 
                 {/* Product Image */}
