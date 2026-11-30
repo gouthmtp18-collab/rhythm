@@ -63,7 +63,7 @@ app.use("/api/products", productRoutes);
 app.use("/api/auth", otpRoutes);
 
 app.use("/api/wishlist", wishlistRoutes);
-app.use("/api/orders", orderRoutes);
+app.use("/api/orders", orderRoute);
 
 
 // Start server
