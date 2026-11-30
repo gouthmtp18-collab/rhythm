@@ -14,7 +14,7 @@ const transporter = require("./config/email");
 const adminRoutes = require("./routes/adminRoutes");
 
 const wishlistRoutes = require("./routes/wishlistRoutes");
-
+const orderRoutes = require("./routes/orderRoutes");
 const app = express();
 
 // Email connection
@@ -63,6 +63,7 @@ app.use("/api/products", productRoutes);
 app.use("/api/auth", otpRoutes);
 
 app.use("/api/wishlist", wishlistRoutes);
+app.use("/api/orders", orderRoutes);
 
 
 // Start server
