@@ -8,15 +8,13 @@ const productSchema = new mongoose.Schema(
       unique: true,
       sparse: true,
     },
+
     name: {
       type: String,
       required: true,
       trim: true,
     },
-     id: {
-  type: Number,
-  unique: true,
-},
+
     brand: {
       type: String,
       trim: true,
