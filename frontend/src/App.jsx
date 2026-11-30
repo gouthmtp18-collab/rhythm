@@ -20,6 +20,7 @@ import Cart from "./pages/cart";
 import ProductDetails from "./pages/productDetails";
 import UserProfile from "./pages/userProfile";
 import Wishlist from "./pages/wishlist";
+import Checkout from "./pages/checkout";
 
 // Layout and route protection
 import MainLayout from "./components/MainLayout";
@@ -123,6 +124,7 @@ function App() {
               path="/cart"
               element={<Cart />}
             />
+            <Route path="/checkout" element={<Checkout />} />
              <Route
                path="/wishlist"
                element={<Wishlist />}
