@@ -873,26 +873,26 @@
 }
 
 
-/* =========================================
-   WISHLIST HEART - FORCE FIX
-   Paste at the VERY BOTTOM of products.css
-========================================= */
+
+/* =====================================
+   SMALL RED WISHLIST HEART
+===================================== */
 
 .rhythm-product-card-image {
-  position: relative !important;
+  position: relative;
 }
 
 button.rhythm-product-wishlist-button {
   position: absolute !important;
 
-  top: 14px !important;
-  right: 14px !important;
-  left: auto !important;
+  top: 12px !important;
+  left: 12px !important;
+  right: auto !important;
 
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  min-height: 44px !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
 
   padding: 0 !important;
   margin: 0 !important;
@@ -901,61 +901,56 @@ button.rhythm-product-wishlist-button {
   align-items: center !important;
   justify-content: center !important;
 
-  background: rgba(255, 255, 255, 0.95) !important;
-  color: #ff3158 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 
-  border: 1px solid rgba(255, 49, 88, 0.15) !important;
-  border-radius: 50% !important;
-
-  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.18) !important;
+  color: #e11d48 !important;
 
   cursor: pointer !important;
-  z-index: 20 !important;
+  z-index: 10 !important;
 
-  transition: all 0.25s ease !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+
+  transition: transform 0.2s ease !important;
 }
 
+/* Small heart icon */
 button.rhythm-product-wishlist-button svg {
-  width: 22px !important;
-  height: 22px !important;
+  width: 17px !important;
+  height: 17px !important;
 
-  stroke: currentColor !important;
-  stroke-width: 2.2 !important;
-  fill: transparent !important;
+  stroke: #e11d48 !important;
+  stroke-width: 2.5 !important;
+
+  fill: #e11d48 !important;
 }
 
+/* Hover */
 button.rhythm-product-wishlist-button:hover {
-  transform: scale(1.12) !important;
-  background: #fff !important;
-  color: #ff3158 !important;
+  background: transparent !important;
+  box-shadow: none !important;
 
-  box-shadow: 0 8px 22px rgba(255, 49, 88, 0.25) !important;
+  transform: scale(1.2) !important;
 }
 
+/* When added to wishlist */
 button.rhythm-product-wishlist-button.wishlisted {
-  background: linear-gradient(
-    135deg,
-    #ff758f,
-    #ff1748
-  ) !important;
-
-  color: #fff !important;
-  border-color: transparent !important;
+  background: transparent !important;
+  color: #e11d48 !important;
 }
 
 button.rhythm-product-wishlist-button.wishlisted svg {
-  fill: #fff !important;
-  stroke: #fff !important;
+  fill: #e11d48 !important;
+  stroke: #e11d48 !important;
 }
 
+/* Mobile */
 @media (max-width: 480px) {
   button.rhythm-product-wishlist-button {
     top: 10px !important;
-    right: 10px !important;
-
-    width: 38px !important;
-    height: 38px !important;
-    min-width: 38px !important;
-    min-height: 38px !important;
+    left: 10px !important;
   }
 }
