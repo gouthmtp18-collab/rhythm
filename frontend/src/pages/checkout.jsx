@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 
 import { useCart } from "../context/cartContext";
-import Razorpay from "../payment/razorpay";
+
 
 import "../style/pagescss/checkout.css";
 
