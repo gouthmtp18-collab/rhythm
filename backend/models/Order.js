@@ -173,6 +173,17 @@ const orderSchema = new mongoose.Schema(
       enum: ["Not Requested", "Requested", "Approved", "Rejected"],
       default: "Not Requested",
     },
+    razorpayOrderId: {
+  type: String,
+},
+
+razorpayPaymentId: {
+  type: String,
+},
+
+razorpaySignature: {
+  type: String,
+},
   },
   {
     timestamps: true,
