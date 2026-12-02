@@ -12,8 +12,6 @@ const otpRoutes = require("./routes/otpRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const wishlistRoutes = require("./routes/wishlistRoutes");
 const orderRoutes = require("./routes/orderRoute");
-
-// NEW: Admin User Management Routes
 const adminUserRoutes = require("./routes/adminUserRoutes");
 
 const transporter = require("./config/email");
@@ -73,6 +71,13 @@ app.get("/api/auth/test", (req, res) => {
 // ========================================
 
 app.use("/api/auth", authRoutes);
+app.use("/api/auth", otpRoutes);
+
+// ========================================
+// ADMIN USER MANAGEMENT
+// ========================================
+
+app.use("/api/admin/users", adminUserRoutes);
 
 // ========================================
 // ADMIN ROUTES
@@ -80,20 +85,11 @@ app.use("/api/auth", authRoutes);
 
 app.use("/api/admin", adminRoutes);
 
-// NEW: USER MANAGEMENT ROUTES
-app.use("/api/admin/users", adminUserRoutes);
-
 // ========================================
 // PRODUCT ROUTES
 // ========================================
 
 app.use("/api/products", productRoutes);
-
-// ========================================
-// OTP ROUTES
-// ========================================
-
-app.use("/api/auth", otpRoutes);
 
 // ========================================
 // WISHLIST ROUTES
@@ -118,10 +114,16 @@ const startServer = async () => {
     await connectDB();
 
     app.listen(PORT, () => {
+      console.log("--------------------------------");
+      console.log("RHYTHM BACKEND STARTED");
       console.log(`Server running on port ${PORT}`);
+      console.log(`http://localhost:${PORT}`);
+      console.log("--------------------------------");
     });
+
   } catch (error) {
-    console.error("Server startup failed:", error);
+    console.error("SERVER STARTUP FAILED:");
+    console.error(error);
   }
 };
 
