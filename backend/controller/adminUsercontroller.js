@@ -2,7 +2,9 @@
 const User = require("../models/User");
 const bcrypt = require("bcrypt");
 
-// GET ALL USERS
+const User = require("../models/User");
+
+// GET ALL REGISTERED CUSTOMERS
 const getAllUsers = async (req, res) => {
   try {
     const users = await User.find({ role: "user" })
@@ -12,17 +14,18 @@ const getAllUsers = async (req, res) => {
     res.status(200).json({
       success: true,
       count: users.length,
-      users,
+      users
     });
+
   } catch (error) {
-    console.log("Get Users Error:", error);
     res.status(500).json({
       success: false,
-      message: "Failed to fetch users",
+      message: error.message
     });
   }
 };
 
+module.exports = { getAllUsers };
 // CREATE USER
 const createUser = async (req, res) => {
   try {
