@@ -4,7 +4,6 @@ const router = express.Router();
 
 const {
   getAllUsers,
-  createUser,
   updateUser,
   deleteUser,
 } = require("../controllers/adminUserController");
@@ -12,20 +11,17 @@ const {
 const authMiddleware = require("../middleware/authMiddleware");
 const adminMiddleware = require("../middleware/adminMiddleware");
 
-// Protect every route
+// Only admin can access these routes
 router.use(authMiddleware);
 router.use(adminMiddleware);
 
-// GET all customers
+// Get all registered customers
 router.get("/", getAllUsers);
 
-// CREATE customer
-router.post("/", createUser);
-
-// UPDATE customer
+// Update customer
 router.put("/:id", updateUser);
 
-// DELETE customer
+// Delete customer
 router.delete("/:id", deleteUser);
 
 module.exports = router;
