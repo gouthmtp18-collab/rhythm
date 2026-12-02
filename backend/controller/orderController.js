@@ -180,6 +180,9 @@ const createOrder = async (req, res) => {
 // ========================================
 // GET ALL ORDERS (ADMIN)
 // ========================================
+// ========================================
+// GET ALL ORDERS (ADMIN)
+// ========================================
 
 const getAllOrders = async (req, res) => {
   try {
@@ -192,6 +195,7 @@ const getAllOrders = async (req, res) => {
       success: true,
       orders,
     });
+
   } catch (error) {
     console.error("Get all orders error:", error);
 
