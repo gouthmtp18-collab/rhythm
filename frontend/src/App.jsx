@@ -48,8 +48,7 @@ import AdminDashboard from "./admin/adminDashboard";
 import AdminProducts from "./admin/adminProducts";
 import AdminOrders from "./admin/adminOrders";
 
-// NEW: USER MANAGEMENT
-import UserManagement from "./pages/admin/UserManagement";
+import UserManagement from "./admin/userManagement";
 
 // ========================================
 // MAIN APP
