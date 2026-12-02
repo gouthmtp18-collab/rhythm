@@ -125,6 +125,9 @@ function App() {
               element={<Cart />}
             />
             <Route path="/checkout" element={<Checkout />} />
+            <Route
+           path="/order-success"
+            element={<OrderSuccess />} />
              <Route
                path="/wishlist"
                element={<Wishlist />}

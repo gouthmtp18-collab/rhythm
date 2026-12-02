@@ -9,7 +9,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-import "../style/pagescss/order-success.css";
+import "../style/pagescss/ordersuccess.css";
 
 function OrderSuccess() {
   const location = useLocation();
