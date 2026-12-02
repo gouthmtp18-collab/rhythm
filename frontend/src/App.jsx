@@ -21,7 +21,7 @@ import ProductDetails from "./pages/productDetails";
 import UserProfile from "./pages/userProfile";
 import Wishlist from "./pages/wishlist";
 import Checkout from "./pages/checkout";
-
+import OrderSuccess from "./pages/orderSuccess";
 // Layout and route protection
 import MainLayout from "./components/MainLayout";
 import ProtectedRoute from "./components/protectedRoute";
