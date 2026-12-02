@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+
 import {
   Music2,
   LayoutDashboard,
@@ -151,6 +152,11 @@ function AdminDashboard() {
     navigate("/admin/orders");
   };
 
+  // GO TO USER MANAGEMENT
+  const goToCustomers = () => {
+    navigate("/admin/users");
+  };
+
   // ========================================
   // PAGE
   // ========================================
@@ -188,6 +194,7 @@ function AdminDashboard() {
 
           <p className="admin-sidebar-label">MENU</p>
 
+          {/* DASHBOARD */}
           <button
             className="admin-nav-item active"
             onClick={() => navigate("/admin/dashboard")}
@@ -196,6 +203,7 @@ function AdminDashboard() {
             <span>Dashboard</span>
           </button>
 
+          {/* PRODUCTS */}
           <button
             className="admin-nav-item"
             onClick={goToProducts}
@@ -204,6 +212,7 @@ function AdminDashboard() {
             <span>Products</span>
           </button>
 
+          {/* ADD PRODUCT */}
           <button
             className="admin-nav-item"
             onClick={goToAddProducts}
@@ -212,6 +221,7 @@ function AdminDashboard() {
             <span>Add Product</span>
           </button>
 
+          {/* ORDERS */}
           <button
             className="admin-nav-item"
             onClick={goToOrders}
@@ -220,10 +230,13 @@ function AdminDashboard() {
             <span>Orders</span>
           </button>
 
-          <button className="admin-nav-item">
+          {/* CUSTOMERS */}
+          <button
+            className="admin-nav-item"
+            onClick={goToCustomers}
+          >
             <Users size={19} />
             <span>Customers</span>
-            <span className="admin-coming-soon">Soon</span>
           </button>
 
         </div>
@@ -360,7 +373,11 @@ function AdminDashboard() {
           </div>
 
           {/* CUSTOMERS */}
-          <div className="admin-stat-card">
+          <div
+            className="admin-stat-card"
+            onClick={goToCustomers}
+            style={{ cursor: "pointer" }}
+          >
 
             <div className="admin-stat-top">
               <span>Customers</span>
@@ -370,9 +387,9 @@ function AdminDashboard() {
               </div>
             </div>
 
-            <h3>Coming soon</h3>
+            <h3>Manage</h3>
 
-            <p>Customer management will be added</p>
+            <p>View and manage your customers</p>
 
           </div>
 
