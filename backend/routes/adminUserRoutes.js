@@ -6,7 +6,7 @@ const {
   getAllUsers,
   updateUser,
   deleteUser,
-} = require("../controllers/adminUserController");
+} = require("../controller/adminUsercontroller");
 
 const authMiddleware = require("../middleware/authMiddleware");
 const adminMiddleware = require("../middleware/adminMiddleware");
