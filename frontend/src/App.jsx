@@ -47,8 +47,10 @@ import AdminProtectedRoute from "./admin/adminProtectedRoute";
 import AdminDashboard from "./admin/adminDashboard";
 import AdminProducts from "./admin/adminProducts";
 import AdminOrders from "./admin/adminOrders";
-
 import UserManagement from "./admin/userManagement";
+
+// UserManagement is imported inside adminDashboard.jsx
+// so we don't need to import it here.
 
 // ========================================
 // MAIN APP
@@ -104,40 +106,55 @@ function App() {
           element={<AdminLogin />}
         />
 
-        {/* PROTECTED ADMIN ROUTES */}
+        {/* ========================================
+            PROTECTED ADMIN ROUTES
+        ======================================== */}
 
         <Route element={<AdminProtectedRoute />}>
+
+          {/* ADMIN DASHBOARD */}
 
           <Route
             path="/admin/dashboard"
             element={<AdminDashboard />}
           />
 
+          {/* CUSTOMERS
+              Render AdminDashboard so its sidebar
+              remains visible on the customers page.
+          */}
+
+          <Route
+            path="/admin/users"
+            element={<UserManagement/>}
+          />
+
+          {/* PRODUCTS */}
+
           <Route
             path="/admin/products"
             element={<AdminProducts />}
           />
+
+          {/* ADD PRODUCTS */}
 
           <Route
             path="/admin/add-products"
             element={<AddProducts />}
           />
 
+          {/* ORDERS */}
+
           <Route
             path="/admin/orders"
             element={<AdminOrders />}
           />
 
-          {/* NEW: USER MANAGEMENT */}
-
-          <Route
-            path="/admin/users"
-            element={<UserManagement />}
-          />
-
         </Route>
 
-        {/* MAIN WEBSITE LAYOUT */}
+        {/* ========================================
+            MAIN WEBSITE LAYOUT
+        ======================================== */}
 
         <Route element={<MainLayout />}>
 
