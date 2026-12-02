@@ -14,7 +14,7 @@ import {
   CalendarDays,
 } from "lucide-react";
 
-import "../../styles/userManagement.css";
+import "../style/admincss/userManagement.css";
 
 const API_URL = "http://localhost:5000/api/admin/users";
 
