@@ -11,9 +11,10 @@ const authRoutes = require("./routes/authRoutes");
 const otpRoutes = require("./routes/otpRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const wishlistRoutes = require("./routes/wishlistRoutes");
-
-// Correct order route filename
 const orderRoutes = require("./routes/orderRoute");
+
+// NEW: Admin User Management Routes
+const adminUserRoutes = require("./routes/adminUserRoutes");
 
 const transporter = require("./config/email");
 
@@ -78,6 +79,9 @@ app.use("/api/auth", authRoutes);
 // ========================================
 
 app.use("/api/admin", adminRoutes);
+
+// NEW: USER MANAGEMENT ROUTES
+app.use("/api/admin/users", adminUserRoutes);
 
 // ========================================
 // PRODUCT ROUTES
