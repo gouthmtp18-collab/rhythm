@@ -202,6 +202,34 @@ const getAllOrders = async (req, res) => {
   }
 };
 // ========================================
+// GET ALL ORDERS (ADMIN)
+// ========================================
+
+const getAllOrders = async (req, res) => {
+  try {
+    const orders = await Order.find()
+      .populate("user", "name email")
+      .populate("items.product", "name image")
+      .sort({ createdAt: -1 });
+
+    const totalOrders = await Order.countDocuments();
+
+    return res.status(200).json({
+      success: true,
+      totalOrders,
+      orders,
+    });
+
+  } catch (error) {
+    console.error("Get all orders error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch orders",
+    });
+  }
+};
+// ========================================
 // UPDATE ORDER STATUS (ADMIN)
 // ========================================
 
