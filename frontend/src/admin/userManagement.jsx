@@ -3,11 +3,9 @@ import { useEffect, useState } from "react";
 
 import {
   Search,
-  Plus,
   Pencil,
   Trash2,
   Users,
-  X,
   RefreshCw,
   Mail,
   Phone,
@@ -25,22 +23,32 @@ function UserManagement() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [showForm, setShowForm] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [showForm, setShowForm] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const [form, setForm] = useState({
     name: "",
     email: "",
     phone: "",
-    password: "",
   });
 
-  // GET JWT TOKEN
+  // ========================================
+  // GET ADMIN JWT TOKEN
+  // ========================================
+
   const getToken = () => {
-    return localStorage.getItem("token");
+    return (
+      localStorage.getItem("rhythm-token") ||
+      localStorage.getItem("adminToken") ||
+      localStorage.getItem("token")
+    );
   };
 
-  // FETCH ALL USERS
+  // ========================================
+  // FETCH ALL REGISTERED CUSTOMERS
+  // ========================================
+
   const fetchUsers = async () => {
     try {
       setLoading(true);
@@ -49,10 +57,13 @@ function UserManagement() {
       const token = getToken();
 
       if (!token) {
-        throw new Error("Please login again.");
+        throw new Error(
+          "Admin token not found. Please login again."
+        );
       }
 
       const response = await fetch(API_URL, {
+        method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -61,13 +72,24 @@ function UserManagement() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Failed to load users");
+        throw new Error(
+          data.message || "Failed to load customers"
+        );
       }
 
-      setUsers(data.users || []);
+      if (!Array.isArray(data.users)) {
+        throw new Error(
+          "Invalid customer data received from server"
+        );
+      }
+
+      setUsers(data.users);
 
     } catch (err) {
+      console.error("Fetch Customers Error:", err);
       setError(err.message);
+      setUsers([]);
+
     } finally {
       setLoading(false);
     }
@@ -77,7 +99,10 @@ function UserManagement() {
     fetchUsers();
   }, []);
 
-  // HANDLE INPUT CHANGE
+  // ========================================
+  // HANDLE FORM INPUT
+  // ========================================
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -87,78 +112,64 @@ function UserManagement() {
     }));
   };
 
-  // OPEN ADD USER FORM
-  const handleAddUser = () => {
-    setEditingUser(null);
+  // ========================================
+  // OPEN EDIT CUSTOMER FORM
+  // ========================================
 
-    setForm({
-      name: "",
-      email: "",
-      phone: "",
-      password: "",
-    });
-
-    setError("");
-    setShowForm(true);
-  };
-
-  // OPEN EDIT USER FORM
   const handleEditUser = (user) => {
     setEditingUser(user);
 
     setForm({
-      name: user.name,
-      email: user.email,
-      phone: user.phone,
-      password: "",
+      name: user.name || "",
+      email: user.email || "",
+      phone: user.phone || "",
     });
 
     setError("");
     setShowForm(true);
   };
 
-  // CREATE OR UPDATE USER
-  const handleSubmit = async (e) => {
+  // ========================================
+  // UPDATE CUSTOMER
+  // ========================================
+
+  const handleUpdateUser = async (e) => {
     e.preventDefault();
 
     try {
+      setSaving(true);
       setError("");
 
       const token = getToken();
 
       if (!token) {
-        throw new Error("Please login again.");
+        throw new Error(
+          "Admin token not found. Please login again."
+        );
       }
 
-      const url = editingUser
-        ? `${API_URL}/${editingUser._id}`
-        : API_URL;
-
-      const method = editingUser ? "PUT" : "POST";
-
-      const body = {
-        name: form.name.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-      };
-
-      if (!editingUser) {
-        body.password = form.password;
-      }
-
-      const response = await fetch(url, {
-        method,
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(body),
-      });
+      const response = await fetch(
+        `${API_URL}/${editingUser._id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            name: form.name.trim(),
+            email: form.email.trim(),
+            phone: form.phone.trim(),
+          }),
+        }
+      );
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Operation failed");
+        throw new Error(
+          data.message || "Failed to update customer"
+        );
       }
 
       setShowForm(false);
@@ -167,11 +178,18 @@ function UserManagement() {
       await fetchUsers();
 
     } catch (err) {
+      console.error("Update Customer Error:", err);
       setError(err.message);
+
+    } finally {
+      setSaving(false);
     }
   };
 
-  // DELETE USER
+  // ========================================
+  // DELETE CUSTOMER
+  // ========================================
+
   const handleDeleteUser = async (id) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this customer?"
@@ -182,27 +200,41 @@ function UserManagement() {
     try {
       setError("");
 
+      const token = getToken();
+
+      if (!token) {
+        throw new Error(
+          "Admin token not found. Please login again."
+        );
+      }
+
       const response = await fetch(`${API_URL}/${id}`, {
         method: "DELETE",
         headers: {
-          Authorization: `Bearer ${getToken()}`,
+          Authorization: `Bearer ${token}`,
         },
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Unable to delete user");
+        throw new Error(
+          data.message || "Unable to delete customer"
+        );
       }
 
       await fetchUsers();
 
     } catch (err) {
+      console.error("Delete Customer Error:", err);
       setError(err.message);
     }
   };
 
-  // SEARCH USERS
+  // ========================================
+  // SEARCH CUSTOMERS
+  // ========================================
+
   const filteredUsers = users.filter((user) => {
     const searchValue = search.toLowerCase();
 
@@ -213,10 +245,30 @@ function UserManagement() {
     );
   });
 
+  // ========================================
+  // CLOSE EDIT FORM
+  // ========================================
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingUser(null);
+
+    setForm({
+      name: "",
+      email: "",
+      phone: "",
+    });
+  };
+
+  // ========================================
+  // PAGE
+  // ========================================
+
   return (
     <div className="user-management">
 
       {/* PAGE HEADER */}
+
       <div className="user-header">
         <div>
           <p className="user-breadcrumb">
@@ -229,19 +281,13 @@ function UserManagement() {
             Manage your registered customers
           </p>
         </div>
-
-        <button
-          className="add-user-btn"
-          onClick={handleAddUser}
-        >
-          <Plus size={19} />
-          Add User
-        </button>
       </div>
 
-      {/* STATISTICS */}
+      {/* CUSTOMER STATISTICS */}
+
       <div className="user-stats">
         <div className="user-stat-card">
+
           <div className="user-stat-icon">
             <Users size={23} />
           </div>
@@ -250,10 +296,12 @@ function UserManagement() {
             <h2>{users.length}</h2>
             <p>Total Customers</p>
           </div>
+
         </div>
       </div>
 
       {/* SEARCH AND REFRESH */}
+
       <div className="user-toolbar">
 
         <div className="user-search">
@@ -273,19 +321,21 @@ function UserManagement() {
           disabled={loading}
         >
           <RefreshCw size={17} />
-          Refresh
+          {loading ? "Loading..." : "Refresh"}
         </button>
 
       </div>
 
       {/* ERROR MESSAGE */}
+
       {error && (
         <div className="user-error">
           {error}
         </div>
       )}
 
-      {/* USER TABLE */}
+      {/* CUSTOMER TABLE */}
+
       <div className="user-table-container">
 
         {loading ? (
@@ -293,6 +343,7 @@ function UserManagement() {
             Loading customers...
           </div>
         ) : (
+
           <table className="user-table">
 
             <thead>
@@ -316,11 +367,13 @@ function UserManagement() {
 
                     <td>
                       <div className="customer-name">
+
                         <div className="customer-avatar">
                           {user.name?.charAt(0).toUpperCase()}
                         </div>
 
                         <span>{user.name}</span>
+
                       </div>
                     </td>
 
@@ -334,7 +387,7 @@ function UserManagement() {
                     <td>
                       <span className="customer-info">
                         <Phone size={15} />
-                        {user.phone}
+                        {user.phone || "N/A"}
                       </span>
                     </td>
 
@@ -384,7 +437,9 @@ function UserManagement() {
 
                 <tr>
                   <td colSpan="6" className="empty-users">
-                    No customers found
+                    {search
+                      ? "No matching customers found"
+                      : "No registered customers found"}
                   </td>
                 </tr>
 
@@ -393,11 +448,13 @@ function UserManagement() {
             </tbody>
 
           </table>
+
         )}
 
       </div>
 
-      {/* USER FORM MODAL */}
+      {/* EDIT CUSTOMER MODAL */}
+
       {showForm && (
 
         <div className="user-modal-overlay">
@@ -407,27 +464,24 @@ function UserManagement() {
             <div className="user-modal-header">
 
               <div>
-                <h2>
-                  {editingUser ? "Edit Customer" : "Create New Customer"}
-                </h2>
+                <h2>Edit Customer</h2>
 
                 <p>
-                  {editingUser
-                    ? "Update customer information"
-                    : "Add a new customer to your store"}
+                  Update registered customer information
                 </p>
               </div>
 
               <button
                 className="close-user-modal"
-                onClick={() => setShowForm(false)}
+                onClick={closeForm}
+                type="button"
               >
-                <X size={21} />
+                ×
               </button>
 
             </div>
 
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleUpdateUser}>
 
               <label>Full Name</label>
 
@@ -462,28 +516,12 @@ function UserManagement() {
                 required
               />
 
-              {!editingUser && (
-                <>
-                  <label>Password</label>
-
-                  <input
-                    type="password"
-                    name="password"
-                    placeholder="Minimum 6 characters"
-                    value={form.password}
-                    onChange={handleChange}
-                    minLength={6}
-                    required
-                  />
-                </>
-              )}
-
               <div className="user-modal-actions">
 
                 <button
                   type="button"
                   className="cancel-user-btn"
-                  onClick={() => setShowForm(false)}
+                  onClick={closeForm}
                 >
                   Cancel
                 </button>
@@ -491,8 +529,9 @@ function UserManagement() {
                 <button
                   type="submit"
                   className="save-user-btn"
+                  disabled={saving}
                 >
-                  {editingUser ? "Update Customer" : "Create Customer"}
+                  {saving ? "Updating..." : "Update Customer"}
                 </button>
 
               </div>
