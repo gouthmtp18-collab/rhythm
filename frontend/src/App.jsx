@@ -33,6 +33,7 @@ import AdminLogin from "./admin/adminLogin";
 import AdminProtectedRoute from "./admin/adminProtectedRoute";
 import AdminDashboard from "./admin/adminDashboard";
 import AdminProducts from "./admin/adminProducts";
+import AdminOrders from "./admin/adminOrders";
 
 function App() {
   return (
