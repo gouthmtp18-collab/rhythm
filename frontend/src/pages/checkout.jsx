@@ -16,12 +16,11 @@ import {
 
 import { useCart } from "../context/cartContext";
 
-
 import "../style/pagescss/checkout.css";
 
 function Checkout() {
   const navigate = useNavigate();
-  const { cartItems } = useCart();
+  const { cartItems = [] } = useCart();
 
   const [step, setStep] = useState(1);
   const [paymentMethod, setPaymentMethod] = useState("cod");
@@ -49,9 +48,7 @@ function Checkout() {
     0
   );
 
-  // Same shipping rule as the backend
   const shipping = subtotal >= 5000 ? 0 : 99;
-
   const total = subtotal + shipping;
 
   // ========================================
@@ -73,7 +70,6 @@ function Checkout() {
 
   const handleContinue = (event) => {
     event.preventDefault();
-
     setMessage("");
 
     if (step < 3) {
@@ -87,21 +83,16 @@ function Checkout() {
 
   const handlePlaceOrder = async (event) => {
     event.preventDefault();
-
     setMessage("");
 
-    // Prevent multiple clicks
-    if (isPlacingOrder) {
-      return;
-    }
+    if (isPlacingOrder) return;
 
-    // Check cart
     if (!cartItems || cartItems.length === 0) {
       setMessage("Your cart is empty.");
       return;
     }
 
-    // Online payment is not connected yet
+    // Razorpay is not integrated in this checkout flow yet.
     if (paymentMethod === "upi") {
       setMessage(
         "Online payment is not available yet. Please select Cash on Delivery."
@@ -112,20 +103,16 @@ function Checkout() {
     try {
       setIsPlacingOrder(true);
 
-      // Get login token
+      // Get authentication token
       const token = localStorage.getItem("rhythm-token");
 
       if (!token) {
         setMessage("Please login before placing your order.");
-
-        setIsPlacingOrder(false);
-
         navigate("/login");
-
         return;
       }
 
-      // Prepare products for backend
+      // Prepare cart products for backend
       const orderItems = cartItems.map((item) => ({
         productId:
           item._id ||
@@ -136,7 +123,7 @@ function Checkout() {
         quantity: Number(item.quantity || 1),
       }));
 
-      // Check product IDs
+      // Validate product IDs
       const invalidProduct = orderItems.some(
         (item) => !item.productId
       );
@@ -145,13 +132,10 @@ function Checkout() {
         setMessage(
           "Product information is missing. Please refresh your cart."
         );
-
-        setIsPlacingOrder(false);
-
         return;
       }
 
-      // Prepare address for backend
+      // Prepare delivery address
       const shippingAddress = {
         name: address.fullName,
         phone: address.phone,
@@ -161,7 +145,7 @@ function Checkout() {
         pincode: address.pincode,
       };
 
-      // Send order to backend
+      // Send order request to backend
       const response = await fetch(
         "http://localhost:5000/api/orders",
         {
@@ -180,16 +164,16 @@ function Checkout() {
         }
       );
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
-      if (!response.ok) {
+      // Check backend response
+      if (!response.ok || data.success === false) {
         throw new Error(
-          data.message || "Failed to place your order"
+          data.message || "Failed to place your order."
         );
       }
 
-      
-      // Order successfully saved
+      // Get created order from backend
       const createdOrder =
         data.order ||
         data.data?.order ||
@@ -197,11 +181,11 @@ function Checkout() {
 
       if (!createdOrder) {
         throw new Error(
-          "Order was created, but order details were not returned."
+          "Order response is missing. Please check your backend response."
         );
       }
 
-      // Navigate to COD success page
+      // Navigate to Order Success page
       navigate("/order-success", {
         replace: true,
         state: {
@@ -248,7 +232,7 @@ function Checkout() {
   // EMPTY CART
   // ========================================
 
-  if (cartItems.length === 0) {
+  if (!cartItems || cartItems.length === 0) {
     return (
       <div className="rhythm-checkout-page">
         <div className="rhythm-checkout-empty">
@@ -279,6 +263,7 @@ function Checkout() {
 
   return (
     <div className="rhythm-checkout-page">
+
       {/* Header */}
       <header className="rhythm-checkout-header">
         <button
@@ -297,6 +282,7 @@ function Checkout() {
       </header>
 
       <main className="rhythm-checkout-container">
+
         {/* Page heading */}
         <div className="rhythm-checkout-title">
           <div>
@@ -352,8 +338,10 @@ function Checkout() {
         </div>
 
         <div className="rhythm-checkout-layout">
+
           {/* Main content */}
           <div className="rhythm-checkout-main">
+
             {/* STEP 1: ADDRESS */}
             {step === 1 && (
               <form
@@ -375,6 +363,7 @@ function Checkout() {
                 </div>
 
                 <div className="rhythm-checkout-fields">
+
                   <div className="rhythm-checkout-field">
                     <label>Full Name</label>
 
@@ -458,6 +447,7 @@ function Checkout() {
                       required
                     />
                   </div>
+
                 </div>
 
                 <button
@@ -473,6 +463,7 @@ function Checkout() {
             {/* STEP 2: ORDER SUMMARY */}
             {step === 2 && (
               <div className="rhythm-checkout-card">
+
                 <div className="rhythm-checkout-card-heading">
                   <span className="rhythm-checkout-card-number">
                     2
@@ -586,6 +577,7 @@ function Checkout() {
                 className="rhythm-checkout-card"
                 onSubmit={handlePlaceOrder}
               >
+
                 <div className="rhythm-checkout-card-heading">
                   <span className="rhythm-checkout-card-number">
                     3
@@ -593,11 +585,14 @@ function Checkout() {
 
                   <div>
                     <h2>Payment Options</h2>
-                    <p>Select your preferred payment method.</p>
+                    <p>
+                      Select your preferred payment method.
+                    </p>
                   </div>
                 </div>
 
                 <div className="rhythm-checkout-payment-options">
+
                   <label
                     className={`rhythm-checkout-payment-option ${
                       paymentMethod === "cod" ? "selected" : ""
@@ -645,6 +640,7 @@ function Checkout() {
                       </p>
                     </div>
                   </label>
+
                 </div>
 
                 {message && (
@@ -654,6 +650,7 @@ function Checkout() {
                 )}
 
                 <div className="rhythm-checkout-actions">
+
                   <button
                     type="button"
                     className="rhythm-checkout-back"
@@ -677,13 +674,16 @@ function Checkout() {
                       <ArrowRight size={18} />
                     )}
                   </button>
+
                 </div>
               </form>
             )}
+
           </div>
 
           {/* Price details */}
           <aside className="rhythm-checkout-price-card">
+
             <h2>Price Details</h2>
 
             <div className="rhythm-checkout-price-row">
@@ -720,7 +720,9 @@ function Checkout() {
                 ? "Your total includes free delivery."
                 : "Shipping charges have been included."}
             </p>
+
           </aside>
+
         </div>
       </main>
     </div>
