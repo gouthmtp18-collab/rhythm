@@ -88,7 +88,7 @@ function AdminOrders() {
         order.shippingAddress?.name ||
         "";
 
-      const orderId = order.orderNumber || order._id || "";
+      const orderId = order.orderId || order._id || "";
 
       const matchesSearch =
         String(orderId)
@@ -438,8 +438,8 @@ function AdminOrders() {
                 <p>ORDER DETAILS</p>
 
                 <h2>
-                  {selectedOrder.orderNumber ||
-                    selectedOrder._id}
+                  {selectedOrder.orderId ||
+  selectedOrder._id}
                 </h2>
               </div>
 
