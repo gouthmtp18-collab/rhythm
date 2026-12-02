@@ -1,0 +1,402 @@
+
+.user-management {
+  padding: 30px;
+  min-height: 100vh;
+  color: #fff;
+}
+
+/* HEADER */
+
+.user-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 35px;
+}
+
+.user-breadcrumb {
+  color: #888;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.user-header h1 {
+  font-size: 32px;
+  margin: 0 0 10px;
+}
+
+.user-subtitle {
+  color: #999;
+  font-size: 15px;
+}
+
+/* ADD BUTTON */
+
+.add-user-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #ff514b;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 13px 19px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.add-user-btn:hover {
+  background: #e9423c;
+}
+
+/* STATISTICS */
+
+.user-stats {
+  margin-bottom: 28px;
+}
+
+.user-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 260px;
+  padding: 22px;
+  background: #181818;
+  border: 1px solid #303030;
+  border-radius: 13px;
+}
+
+.user-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  background: #302020;
+  color: #ff514b;
+  border-radius: 11px;
+}
+
+.user-stat-card h2 {
+  margin: 0;
+  font-size: 27px;
+}
+
+.user-stat-card p {
+  margin: 6px 0 0;
+  color: #999;
+}
+
+/* TOOLBAR */
+
+.user-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.user-search {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 420px;
+  padding: 13px 16px;
+  background: #181818;
+  border: 1px solid #333;
+  border-radius: 9px;
+  color: #888;
+}
+
+.user-search input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: white;
+  font-size: 14px;
+}
+
+.user-search input::placeholder {
+  color: #777;
+}
+
+.refresh-user-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #222;
+  border: 1px solid #333;
+  color: white;
+  padding: 11px 17px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* TABLE */
+
+.user-table-container {
+  width: 100%;
+  overflow-x: auto;
+  background: #181818;
+  border: 1px solid #303030;
+  border-radius: 13px;
+}
+
+.user-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  min-width: 850px;
+}
+
+.user-table th {
+  color: #999;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 19px;
+  border-bottom: 1px solid #303030;
+  white-space: nowrap;
+}
+
+.user-table td {
+  padding: 17px 19px;
+  font-size: 14px;
+  border-bottom: 1px solid #292929;
+  color: #ddd;
+  white-space: nowrap;
+}
+
+.user-table tbody tr:hover {
+  background: #202020;
+}
+
+.user-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* CUSTOMER NAME */
+
+.customer-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 500;
+}
+
+.customer-avatar {
+  width: 37px;
+  height: 37px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #39201f;
+  color: #ff625a;
+  border-radius: 50%;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+/* CUSTOMER INFO */
+
+.customer-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #aaa;
+}
+
+/* ROLE */
+
+.customer-role {
+  background: #30201f;
+  color: #ff625a;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+/* ACTION BUTTONS */
+
+.user-actions {
+  display: flex;
+  gap: 9px;
+}
+
+.edit-user-btn,
+.delete-user-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 9px;
+  background: #292929;
+  border: none;
+  border-radius: 7px;
+  color: #ff625a;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.edit-user-btn:hover {
+  background: #39201f;
+}
+
+.delete-user-btn {
+  color: #ff514b;
+}
+
+.delete-user-btn:hover {
+  background: #421d1d;
+}
+
+/* LOADING AND EMPTY */
+
+.user-loading,
+.empty-users {
+  padding: 35px !important;
+  text-align: center;
+  color: #888 !important;
+}
+
+/* ERROR */
+
+.user-error {
+  background: #351d1d;
+  color: #ff7777;
+  border: 1px solid #713333;
+  padding: 13px 16px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+}
+
+/* MODAL */
+
+.user-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.78);
+  padding: 15px;
+}
+
+.user-modal {
+  width: 450px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #191919;
+  border: 1px solid #333;
+  border-radius: 15px;
+  padding: 27px;
+}
+
+.user-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.user-modal-header h2 {
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+.user-modal-header p {
+  color: #888;
+  font-size: 13px;
+  margin: 0;
+}
+
+.close-user-modal {
+  display: flex;
+  background: transparent;
+  border: none;
+  color: #999;
+  cursor: pointer;
+}
+
+.user-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.user-modal label {
+  font-size: 13px;
+  color: #aaa;
+}
+
+.user-modal input {
+  padding: 13px;
+  background: #252525;
+  border: 1px solid #393939;
+  border-radius: 8px;
+  outline: none;
+  color: white;
+  font-size: 14px;
+}
+
+.user-modal input:focus {
+  border-color: #ff514b;
+}
+
+.user-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.cancel-user-btn,
+.save-user-btn {
+  padding: 12px 17px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.cancel-user-btn {
+  background: #333;
+  color: white;
+}
+
+.save-user-btn {
+  background: #ff514b;
+  color: white;
+}
+
+.save-user-btn:hover {
+  background: #e9423c;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+  .user-management {
+    padding: 18px;
+  }
+
+  .user-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .user-toolbar {
+    flex-direction: column;
+  }
+
+  .user-search {
+    width: auto;
+  }
+
+  .user-stat-card {
+    width: auto;
+  }
+}

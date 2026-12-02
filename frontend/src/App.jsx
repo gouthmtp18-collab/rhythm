@@ -48,6 +48,9 @@ import AdminDashboard from "./admin/adminDashboard";
 import AdminProducts from "./admin/adminProducts";
 import AdminOrders from "./admin/adminOrders";
 
+// NEW: USER MANAGEMENT
+import UserManagement from "./pages/admin/UserManagement";
+
 // ========================================
 // MAIN APP
 // ========================================
@@ -57,18 +60,14 @@ function App() {
     <BrowserRouter>
       <Routes>
 
-        {/* ========================================
-            ROOT REDIRECT
-        ======================================== */}
+        {/* ROOT REDIRECT */}
 
         <Route
           path="/"
           element={<Navigate to="/home" replace />}
         />
 
-        {/* ========================================
-            AUTHENTICATION ROUTES
-        ======================================== */}
+        {/* AUTHENTICATION ROUTES */}
 
         <Route
           path="/login"
@@ -99,62 +98,56 @@ function App() {
           element={<OTP />}
         />
 
-        {/* ========================================
-            ADMIN LOGIN
-        ======================================== */}
+        {/* ADMIN LOGIN */}
 
         <Route
           path="/admin-login"
           element={<AdminLogin />}
         />
 
-        {/* ========================================
-            PROTECTED ADMIN ROUTES
-        ======================================== */}
+        {/* PROTECTED ADMIN ROUTES */}
 
         <Route element={<AdminProtectedRoute />}>
 
-          {/* Admin Dashboard */}
           <Route
             path="/admin/dashboard"
             element={<AdminDashboard />}
           />
 
-          {/* Admin Products */}
           <Route
             path="/admin/products"
             element={<AdminProducts />}
           />
 
-          {/* Add Product */}
           <Route
             path="/admin/add-products"
             element={<AddProducts />}
           />
 
-          {/* Admin Orders */}
           <Route
             path="/admin/orders"
             element={<AdminOrders />}
           />
 
+          {/* NEW: USER MANAGEMENT */}
+
+          <Route
+            path="/admin/users"
+            element={<UserManagement />}
+          />
+
         </Route>
 
-        {/* ========================================
-            MAIN WEBSITE LAYOUT
-        ======================================== */}
+        {/* MAIN WEBSITE LAYOUT */}
 
         <Route element={<MainLayout />}>
 
-          {/* Public Home Page */}
           <Route
             path="/home"
             element={<Home />}
           />
 
-          {/* ========================================
-              PROTECTED USER ROUTES
-          ======================================== */}
+          {/* PROTECTED USER ROUTES */}
 
           <Route element={<ProtectedRoute />}>
 
@@ -178,7 +171,6 @@ function App() {
               element={<Checkout />}
             />
 
-            {/* Order Success */}
             <Route
               path="/order-success"
               element={<OrderSuccess />}
