@@ -188,15 +188,28 @@ function Checkout() {
         );
       }
 
+      
       // Order successfully saved
-      setMessage("Order placed successfully!");
+      const createdOrder =
+        data.order ||
+        data.data?.order ||
+        data.data;
 
-      // Navigate to success page
+      if (!createdOrder) {
+        throw new Error(
+          "Order was created, but order details were not returned."
+        );
+      }
+
+      // Navigate to COD success page
       navigate("/order-success", {
+        replace: true,
         state: {
-          order: data.order,
+          order: createdOrder,
+          paymentMethod: "COD",
         },
       });
+
     } catch (error) {
       console.error("Place order error:", error);
 
