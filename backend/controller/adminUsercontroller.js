@@ -26,7 +26,30 @@ const getAllUsers = async (req, res) => {
     });
   }
 };
+// ========================================
+// GET TOTAL CUSTOMER COUNT
+// ========================================
 
+const getUserCount = async (req, res) => {
+  try {
+    const count = await User.countDocuments({
+      role: "user"
+    });
+
+    res.status(200).json({
+      success: true,
+      count
+    });
+
+  } catch (error) {
+    console.log("Get User Count Error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch customer count"
+    });
+  }
+};
 
 // ========================================
 // UPDATE CUSTOMER
@@ -171,6 +194,7 @@ const deleteUser = async (req, res) => {
 
 module.exports = {
   getAllUsers,
+  getUserCount,
   updateUser,
   deleteUser,
 };

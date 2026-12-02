@@ -4,6 +4,7 @@ const router = express.Router();
 
 const {
   getAllUsers,
+  getUserCount,
   updateUser,
   deleteUser,
 } = require("../controller/adminUsercontroller");
