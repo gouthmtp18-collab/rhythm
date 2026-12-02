@@ -368,7 +368,7 @@ function AdminOrders() {
                   return (
                     <tr key={order._id}>
                       <td className="admin-orders-id">
-                        {order.orderNumber || order._id}
+                        {order.Id || order._id}
                       </td>
 
                       <td>
