@@ -1,0 +1,557 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+.track-orders-page {
+  min-height: 100vh;
+  background: #080808;
+  color: #fff;
+  padding: 55px 20px 80px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.track-orders-container {
+  width: 100%;
+  max-width: 1000px;
+  margin: auto;
+}
+
+/* BACK BUTTON */
+
+.track-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 17px;
+  color: #ddd;
+  background: #1b1b1b;
+  border: 1px solid #333;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.track-back-btn:hover {
+  color: #ff6258;
+  border-color: #ff6258;
+}
+
+/* HEADER */
+
+.track-header {
+  text-align: center;
+  margin: 35px 0 40px;
+}
+
+.track-logo {
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ff6258;
+  background: #281a19;
+  border: 1px solid #57302d;
+  border-radius: 19px;
+}
+
+.track-header h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.track-header p {
+  font-size: 14px;
+  color: #999;
+}
+
+/* SEARCH CARD */
+
+.track-search-card {
+  background: #151515;
+  border: 1px solid #2d2d2d;
+  border-radius: 18px;
+  padding: 27px;
+  margin-bottom: 28px;
+}
+
+.track-search-card label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 13px;
+  color: #eee;
+}
+
+.track-search-input {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  background: #202020;
+  border: 1px solid #383838;
+  border-radius: 11px;
+  padding: 6px 7px 6px 17px;
+  transition: 0.3s;
+}
+
+.track-search-input:focus-within {
+  border-color: #ff6258;
+}
+
+.track-search-input > svg {
+  color: #ff6258;
+  flex-shrink: 0;
+}
+
+.track-search-input input {
+  flex: 1;
+  min-width: 0;
+  height: 43px;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.track-search-input input::placeholder {
+  color: #777;
+}
+
+.track-search-input button {
+  min-width: 125px;
+  padding: 13px 17px;
+  background: #ff6258;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.track-search-input button:hover {
+  background: #e94d43;
+}
+
+.track-search-input button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.track-error {
+  color: #ff7777;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+/* LOADING */
+
+.track-loading {
+  text-align: center;
+  padding: 55px;
+  color: #aaa;
+}
+
+.track-spinner {
+  width: 38px;
+  height: 38px;
+  border: 3px solid #333;
+  border-top-color: #ff6258;
+  border-radius: 50%;
+  margin: 0 auto 17px;
+  animation: trackSpin 0.8s linear infinite;
+}
+
+@keyframes trackSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* SHARED CARDS */
+
+.tracking-order-card,
+.tracking-progress-card,
+.tracking-products-card,
+.tracking-address-card {
+  background: #151515;
+  border: 1px solid #2d2d2d;
+  border-radius: 18px;
+  padding: 27px;
+  margin-bottom: 23px;
+}
+
+/* ORDER SUMMARY */
+
+.tracking-order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.tracking-order-header span:first-child {
+  color: #888;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.tracking-order-header h2 {
+  font-size: 19px;
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
+
+.tracking-status {
+  padding: 8px 15px;
+  background: #29201e;
+  border: 1px solid #594035;
+  border-radius: 30px;
+  color: #ffb17c;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tracking-status.cancelled {
+  background: #301919;
+  border-color: #633333;
+  color: #ff7777;
+}
+
+.tracking-divider {
+  height: 1px;
+  background: #303030;
+  margin: 23px 0;
+}
+
+.tracking-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.tracking-info-grid > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tracking-info-grid svg {
+  color: #ff6258;
+  flex-shrink: 0;
+}
+
+.tracking-info-grid span {
+  display: block;
+  font-size: 11px;
+  color: #888;
+  margin-bottom: 6px;
+}
+
+.tracking-info-grid p {
+  color: #ddd;
+  font-size: 13px;
+}
+
+/* PROGRESS CARD */
+
+.tracking-progress-card h2,
+.tracking-products-card h2 {
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.tracking-subtitle {
+  font-size: 13px;
+  color: #999;
+  margin-top: 7px;
+}
+
+/* TIMELINE */
+
+.tracking-timeline {
+  margin-top: 32px;
+  padding-left: 10px;
+}
+
+.timeline-step {
+  position: relative;
+  display: flex;
+  gap: 20px;
+  min-height: 100px;
+}
+
+.timeline-icon {
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #242424;
+  border: 1px solid #444;
+  color: #777;
+  z-index: 1;
+  transition: 0.3s;
+}
+
+.timeline-step.completed .timeline-icon {
+  color: #ff6258;
+  background: #2b1c1b;
+  border-color: #ff6258;
+}
+
+.timeline-step.active .timeline-icon {
+  background: #ff6258;
+  color: #fff;
+  box-shadow: 0 0 20px rgba(255, 98, 88, 0.25);
+}
+
+.timeline-content {
+  padding-top: 4px;
+}
+
+.timeline-content h3 {
+  font-size: 15px;
+  color: #777;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.timeline-step.completed .timeline-content h3 {
+  color: #fff;
+  font-weight: 600;
+}
+
+.timeline-step.active .timeline-content h3 {
+  color: #ff6258;
+}
+
+.timeline-content p {
+  color: #777;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.timeline-step.completed .timeline-content p {
+  color: #aaa;
+}
+
+.timeline-current {
+  display: inline-block;
+  color: #ff6258;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-top: 8px;
+}
+
+.timeline-line {
+  position: absolute;
+  top: 44px;
+  left: 22px;
+  width: 2px;
+  height: 57px;
+  background: #383838;
+}
+
+.timeline-line.filled {
+  background: #ff6258;
+}
+
+/* CANCELLED */
+
+.tracking-cancelled {
+  padding: 30px;
+  margin-bottom: 23px;
+  background: #251515;
+  border: 1px solid #663333;
+  border-radius: 15px;
+  text-align: center;
+}
+
+.tracking-cancelled h3 {
+  color: #ff7777;
+  margin-bottom: 8px;
+}
+
+.tracking-cancelled p {
+  color: #aaa;
+  font-size: 13px;
+}
+
+/* PRODUCTS */
+
+.tracking-products-card h2 {
+  margin-bottom: 24px;
+}
+
+.tracking-product {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 0;
+  border-bottom: 1px solid #303030;
+}
+
+.tracking-product-image {
+  width: 70px;
+  height: 70px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #222;
+  border: 1px solid #383838;
+  border-radius: 12px;
+  color: #ff6258;
+}
+
+.tracking-product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.tracking-product-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.tracking-product-info h3 {
+  font-size: 14px;
+  margin-bottom: 7px;
+  overflow-wrap: anywhere;
+}
+
+.tracking-product-info p {
+  color: #999;
+  font-size: 12px;
+}
+
+.tracking-product > strong {
+  color: #eee;
+  font-size: 14px;
+}
+
+.tracking-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 22px;
+}
+
+.tracking-total span {
+  color: #aaa;
+  font-size: 14px;
+}
+
+.tracking-total strong {
+  color: #ff6258;
+  font-size: 21px;
+}
+
+/* ADDRESS */
+
+.tracking-address-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 17px;
+}
+
+.address-icon {
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ff6258;
+  background: #291b1a;
+  border-radius: 12px;
+}
+
+.tracking-address-card h3 {
+  font-size: 16px;
+  margin-bottom: 9px;
+}
+
+.tracking-address-card p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #aaa;
+  overflow-wrap: anywhere;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+  .track-orders-page {
+    padding: 30px 14px 55px;
+  }
+
+  .track-header h1 {
+    font-size: 26px;
+  }
+
+  .track-header p {
+    font-size: 12px;
+  }
+
+  .tracking-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tracking-order-card,
+  .tracking-progress-card,
+  .tracking-products-card,
+  .tracking-address-card {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 450px) {
+  .track-search-card {
+    padding: 17px;
+  }
+
+  .track-search-input {
+    flex-wrap: wrap;
+    padding: 10px;
+  }
+
+  .track-search-input input {
+    width: calc(100% - 40px);
+  }
+
+  .track-search-input button {
+    width: 100%;
+  }
+
+  .tracking-order-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .tracking-product-image {
+    width: 55px;
+    height: 55px;
+  }
+
+  .tracking-product-info h3 {
+    font-size: 12px;
+  }
+
+  .tracking-product > strong {
+    font-size: 12px;
+  }
+}
