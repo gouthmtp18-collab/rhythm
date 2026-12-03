@@ -763,3 +763,128 @@
 
 }
 
+/* =====================================
+   MY SHOPPING SECTION
+===================================== */
+
+.profile-shopping {
+  width: 100%;
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.profile-shopping h3 {
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: 700;
+  text-align: center;
+  margin: 0 0 2px;
+  letter-spacing: 0.2px;
+}
+
+/* My Orders & Track Orders Buttons */
+
+.profile-shopping-btn {
+  width: 100%;
+  max-width: 420px;
+  min-height: 58px;
+  padding: 0 22px;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 15px;
+
+  background: #1e1e1e;
+  color: #f5f5f5;
+
+  border: 1px solid #343434;
+  border-radius: 12px;
+
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+/* Icons */
+
+.profile-shopping-btn svg {
+  width: 22px;
+  height: 22px;
+  color: #ff6258;
+  flex-shrink: 0;
+}
+
+/* Button Text */
+
+.profile-shopping-btn span:not(.shopping-arrow) {
+  flex: 1;
+  text-align: left;
+}
+
+/* Arrow */
+
+.profile-shopping-btn .shopping-arrow {
+  color: #ff6258;
+  font-size: 25px;
+  transition: transform 0.3s ease;
+}
+
+/* Hover Effect */
+
+.profile-shopping-btn:hover {
+  background: #29201f;
+  border-color: #ff6258;
+  color: #ffffff;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(255, 98, 88, 0.12);
+}
+
+.profile-shopping-btn:hover svg {
+  color: #ff6258;
+}
+
+.profile-shopping-btn:hover .shopping-arrow {
+  transform: translateX(5px);
+}
+
+/* Click Effect */
+
+.profile-shopping-btn:active {
+  transform: scale(0.98);
+}
+
+/* Keyboard Accessibility */
+
+.profile-shopping-btn:focus-visible {
+  outline: 2px solid #ff6258;
+  outline-offset: 4px;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 600px) {
+  .profile-shopping {
+    margin-top: 25px;
+  }
+
+  .profile-shopping h3 {
+    font-size: 23px;
+  }
+
+  .profile-shopping-btn {
+    max-width: 100%;
+    min-height: 54px;
+    font-size: 14px;
+    padding: 0 17px;
+  }
+}
+
