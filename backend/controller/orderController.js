@@ -200,6 +200,46 @@ const getAllOrders = async (req, res) => {
     });
   }
 };
+
+// ========================================
+// GET LOGGED-IN USER'S ORDERS
+// ========================================
+
+const getMyOrders = async (req, res) => {
+  try {
+    // Get logged-in user's ID
+    const userId = req.user?._id || req.user?.id;
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login to view your orders",
+      });
+    }
+
+    // Fetch only this user's orders
+    const orders = await Order.find({
+      user: userId,
+    })
+      .populate("items.product", "name image")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: orders.length,
+      orders,
+    });
+
+  } catch (error) {
+    console.error("Get my orders error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch your orders",
+    });
+  }
+};
+
 // ========================================
 // GET ALL ORDERS (ADMIN)
 // ========================================
@@ -256,6 +296,7 @@ const updateOrderStatus = async (req, res) => {
 };
 module.exports = {
   createOrder,
+  getMyOrders,
   getAllOrders,
   updateOrderStatus,
 };
