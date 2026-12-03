@@ -28,6 +28,8 @@ import UserProfile from "./pages/userProfile";
 import Wishlist from "./pages/wishlist";
 import Checkout from "./pages/checkout";
 import OrderSuccess from "./pages/orderSuccess";
+import MyOrders from "./pages/myOrders";
+import TrackOrders from "./pages/trackOrders";
 
 // ========================================
 // LAYOUT AND ROUTE PROTECTION
@@ -49,9 +51,6 @@ import AdminProducts from "./admin/adminProducts";
 import AdminOrders from "./admin/adminOrders";
 import UserManagement from "./admin/userManagement";
 
-// UserManagement is imported inside adminDashboard.jsx
-// so we don't need to import it here.
-
 // ========================================
 // MAIN APP
 // ========================================
@@ -61,15 +60,13 @@ function App() {
     <BrowserRouter>
       <Routes>
 
-        {/* ROOT REDIRECT */}
-
+        {/* DEFAULT ROUTE */}
         <Route
           path="/"
           element={<Navigate to="/home" replace />}
         />
 
         {/* AUTHENTICATION ROUTES */}
-
         <Route
           path="/login"
           element={
@@ -79,131 +76,84 @@ function App() {
           }
         />
 
-        <Route
-          path="/signup"
-          element={<Signup />}
-        />
-
-        <Route
-          path="/forgot-password"
-          element={<ForgotPassword />}
-        />
-
-        <Route
-          path="/resetpassword"
-          element={<ResetPassword />}
-        />
-
-        <Route
-          path="/otp"
-          element={<OTP />}
-        />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/resetpassword" element={<ResetPassword />} />
+        <Route path="/otp" element={<OTP />} />
 
         {/* ADMIN LOGIN */}
+        <Route path="/admin-login" element={<AdminLogin />} />
 
-        <Route
-          path="/admin-login"
-          element={<AdminLogin />}
-        />
-
-        {/* ========================================
-            PROTECTED ADMIN ROUTES
-        ======================================== */}
-
+        {/* ADMIN PROTECTED ROUTES */}
         <Route element={<AdminProtectedRoute />}>
-
-          {/* ADMIN DASHBOARD */}
-
           <Route
             path="/admin/dashboard"
             element={<AdminDashboard />}
           />
 
-          {/* CUSTOMERS
-              Render AdminDashboard so its sidebar
-              remains visible on the customers page.
-          */}
-
           <Route
             path="/admin/users"
-            element={<UserManagement/>}
+            element={<UserManagement />}
           />
-
-          {/* PRODUCTS */}
 
           <Route
             path="/admin/products"
             element={<AdminProducts />}
           />
 
-          {/* ADD PRODUCTS */}
-
           <Route
             path="/admin/add-products"
             element={<AddProducts />}
           />
 
-          {/* ORDERS */}
-
           <Route
             path="/admin/orders"
             element={<AdminOrders />}
           />
-
         </Route>
 
-        {/* ========================================
-            MAIN WEBSITE LAYOUT
-        ======================================== */}
-
+        {/* MAIN WEBSITE LAYOUT */}
         <Route element={<MainLayout />}>
 
-          <Route
-            path="/home"
-            element={<Home />}
-          />
+          {/* PUBLIC WEBSITE ROUTES */}
+          <Route path="/home" element={<Home />} />
 
           {/* PROTECTED USER ROUTES */}
-
           <Route element={<ProtectedRoute />}>
 
-            <Route
-              path="/products"
-              element={<Products />}
-            />
+            <Route path="/products" element={<Products />} />
 
             <Route
               path="/product/:id"
               element={<ProductDetails />}
             />
 
-            <Route
-              path="/cart"
-              element={<Cart />}
-            />
+            <Route path="/cart" element={<Cart />} />
 
-            <Route
-              path="/checkout"
-              element={<Checkout />}
-            />
+            <Route path="/checkout" element={<Checkout />} />
 
             <Route
               path="/order-success"
               element={<OrderSuccess />}
             />
 
+            <Route path="/wishlist" element={<Wishlist />} />
+
+            <Route path="/profile" element={<UserProfile />} />
+
+            {/* MY ORDERS */}
             <Route
-              path="/wishlist"
-              element={<Wishlist />}
+              path="/my-orders"
+              element={<MyOrders />}
             />
 
+            {/* TRACK MY ORDERS */}
             <Route
-              path="/profile"
-              element={<UserProfile />}
+              path="/track-orders"
+              element={<TrackOrders />}
             />
 
           </Route>
-
         </Route>
 
       </Routes>
