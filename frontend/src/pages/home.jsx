@@ -1,5 +1,6 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 import {
   ArrowRight,
@@ -7,45 +8,45 @@ import {
   ShieldCheck,
   RotateCcw,
   Headphones,
-  UserRound,
-  ShoppingBag,
   Heart,
   Plus,
-  MessageCircle,
 } from "lucide-react";
 
-
+import { useCart } from "../context/cartContext";
 import "../style/pagescss/home.css";
 
 const categories = [
   {
     title: "Electric Guitars",
     subtitle: "Find your signature sound",
+    slug: "electric",
     image:
       "https://res.cloudinary.com/j57ivq4p/image/upload/v1795612198/photo-1564186763535-ebb21ef5277f.avif",
   },
   {
     title: "Acoustic Guitars",
     subtitle: "Pure sound. Natural feel.",
+    slug: "acoustic",
     image:
       "https://res.cloudinary.com/j57ivq4p/image/upload/v1795612198/photo-1510915361894-db8b60106cb1.avif",
   },
   {
     title: "Bass Guitars",
     subtitle: "Feel every low note",
+    slug: "bass",
     image:
       "https://res.cloudinary.com/j57ivq4p/image/upload/v1795612198/photo-1498038432885-c6f3f1b912ee.avif",
   },
 ];
 
-const products = [
+const fallbackProducts = [
   {
     brand: "FENDER",
     name: "Player II Stratocaster",
     description: "Electric Guitar · 3-Color Sunburst",
-    price: "₹64,990",
+    price: 64990,
     image:
-      "https://res.cloudinary.com/j57ivq4p/image/upload/v1795617690/a376b2e9e242190cdb802260be16d6d2.jpg ",
+      "https://res.cloudinary.com/j57ivq4p/image/upload/v1795617690/a376b2e9e242190cdb802260be16d6d2.jpg",
     label: "BESTSELLER",
     rating: 4.9,
   },
@@ -53,7 +54,7 @@ const products = [
     brand: "YAMAHA",
     name: "F310 Acoustic Guitar",
     description: "Acoustic Guitar · Natural",
-    price: "₹12,990",
+    price: 12990,
     image:
       "https://res.cloudinary.com/j57ivq4p/image/upload/v1795616997/50e96f67fd4f9c35336b496e2ccb00dc.jpg",
     label: "STAFF PICK",
@@ -63,7 +64,7 @@ const products = [
     brand: "GIBSON",
     name: "Les Paul Standard",
     description: "Electric Guitar · Heritage Cherry",
-    price: "₹1,89,990",
+    price: 189990,
     image:
       "https://res.cloudinary.com/j57ivq4p/image/upload/v1795617418/download.png",
     label: "POPULAR",
@@ -73,7 +74,7 @@ const products = [
     brand: "IBANEZ",
     name: "GSR200 Bass Guitar",
     description: "Bass Guitar · Black",
-    price: "₹24,990",
+    price: 24990,
     image:
       "https://res.cloudinary.com/j57ivq4p/image/upload/v1795617610/cba32d0817429a21ad8168e5752614a9.jpg",
     label: "TOP RATED",
@@ -121,10 +122,29 @@ const articles = [
 ];
 
 function Home() {
-  const [cartCount, setCartCount] = useState(0);
+  const navigate = useNavigate();
+  const { addToCart } = useCart();
+
+  const [storeProducts, setStoreProducts] = useState([]);
   const [wishlist, setWishlist] = useState([]);
   const [activeTab, setActiveTab] = useState("Bestsellers");
   const [email, setEmail] = useState("");
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await fetch("http://localhost:5000/api/products");
+        const data = await response.json();
+        if (response.ok && data.success && Array.isArray(data.products)) {
+          setStoreProducts(data.products);
+        }
+      } catch {
+        // Fallback showcase items are used if backend is unreachable
+      }
+    };
+
+    fetchProducts();
+  }, []);
 
   const toggleWishlist = (productName) => {
     setWishlist((previous) =>
@@ -134,9 +154,29 @@ function Home() {
     );
   };
 
-  const addToCart = () => {
-    setCartCount((previous) => previous + 1);
+  const handleAddToCart = (product) => {
+    if (product._id) {
+      if (typeof product.stock === "number" && product.stock <= 0) {
+        alert("This product is currently out of stock.");
+        return;
+      }
+      addToCart(product);
+      alert(`${product.name} added to cart!`);
+      return;
+    }
+
+    navigate(`/products?search=${encodeURIComponent(product.name)}`);
   };
+
+  const baseProducts = storeProducts.length > 0 ? storeProducts : fallbackProducts;
+  const visibleProducts = baseProducts
+    .filter((product) => {
+      if (activeTab === "Under ₹25,000") {
+        return Number(product.price || 0) <= 25000;
+      }
+      return true;
+    })
+    .slice(0, 4);
 
   const handleNewsletter = (event) => {
     event.preventDefault();
@@ -175,10 +215,10 @@ function Home() {
             and play with confidence.
           </p>
 
-          <a href="#products" className="primary-button">
+          <Link to="/products" className="primary-button">
             Explore guitars
             <ArrowRight size={16} />
-          </a>
+          </Link>
 
           <div className="hero-pagination">
             <span className="pagination-active" />
@@ -237,15 +277,15 @@ function Home() {
             <h2>Every way to play guitar.</h2>
           </div>
 
-          <a href="#products" className="text-link">
+          <Link to="/products" className="text-link">
             Shop all guitars <ArrowRight size={14} />
-          </a>
+          </Link>
         </div>
 
         <div className="category-grid">
           {categories.map((category) => (
-            <a
-              href="#products"
+            <Link
+              to={`/products?category=${category.slug}`}
               className="category-card"
               key={category.title}
             >
@@ -261,7 +301,7 @@ function Home() {
 
                 <ArrowRight size={17} />
               </div>
-            </a>
+            </Link>
           ))}
         </div>
       </section>
@@ -290,9 +330,9 @@ function Home() {
             <h2>Better Price. Better Music.</h2>
           </div>
 
-          <a href="#products" className="text-link">
+          <Link to="/products" className="text-link">
             Shop all guitars <ArrowRight size={14} />
-          </a>
+          </Link>
         </div>
 
         <div className="product-tabs">
@@ -310,12 +350,17 @@ function Home() {
         </div>
 
         <div className="product-grid">
-          {products.map((product) => (
-            <article className="product-card" key={product.name}>
+          {visibleProducts.map((product) => {
+            const productKey = product._id || product.name;
+            const formattedPrice = `₹${Number(product.price || 0).toLocaleString("en-IN")}`;
+            const inStock = product.stock === undefined || Number(product.stock) > 0;
+
+            return (
+            <article className="product-card" key={productKey}>
               <div className="product-image">
                 <img src={product.image} alt={product.name} />
 
-                <span className="product-label">{product.label}</span>
+                <span className="product-label">{product.label || "FEATURED"}</span>
 
                 <button
                   className={`favorite-button ${
@@ -329,38 +374,42 @@ function Home() {
               </div>
 
               <div className="product-details">
-                <p className="product-brand">{product.brand}</p>
+                <p className="product-brand">{product.brand || "RHYTHM"}</p>
 
                 <h3>{product.name}</h3>
 
                 <p className="product-description">
-                  {product.description}
+                  {product.description || product.category}
                 </p>
 
                 <div className="product-rating">
                   <span>★★★★★</span>
-                  <small>{product.rating}</small>
+                  <small>{product.rating || 4.8}</small>
                 </div>
 
                 <div className="product-bottom">
                   <div>
-                    <strong>{product.price}</strong>
+                    <strong>{formattedPrice}</strong>
                     <small className="stock-status">
-                      ● In stock · Ready to ship
+                      {inStock
+                        ? "● In stock · Ready to ship"
+                        : "● Out of stock"}
                     </small>
                   </div>
 
                   <button
                     className="add-button"
                     aria-label="Add to cart"
-                    onClick={addToCart}
+                    disabled={!inStock}
+                    onClick={() => handleAddToCart(product)}
                   >
                     <Plus size={17} />
                   </button>
                 </div>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -470,7 +519,7 @@ function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="rhythm-footer">
+      <footer className="rhythm-footer" id="contact">
         <div className="footer-main">
           <div className="footer-about">
             <a href="/" className="footer-logo">

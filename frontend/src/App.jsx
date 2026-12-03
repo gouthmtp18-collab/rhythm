@@ -203,6 +203,12 @@ function App() {
           </Route>
         </Route>
 
+        {/* FALLBACK ROUTE */}
+        <Route
+          path="*"
+          element={<Navigate to="/home" replace />}
+        />
+
       </Routes>
     </BrowserRouter>
   );

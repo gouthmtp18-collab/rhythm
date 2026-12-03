@@ -140,20 +140,16 @@ useEffect(() => {
         </NavLink>
 
         <NavLink
-          to="/about"
-          className={({ isActive }) =>
-            isActive ? "nav-link active-link" : "nav-link"
-          }
+          to="/home#brands"
+          className="nav-link"
           onClick={closeMenu}
         >
           About
         </NavLink>
 
         <NavLink
-          to="/contact"
-          className={({ isActive }) =>
-            isActive ? "nav-link active-link" : "nav-link"
-          }
+          to="/home#contact"
+          className="nav-link"
           onClick={closeMenu}
         >
           Contact

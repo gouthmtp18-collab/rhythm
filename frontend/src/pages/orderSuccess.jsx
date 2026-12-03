@@ -9,7 +9,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-import "../style/pagescss/ordersuccess.css";
+import "../style/pagescss/orderSuccess.css";
 
 function OrderSuccess() {
   const location = useLocation();
@@ -17,10 +17,16 @@ function OrderSuccess() {
 
   const order = location.state?.order;
 
-  const orderId = order?._id || order?.orderId || order?.id || "N/A";
+  const orderId = order?.orderId || order?._id || order?.id || "N/A";
+  const paymentMethodLabel =
+    order?.paymentMethod === "Razorpay"
+      ? "Online Payment"
+      : location.state?.paymentMethod === "COD" || order?.paymentMethod === "COD"
+      ? "Cash on Delivery"
+      : order?.paymentMethod || "Cash on Delivery";
 
   const totalAmount =
-    order?.totalAmount || order?.total || order?.amount || 0;
+    order?.totalAmount ?? order?.total ?? order?.amount ?? 0;
 
   return (
     <div className="order-success-page">
@@ -47,7 +53,7 @@ function OrderSuccess() {
           <div className="order-success-detail">
             <ShoppingBag size={20} />
             <span>Payment Method</span>
-            <strong>Cash on Delivery</strong>
+            <strong>{paymentMethodLabel}</strong>
           </div>
 
           <div className="order-success-detail">

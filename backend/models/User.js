@@ -40,6 +40,11 @@ const UserSchema = new mongoose.Schema(
       default: "user",
     },
 
+    isVerified: {
+      type: Boolean,
+      default: false,
+    },
+
     resetPasswordToken: {
       type: String,
       default: null,

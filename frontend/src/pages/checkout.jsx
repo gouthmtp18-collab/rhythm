@@ -20,7 +20,7 @@ import "../style/pagescss/checkout.css";
 
 function Checkout() {
   const navigate = useNavigate();
-  const { cartItems = [] } = useCart();
+  const { cartItems = [], clearCart } = useCart();
 
   const [step, setStep] = useState(1);
   const [paymentMethod, setPaymentMethod] = useState("cod");
@@ -184,6 +184,9 @@ function Checkout() {
           "Order response is missing. Please check your backend response."
         );
       }
+
+      // Clear cart after successful order placement
+      clearCart();
 
       // Navigate to Order Success page
       navigate("/order-success", {

@@ -143,6 +143,13 @@ function UserProfile() {
 
         const data = await response.json();
 
+        if (response.status === 401) {
+          localStorage.removeItem("rhythm-token");
+          localStorage.removeItem("rhythm-user");
+          navigate("/login", { replace: true });
+          return;
+        }
+
         if (!response.ok) {
           throw new Error(data.message || "Failed to load profile");
         }
@@ -179,6 +186,13 @@ function UserProfile() {
 
     loadProfile();
   }, [navigate]);
+
+  useEffect(() => {
+    if (!cropImage) return;
+    return () => {
+      URL.revokeObjectURL(cropImage);
+    };
+  }, [cropImage]);
 
   // =====================================
   // HANDLE INPUT CHANGE
@@ -324,9 +338,14 @@ function UserProfile() {
         profileImage: imageUrl,
       }));
 
-      const savedUser = JSON.parse(
-        localStorage.getItem("rhythm-user") || "{}"
-      );
+      let savedUser = {};
+      try {
+        savedUser = JSON.parse(
+          localStorage.getItem("rhythm-user") || "{}"
+        );
+      } catch {
+        savedUser = {};
+      }
 
       localStorage.setItem(
         "rhythm-user",
@@ -401,6 +420,8 @@ function UserProfile() {
         "rhythm-user",
         JSON.stringify(updatedUser)
       );
+
+      window.dispatchEvent(new Event("profileUpdated"));
 
       setIsEditing(false);
 

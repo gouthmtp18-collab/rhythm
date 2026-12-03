@@ -5,6 +5,25 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const transporter = require("../config/email");
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const validatePassword = (password) => {
+  if (typeof password !== "string" || password.length < 6) {
+    return "Password must be at least 6 characters";
+  }
+
+  if (!/[A-Z]/.test(password)) {
+    return "Password must contain at least one uppercase letter";
+  }
+
+  const specialCharacters = '!@#$%^&*(),.?":{}|<>_-+=\\[]/~;';
+  if (![...password].some((char) => specialCharacters.includes(char))) {
+    return "Password must contain at least one special character";
+  }
+
+  return null;
+};
+
 // =====================================
 // SIGNUP API
 // =====================================
@@ -31,9 +50,7 @@ const signup = async (req, res) => {
     }
 
     // Validate email
-    const emailRegex = /^[a-zA-Z][a-zA-Z0-9.]*@gmail\.com$/;
-
-    if (!emailRegex.test(email.trim())) {
+    if (!EMAIL_REGEX.test(email.trim())) {
       return res.status(400).json({
         success: false,
         message: "Enter a valid Email Address"
@@ -41,10 +58,11 @@ const signup = async (req, res) => {
     }
 
     // Validate password
-    if (password.length < 6) {
+    const passwordError = validatePassword(password);
+    if (passwordError) {
       return res.status(400).json({
         success: false,
-        message: "Password must be at least 6 characters"
+        message: passwordError
       });
     }
 
@@ -119,10 +137,8 @@ const login = async (req, res) => {
       });
     }
 
-    // Validate Gmail
-    const emailRegex = /^[a-zA-Z][a-zA-Z0-9.]*@gmail\.com$/;
-
-    if (!emailRegex.test(email.trim())) {
+    // Validate email
+    if (!EMAIL_REGEX.test(email.trim())) {
       return res.status(400).json({
         success: false,
         message: "Enter a valid Email address"
@@ -153,6 +169,14 @@ const login = async (req, res) => {
       return res.status(401).json({
         success: false,
         message: "Invalid email or password"
+      });
+    }
+
+    if (!process.env.JWT_SECRET) {
+      console.error("JWT_SECRET is missing from backend environment");
+      return res.status(500).json({
+        success: false,
+        message: "Server authentication configuration error"
       });
     }
 
@@ -329,10 +353,11 @@ const resetPassword = async (req, res) => {
     }
 
     // Validate password
-    if (newPassword.length < 6) {
+    const passwordError = validatePassword(newPassword);
+    if (passwordError) {
       return res.status(400).json({
         success: false,
-        message: "Password must be at least 6 characters"
+        message: passwordError
       });
     }
 
@@ -462,6 +487,13 @@ const updateProfile = async (req, res) => {
 
       const normalizedEmail = email.trim().toLowerCase();
 
+      if (!EMAIL_REGEX.test(normalizedEmail)) {
+        return res.status(400).json({
+          success: false,
+          message: "Enter a valid email address",
+        });
+      }
+
       // Check if another user already has this email
       const existingUser = await User.findOne({
         email: normalizedEmail,
@@ -480,7 +512,7 @@ const updateProfile = async (req, res) => {
 
     // Update phone number
     if (phone !== undefined) {
-      if (typeof phone !== "string") {
+      if (typeof phone !== "string" || !phone.trim()) {
         return res.status(400).json({
           success: false,
           message: "Invalid phone number",
@@ -499,28 +531,32 @@ const updateProfile = async (req, res) => {
         });
       }
 
-      let imageUrl;
+      if (profileImage === "") {
+        user.profileImage = "";
+      } else {
+        let imageUrl;
 
-      try {
-        imageUrl = new URL(profileImage);
-      } catch {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid image URL",
-        });
+        try {
+          imageUrl = new URL(profileImage);
+        } catch {
+          return res.status(400).json({
+            success: false,
+            message: "Invalid image URL",
+          });
+        }
+
+        if (
+          imageUrl.protocol !== "https:" ||
+          imageUrl.hostname !== "res.cloudinary.com"
+        ) {
+          return res.status(400).json({
+            success: false,
+            message: "Please upload a valid Cloudinary image",
+          });
+        }
+
+        user.profileImage = imageUrl.href;
       }
-
-      if (
-        imageUrl.protocol !== "https:" ||
-        imageUrl.hostname !== "res.cloudinary.com"
-      ) {
-        return res.status(400).json({
-          success: false,
-          message: "Please upload a valid Cloudinary image",
-        });
-      }
-
-      user.profileImage = imageUrl.href;
     }
 
     // Save all changes to MongoDB

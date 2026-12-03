@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import {
   Search,
@@ -17,6 +17,7 @@ import ProductDiscovery from "../components/productDiscovery";
 
 function Products() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { addToCart } = useCart();
 
   const [wishlistIds, setWishlistIds] = useState([]);
@@ -26,9 +27,19 @@ function Products() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [search, setSearch] = useState("");
-  const [activeCategory, setActiveCategory] = useState("all");
+  const [search, setSearch] = useState(() => searchParams.get("search") || "");
+  const [activeCategory, setActiveCategory] = useState(
+    () => (searchParams.get("category") || "all").toLowerCase()
+  );
   const [message, setMessage] = useState("");
+
+  // Sync URL query params when navigating from Navbar/Home
+  useEffect(() => {
+    const querySearch = searchParams.get("search") || "";
+    const queryCategory = (searchParams.get("category") || "all").toLowerCase();
+    setSearch(querySearch);
+    setActiveCategory(queryCategory);
+  }, [searchParams]);
 
   // Product discovery states
   const [maxPrice, setMaxPrice] = useState(100000);
@@ -175,6 +186,7 @@ function Products() {
     setActiveCategory("all");
     setMaxPrice(100000);
     setSortOrder("default");
+    setSearchParams({});
   };
 
   // =====================================
@@ -429,10 +441,6 @@ function Products() {
           filteredProducts.length > 0 && (
             <div className="rhythm-products-grid">
               {filteredProducts.map((product, index) => {
-                const productId = String(
-                  product._id || product.id
-                );
-
                 const isWishlisted =
                   wishlistIds.includes(String(product._id));
 

@@ -30,20 +30,16 @@ function AddProducts() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Create image preview and clean up its URL
+  // Clean up object URL when preview changes or unmounts
   useEffect(() => {
-    if (!selectedImage) {
-      setImagePreview("");
+    if (!imagePreview) {
       return;
     }
 
-    const imageUrl = URL.createObjectURL(selectedImage);
-    setImagePreview(imageUrl);
-
     return () => {
-      URL.revokeObjectURL(imageUrl);
+      URL.revokeObjectURL(imagePreview);
     };
-  }, [selectedImage]);
+  }, [imagePreview]);
 
   // Handle text and select inputs
   const handleChange = (e) => {
@@ -64,12 +60,14 @@ function AddProducts() {
 
     if (!file) {
       setSelectedImage(null);
+      setImagePreview("");
       return;
     }
 
     if (!file.type.startsWith("image/")) {
       setError("Please select a valid image file");
       setSelectedImage(null);
+      setImagePreview("");
       e.target.value = "";
       return;
     }
@@ -77,11 +75,13 @@ function AddProducts() {
     if (file.size > 5 * 1024 * 1024) {
       setError("Image size must be less than 5 MB");
       setSelectedImage(null);
+      setImagePreview("");
       e.target.value = "";
       return;
     }
 
     setSelectedImage(file);
+    setImagePreview(URL.createObjectURL(file));
   };
 
   // Add product to MongoDB and upload image to Cloudinary
@@ -145,6 +145,7 @@ function AddProducts() {
       });
 
       setSelectedImage(null);
+      setImagePreview("");
 
       // Clear the file input
       e.target.reset();

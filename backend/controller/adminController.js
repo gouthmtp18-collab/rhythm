@@ -56,9 +56,19 @@ const adminLogin = async (req, res) => {
       });
     }
 
+    if (!process.env.JWT_SECRET) {
+      console.error("JWT_SECRET is missing from backend environment");
+
+      return res.status(500).json({
+        success: false,
+        message: "Server authentication configuration error",
+      });
+    }
+
     const token = jwt.sign(
       {
         id: admin._id,
+        email: admin.email,
         role: "admin",
       },
       process.env.JWT_SECRET,

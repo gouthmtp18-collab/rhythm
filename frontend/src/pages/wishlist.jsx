@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -11,10 +11,12 @@ import {
   Loader2,
 } from "lucide-react";
 
+import { useCart } from "../context/cartContext";
 import "../style/pagescss/wishlist.css";
 
 function Wishlist() {
   const navigate = useNavigate();
+  const { addToCart } = useCart();
 
   const [wishlist, setWishlist] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -56,7 +58,7 @@ function Wishlist() {
   };
 
   // Fetch wishlist products
-  const fetchWishlist = async () => {
+  const fetchWishlist = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
@@ -98,12 +100,12 @@ function Wishlist() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [navigate]);
 
   // Load wishlist when page opens
   useEffect(() => {
     fetchWishlist();
-  }, []);
+  }, [fetchWishlist]);
 
   // Navigate to product details
   const handleProductClick = (item) => {
@@ -171,45 +173,22 @@ function Wishlist() {
   };
 
   // Add product to cart
-  const handleAddToCart = async (item) => {
+  const handleAddToCart = (item) => {
     const product = getProduct(item);
     const productId = getProductId(item);
 
-    if (!productId) {
+    if (!productId || !product) {
       console.error("Product ID missing:", item);
       return;
     }
 
-    try {
-      const response = await fetch(`${API_URL}/cart/add`, {
-        method: "POST",
-        headers: getAuthHeaders(),
-        body: JSON.stringify({
-          productId,
-          quantity: 1,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (response.status === 401) {
-        localStorage.removeItem("rhythm-token");
-        localStorage.removeItem("rhythm-user");
-
-        navigate("/login", { replace: true });
-        return;
-      }
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || "Failed to add to cart"
-        );
-      }
-
-      alert("Product added to cart!");
-    } catch (err) {
-      alert(err.message || "Unable to add product to cart");
+    if (typeof product.stock === "number" && product.stock <= 0) {
+      alert("This product is currently out of stock.");
+      return;
     }
+
+    addToCart(product);
+    alert(`${product.name || "Product"} added to cart!`);
   };
 
   // Loading screen

@@ -1,544 +1,447 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { Package, RefreshCw, Pencil, Trash2, X } from "lucide-react";
 
-import React, { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import "../style/admincss/adminProducts.css";
 
-import {
-  Music2,
-  LayoutDashboard,
-  Package,
-  Plus,
-  Users,
-  ShoppingBag,
-  LogOut,
-  Menu,
-  X,
-  ExternalLink,
-} from "lucide-react";
+const API_URL = "http://localhost:5000/api/products";
 
-import UserManagement from "./userManagement";
+function AdminProducts() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-import "../style/admincss/adminDashboard.css";
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
 
-function AdminDashboard() {
-  const navigate = useNavigate();
-  const location = useLocation();
+  const [form, setForm] = useState({
+    name: "",
+    brand: "",
+    category: "",
+    price: "",
+    stock: "",
+    description: "",
+  });
+  const [selectedImage, setSelectedImage] = useState(null);
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const getToken = () => localStorage.getItem("adminToken");
 
-  // Check whether Customers page is active
-  const isCustomersPage = location.pathname === "/admin/users";
+  const fetchProducts = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
 
-  // Total products
-  const [totalProducts, setTotalProducts] = useState(0);
-  const [loadingProducts, setLoadingProducts] = useState(true);
+      const response = await fetch(API_URL);
+      const data = await response.json();
 
-  // Total orders
-  const [totalOrders, setTotalOrders] = useState(0);
-  const [loadingOrders, setLoadingOrders] = useState(true);
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to load products");
+      }
 
-  // Get admin details from localStorage
-  let adminData = null;
+      setProducts(Array.isArray(data.products) ? data.products : []);
+    } catch (err) {
+      console.error("Fetch admin products error:", err);
+      setError(err.message || "Unable to fetch products");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  try {
-    adminData = JSON.parse(
-      localStorage.getItem("adminData") || "null"
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
+
+  const startEdit = (product) => {
+    setEditingProduct(product);
+    setForm({
+      name: product.name || "",
+      brand: product.brand || "",
+      category: product.category || "",
+      price: product.price ?? "",
+      stock: product.stock ?? 0,
+      description: product.description || "",
+    });
+    setSelectedImage(null);
+    setError("");
+    setSuccess("");
+  };
+
+  const cancelEdit = () => {
+    setEditingProduct(null);
+    setSelectedImage(null);
+    setForm({
+      name: "",
+      brand: "",
+      category: "",
+      price: "",
+      stock: "",
+      description: "",
+    });
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+
+    if (!file) {
+      setSelectedImage(null);
+      return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+      setError("Please select a valid image file");
+      setSelectedImage(null);
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Image size must be less than 5 MB");
+      setSelectedImage(null);
+      e.target.value = "";
+      return;
+    }
+
+    setSelectedImage(file);
+  };
+
+  const handleUpdate = async (e) => {
+    e.preventDefault();
+
+    if (!editingProduct) return;
+
+    const token = getToken();
+    if (!token) {
+      setError("Admin session expired. Please login again.");
+      return;
+    }
+
+    const targetId = editingProduct.id ?? editingProduct._id;
+
+    try {
+      setSaving(true);
+      setError("");
+      setSuccess("");
+
+      const formData = new FormData();
+      formData.append("name", form.name);
+      formData.append("brand", form.brand);
+      formData.append("category", form.category);
+      formData.append("price", form.price);
+      formData.append("stock", form.stock);
+      formData.append("description", form.description);
+      if (selectedImage) {
+        formData.append("image", selectedImage);
+      }
+
+      const response = await fetch(`${API_URL}/${targetId}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to update product");
+      }
+
+      setSuccess("Product updated successfully!");
+      cancelEdit();
+      await fetchProducts();
+    } catch (err) {
+      console.error("Update product error:", err);
+      setError(err.message || "Failed to update product");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (product) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${product.name}"?`
     );
-  } catch {
-    adminData = null;
-  }
+    if (!confirmed) return;
 
-  // ========================================
-  // FETCH TOTAL PRODUCTS
-  // ========================================
+    const token = getToken();
+    if (!token) {
+      setError("Admin session expired. Please login again.");
+      return;
+    }
 
-  useEffect(() => {
-    const fetchTotalProducts = async () => {
-      try {
-        const token = localStorage.getItem("adminToken");
+    const targetId = product.id ?? product._id;
 
-        if (!token) {
-          throw new Error("Admin token not found");
-        }
+    try {
+      setDeletingId(targetId);
+      setError("");
+      setSuccess("");
 
-        const response = await fetch(
-          "http://localhost:5000/api/admin/total-products",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+      const response = await fetch(`${API_URL}/${targetId}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-        const data = await response.json();
+      const data = await response.json();
 
-        if (!response.ok) {
-          throw new Error(
-            data.message || "Failed to fetch product count"
-          );
-        }
-
-        if (data.success) {
-          setTotalProducts(data.totalProducts);
-        }
-
-      } catch (error) {
-        console.error("Error fetching product count:", error);
-      } finally {
-        setLoadingProducts(false);
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to delete product");
       }
-    };
 
-    fetchTotalProducts();
-  }, []);
-
-  // ========================================
-  // FETCH TOTAL ORDERS
-  // ========================================
-
-  useEffect(() => {
-    const fetchTotalOrders = async () => {
-      try {
-        const token = localStorage.getItem("rhythm-token");
-
-        if (!token) {
-          throw new Error("Admin login token not found");
-        }
-
-        const response = await fetch(
-          "http://localhost:5000/api/orders/admin",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            data.message || "Failed to fetch orders"
-          );
-        }
-
-        const orders = Array.isArray(data.orders)
-          ? data.orders
-          : Array.isArray(data.data)
-          ? data.data
-          : [];
-
-        setTotalOrders(orders.length);
-
-      } catch (error) {
-        console.error("Error fetching order count:", error);
-      } finally {
-        setLoadingOrders(false);
+      setSuccess("Product deleted successfully!");
+      setProducts((prev) =>
+        prev.filter((item) => (item.id ?? item._id) !== targetId)
+      );
+      if (editingProduct && (editingProduct.id ?? editingProduct._id) === targetId) {
+        cancelEdit();
       }
-    };
-
-    fetchTotalOrders();
-  }, []);
-
-  // ========================================
-  // NAVIGATION
-  // ========================================
-
-  const handleLogout = () => {
-    localStorage.removeItem("adminToken");
-    localStorage.removeItem("adminData");
-    localStorage.removeItem("rhythm-token");
-
-    navigate("/admin-login", { replace: true });
+    } catch (err) {
+      console.error("Delete product error:", err);
+      setError(err.message || "Failed to delete product");
+    } finally {
+      setDeletingId(null);
+    }
   };
-
-  const goToDashboard = () => {
-    navigate("/admin/dashboard");
-    setSidebarOpen(false);
-  };
-
-  const goToAddProducts = () => {
-    navigate("/admin/add-products");
-    setSidebarOpen(false);
-  };
-
-  const goToProducts = () => {
-    navigate("/admin/products");
-    setSidebarOpen(false);
-  };
-
-  const goToOrders = () => {
-    navigate("/admin/orders");
-    setSidebarOpen(false);
-  };
-
-  const goToCustomers = () => {
-    navigate("/admin/users");
-    setSidebarOpen(false);
-  };
-
-  // ========================================
-  // PAGE
-  // ========================================
 
   return (
-    <div className="admin-dashboard">
-
-      {/* MOBILE MENU BUTTON */}
-
-      <button
-        className="admin-mobile-menu"
-        onClick={() => setSidebarOpen(!sidebarOpen)}
-      >
-        {sidebarOpen ? <X size={22} /> : <Menu size={22} />}
-      </button>
-
-      {/* SIDEBAR */}
-
-      <aside
-        className={`admin-sidebar ${
-          sidebarOpen ? "admin-sidebar-open" : ""
-        }`}
-      >
-
-        {/* BRAND */}
-
-        <div className="admin-sidebar-brand">
-
-          <div className="admin-brand-icon">
-            <Music2 size={25} />
-          </div>
-
-          <div>
-            <h2>RHYTHM</h2>
-            <span>ADMIN PANEL</span>
-          </div>
-
+    <div className="admin-products-page">
+      <div className="admin-products-header">
+        <div>
+          <h1>Manage Products</h1>
+          <p>View, edit, and remove instruments from your catalog</p>
         </div>
 
-        {/* MENU */}
+        <button
+          type="button"
+          className="admin-products-refresh"
+          onClick={fetchProducts}
+          disabled={loading}
+        >
+          <RefreshCw size={17} />
+          {loading ? "Loading..." : "Refresh"}
+        </button>
+      </div>
 
-        <div className="admin-sidebar-section">
-
-          <p className="admin-sidebar-label">MENU</p>
-
-          {/* DASHBOARD */}
-
-          <button
-            className={`admin-nav-item ${
-              !isCustomersPage ? "active" : ""
-            }`}
-            onClick={goToDashboard}
-          >
-            <LayoutDashboard size={19} />
-            <span>Dashboard</span>
-          </button>
-
-          {/* PRODUCTS */}
-
-          <button
-            className="admin-nav-item"
-            onClick={goToProducts}
-          >
-            <Package size={19} />
-            <span>Products</span>
-          </button>
-
-          {/* ADD PRODUCT */}
-
-          <button
-            className="admin-nav-item"
-            onClick={goToAddProducts}
-          >
-            <Plus size={19} />
-            <span>Add Product</span>
-          </button>
-
-          {/* ORDERS */}
-
-          <button
-            className="admin-nav-item"
-            onClick={goToOrders}
-          >
-            <ShoppingBag size={19} />
-            <span>Orders</span>
-          </button>
-
-          {/* CUSTOMERS */}
-
-          <button
-            className={`admin-nav-item ${
-              isCustomersPage ? "active" : ""
-            }`}
-            onClick={goToCustomers}
-          >
-            <Users size={19} />
-            <span>Customers</span>
-          </button>
-
+      <div className="admin-products-count">
+        <Package size={28} />
+        <div>
+          <span>Total Products</span>
+          <h2>{products.length}</h2>
         </div>
+      </div>
 
-        {/* SIDEBAR BOTTOM */}
+      {error && <div className="admin-products-error">{error}</div>}
+      {success && <div className="admin-products-success">{success}</div>}
 
-        <div className="admin-sidebar-bottom">
-
-          <div className="admin-profile">
-
-            <div className="admin-avatar">
-              {adminData?.name
-                ? adminData.name.charAt(0).toUpperCase()
-                : "A"}
+      {editingProduct && (
+        <form className="admin-edit-product-form" onSubmit={handleUpdate}>
+          <div className="admin-edit-product-header">
+            <div>
+              <h2>Edit Product</h2>
+              <p>Update details for {editingProduct.name}</p>
             </div>
 
-            <div className="admin-profile-info">
-
-              <strong>
-                {adminData?.name || "Administrator"}
-              </strong>
-
-              <span>Admin</span>
-
-            </div>
-
+            <button
+              type="button"
+              className="admin-edit-close"
+              onClick={cancelEdit}
+              disabled={saving}
+              aria-label="Close edit form"
+            >
+              <X size={18} />
+            </button>
           </div>
 
-          {/* LOGOUT */}
+          <div className="admin-edit-product-grid">
+            <label>
+              Product Name
+              <input
+                type="text"
+                name="name"
+                value={form.name}
+                onChange={handleChange}
+                required
+              />
+            </label>
 
-          <button
-            className="admin-logout-button"
-            onClick={handleLogout}
-          >
-            <LogOut size={18} />
-            Logout
-          </button>
+            <label>
+              Brand
+              <input
+                type="text"
+                name="brand"
+                value={form.brand}
+                onChange={handleChange}
+              />
+            </label>
 
-        </div>
+            <label>
+              Category
+              <select
+                name="category"
+                value={form.category}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Select category</option>
+                <option value="Acoustic">Acoustic Guitar</option>
+                <option value="Electric">Electric Guitar</option>
+                <option value="Bass">Bass Guitar</option>
+                <option value="Accessories">Accessories</option>
+              </select>
+            </label>
 
-      </aside>
+            <label>
+              Price (₹)
+              <input
+                type="number"
+                name="price"
+                min="0"
+                value={form.price}
+                onChange={handleChange}
+                required
+              />
+            </label>
 
-      {/* ========================================
-          MAIN CONTENT
-      ======================================== */}
+            <label>
+              Stock
+              <input
+                type="number"
+                name="stock"
+                min="0"
+                value={form.stock}
+                onChange={handleChange}
+                required
+              />
+            </label>
+          </div>
 
-      <main className="admin-main">
+          <label className="admin-edit-description">
+            Description
+            <textarea
+              name="description"
+              value={form.description}
+              onChange={handleChange}
+            />
+          </label>
 
-        {isCustomersPage ? (
+          <label className="admin-edit-image">
+            Replace Image (optional)
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+            />
+          </label>
 
-          /* CUSTOMER MANAGEMENT PAGE */
+          {selectedImage && (
+            <p className="admin-edit-selected-image">
+              Selected: {selectedImage.name}
+            </p>
+          )}
 
-          <UserManagement />
+          <div className="admin-edit-actions">
+            <button
+              type="submit"
+              className="admin-edit-save-button"
+              disabled={saving}
+            >
+              {saving ? "Saving..." : "Save Changes"}
+            </button>
 
+            <button
+              type="button"
+              className="admin-edit-cancel-button"
+              onClick={cancelEdit}
+              disabled={saving}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      <div className="admin-products-table-wrapper">
+        {loading ? (
+          <p className="admin-products-message">Loading products...</p>
+        ) : products.length === 0 ? (
+          <p className="admin-products-message">No products found.</p>
         ) : (
-
-          /* DASHBOARD PAGE */
-
-          <>
-
-            {/* TOPBAR */}
-
-            <header className="admin-topbar">
-
-              <div>
-
-                <p className="admin-breadcrumb">
-                  Admin / Dashboard
-                </p>
-
-                <h1>Dashboard</h1>
-
-              </div>
-
-              <button
-                className="admin-view-store"
-                onClick={() => navigate("/home")}
-              >
-                View Store
-                <ExternalLink size={16} />
-              </button>
-
-            </header>
-
-            {/* WELCOME SECTION */}
-
-            <section className="admin-welcome">
-
-              <div>
-
-                <span className="admin-welcome-tag">
-                  RHYTHM MANAGEMENT
-                </span>
-
-                <h2>
-                  Welcome back, {adminData?.name || "Admin"}!
-                </h2>
-
-                <p>
-                  Manage your store, products, and inventory
-                  from one place.
-                </p>
-
-              </div>
-
-              <div className="admin-welcome-icon">
-                <Music2 size={55} />
-              </div>
-
-            </section>
-
-            {/* OVERVIEW CARDS */}
-
-            <section className="admin-stats-grid">
-
-              {/* TOTAL PRODUCTS */}
-
-              <div className="admin-stat-card">
-
-                <div className="admin-stat-top">
-
-                  <span>Total Products</span>
-
-                  <div className="admin-stat-icon">
-                    <Package size={20} />
-                  </div>
-
-                </div>
-
-                <h3>
-                  {loadingProducts
-                    ? "Loading..."
-                    : totalProducts}
-                </h3>
-
-                <p>Products available in your store</p>
-
-              </div>
-
-              {/* TOTAL ORDERS */}
-
-              <div
-                className="admin-stat-card"
-                onClick={goToOrders}
-                style={{ cursor: "pointer" }}
-              >
-
-                <div className="admin-stat-top">
-
-                  <span>Total Orders</span>
-
-                  <div className="admin-stat-icon">
-                    <ShoppingBag size={20} />
-                  </div>
-
-                </div>
-
-                <h3>
-                  {loadingOrders
-                    ? "Loading..."
-                    : totalOrders}
-                </h3>
-
-                <p>Orders placed in your store</p>
-
-              </div>
-
-              {/* CUSTOMERS */}
-
-              <div
-                className="admin-stat-card"
-                onClick={goToCustomers}
-                style={{ cursor: "pointer" }}
-              >
-
-                <div className="admin-stat-top">
-
-                  <span>Customers</span>
-
-                  <div className="admin-stat-icon">
-                    <Users size={20} />
-                  </div>
-
-                </div>
-
-                <h3>Manage</h3>
-
-                <p>View and manage your customers</p>
-
-              </div>
-
-            </section>
-
-            {/* QUICK ACTIONS */}
-
-            <section className="admin-quick-section">
-
-              <div className="admin-section-heading">
-
-                <div>
-                  <h2>Quick Actions</h2>
-                  <p>Choose what you want to do</p>
-                </div>
-
-              </div>
-
-              <div className="admin-quick-grid">
-
-                {/* ADD PRODUCT */}
-
-                <button
-                  className="admin-action-card"
-                  onClick={goToAddProducts}
-                >
-
-                  <div className="admin-action-icon">
-                    <Plus size={24} />
-                  </div>
-
-                  <div>
-                    <h3>Add New Product</h3>
-                    <p>Add a new guitar to your store</p>
-                  </div>
-
-                </button>
-
-                {/* MANAGE PRODUCTS */}
-
-                <button
-                  className="admin-action-card"
-                  onClick={goToProducts}
-                >
-
-                  <div className="admin-action-icon">
-                    <Package size={24} />
-                  </div>
-
-                  <div>
-                    <h3>Manage Products</h3>
-                    <p>View your product collection</p>
-                  </div>
-
-                </button>
-
-              </div>
-
-            </section>
-
-            {/* FOOTER */}
-
-            <footer className="admin-dashboard-footer">
-
-              <p>© 2026 RHYTHM Admin Panel</p>
-
-              <p>Manage your sound. Manage your style.</p>
-
-            </footer>
-
-          </>
-
+          <table className="admin-products-table">
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Brand</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {products.map((product) => {
+                const rowKey = product._id || product.id;
+                const actionId = product.id ?? product._id;
+
+                return (
+                  <tr key={rowKey}>
+                    <td>
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="admin-product-table-image"
+                      />
+                    </td>
+                    <td>{product.id ?? "—"}</td>
+                    <td>{product.name}</td>
+                    <td>{product.brand || "—"}</td>
+                    <td>{product.category}</td>
+                    <td>₹{Number(product.price || 0).toLocaleString("en-IN")}</td>
+                    <td>{product.stock ?? 0}</td>
+                    <td>
+                      <div className="admin-product-actions">
+                        <button
+                          type="button"
+                          className="admin-product-edit-button"
+                          onClick={() => startEdit(product)}
+                          disabled={saving || deletingId === actionId}
+                        >
+                          <Pencil size={15} />
+                          Edit
+                        </button>
+
+                        <button
+                          type="button"
+                          className="admin-product-delete-button"
+                          onClick={() => handleDelete(product)}
+                          disabled={deletingId === actionId}
+                        >
+                          <Trash2 size={15} />
+                          {deletingId === actionId ? "Deleting..." : "Delete"}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         )}
-
-      </main>
-
+      </div>
     </div>
   );
 }
 
-export default AdminDashboard;
+export default AdminProducts;

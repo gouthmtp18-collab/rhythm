@@ -140,10 +140,18 @@ function OTP() {
         throw new Error(data.message || "OTP verification failed.");
       }
 
-     setSuccess(data.message || "Email verified successfully!");
+      if (data.token) {
+        localStorage.setItem("rhythm-token", data.token);
+      }
 
-// Navigate to Home
-navigate("/home", { replace: true });
+      if (data.user) {
+        localStorage.setItem("rhythm-user", JSON.stringify(data.user));
+      }
+
+      setSuccess(data.message || "Email verified successfully!");
+
+      // Navigate to Home if logged in, otherwise Login
+      navigate(data.token ? "/home" : "/login", { replace: true });
 
     } catch (error) {
 
@@ -339,7 +347,7 @@ navigate("/home", { replace: true });
 
           Already verified?
 
-          <Link to="/home">
+          <Link to="/login">
             Login
           </Link>
 

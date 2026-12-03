@@ -35,6 +35,9 @@ function Cart() {
     }).format(price);
   };
 
+  const shipping = cartTotal >= 5000 ? 0 : 99;
+  const orderTotal = cartTotal + shipping;
+
   return (
     <div className="cart-page">
 
@@ -109,11 +112,13 @@ function Cart() {
             {/* Cart Products */}
             <div className="cart-products">
 
-              {cartItems.map((item) => (
+              {cartItems.map((item) => {
+                const itemKey = item._id || item.id;
 
+                return (
                 <div
                   className="cart-product"
-                  key={item.id}
+                  key={itemKey}
                 >
 
                   {/* Product Image */}
@@ -145,7 +150,7 @@ function Cart() {
                       <button
                         type="button"
                         onClick={() =>
-                          decreaseQuantity(item.id)
+                          decreaseQuantity(itemKey)
                         }
                         aria-label="Decrease quantity"
                       >
@@ -157,7 +162,11 @@ function Cart() {
                       <button
                         type="button"
                         onClick={() =>
-                          increaseQuantity(item.id)
+                          increaseQuantity(itemKey)
+                        }
+                        disabled={
+                          typeof item.stock === "number" &&
+                          item.quantity >= item.stock
                         }
                         aria-label="Increase quantity"
                       >
@@ -181,7 +190,7 @@ function Cart() {
                       type="button"
                       className="cart-remove-button"
                       onClick={() =>
-                        removeFromCart(item.id)
+                        removeFromCart(itemKey)
                       }
                       aria-label="Remove product"
                     >
@@ -191,8 +200,8 @@ function Cart() {
                   </div>
 
                 </div>
-
-              ))}
+                );
+              })}
 
               {/* Continue Shopping */}
               <Link
@@ -225,7 +234,7 @@ function Cart() {
                 <span>Shipping</span>
 
                 <span className="cart-free-shipping">
-                  FREE
+                  {shipping === 0 ? "FREE" : formatPrice(shipping)}
                 </span>
 
               </div>
@@ -237,7 +246,7 @@ function Cart() {
                 <span>Total</span>
 
                 <strong>
-                  {formatPrice(cartTotal)}
+                  {formatPrice(orderTotal)}
                 </strong>
 
               </div>

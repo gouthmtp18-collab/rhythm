@@ -1,4 +1,5 @@
 
+const mongoose = require("mongoose");
 const User = require("../models/User");
 
 // ========================================
@@ -57,6 +58,13 @@ const getUserCount = async (req, res) => {
 
 const updateUser = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid customer ID",
+      });
+    }
+
     const { name, email, phone } = req.body;
 
     const user = await User.findOne({
@@ -93,6 +101,13 @@ const updateUser = async (req, res) => {
       }
 
       const normalizedEmail = email.trim().toLowerCase();
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+        return res.status(400).json({
+          success: false,
+          message: "Valid email is required",
+        });
+      }
 
       const existingUser = await User.findOne({
         email: normalizedEmail,
@@ -160,6 +175,13 @@ const updateUser = async (req, res) => {
 
 const deleteUser = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid customer ID",
+      });
+    }
+
     const user = await User.findOneAndDelete({
       _id: req.params.id,
       role: "user",

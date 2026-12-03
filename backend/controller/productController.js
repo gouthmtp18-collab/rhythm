@@ -1,6 +1,25 @@
 
+const mongoose = require("mongoose");
 const Product = require("../models/Product");
 const cloudinary = require("../config/claudinary");
+
+const findProductByParamId = async (paramId) => {
+  if (mongoose.Types.ObjectId.isValid(paramId)) {
+    const byObjectId = await Product.findById(paramId);
+    if (byObjectId) return { product: byObjectId, valid: true };
+  }
+
+  const numericId = Number(paramId);
+  if (Number.isInteger(numericId) && numericId > 0) {
+    const byNumericId = await Product.findOne({ id: numericId });
+    return { product: byNumericId, valid: true };
+  }
+
+  return {
+    product: null,
+    valid: mongoose.Types.ObjectId.isValid(paramId),
+  };
+};
 
 // Create a new product and upload its image to Cloudinary
 const createProduct = async (req, res) => {
@@ -15,7 +34,7 @@ const createProduct = async (req, res) => {
     } = req.body;
 
     // Check required fields
-    if (!name || !category || price === undefined || price === "") {
+    if (!name || !String(name).trim() || !category || !String(category).trim() || price === undefined || price === "") {
       return res.status(400).json({
         success: false,
         message: "Name, category, and price are required",
@@ -66,31 +85,39 @@ const createProduct = async (req, res) => {
       stream.end(req.file.buffer);
     });
 
-    // Generate the next numeric product ID
-    const lastProduct = await Product.findOne({
-      id: { $type: "number" },
-    })
-      .sort({ id: -1 })
-      .select("id");
+    // Save product with retry on numeric ID collision
+    let savedProduct = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const lastProduct = await Product.findOne({
+        id: { $type: "number" },
+      })
+        .sort({ id: -1 })
+        .select("id");
 
-    const totalProducts = await Product.countDocuments();
+      const totalProducts = await Product.countDocuments();
+      const newId =
+        Math.max(lastProduct ? lastProduct.id : 0, totalProducts) + 1 + attempt;
 
-    const newId =
-      Math.max(lastProduct ? lastProduct.id : 0, totalProducts) + 1;
+      try {
+        const newProduct = new Product({
+          id: newId,
+          name: String(name).trim(),
+          brand: brand !== undefined ? String(brand).trim() : "",
+          category: String(category).trim(),
+          price: productPrice,
+          stock: productStock,
+          description: description !== undefined ? String(description).trim() : "",
+          image: uploadResult.secure_url,
+        });
 
-    // Save product in MongoDB
-    const newProduct = new Product({
-      id: newId,
-      name,
-      brand,
-      category,
-      price: productPrice,
-      stock: productStock,
-      description,
-      image: uploadResult.secure_url,
-    });
-
-    const savedProduct = await newProduct.save();
+        savedProduct = await newProduct.save();
+        break;
+      } catch (saveError) {
+        if (saveError.code !== 11000 || attempt === 2) {
+          throw saveError;
+        }
+      }
+    }
 
     return res.status(201).json({
       success: true,
@@ -109,16 +136,14 @@ const createProduct = async (req, res) => {
 
 const updateProduct = async (req, res) => {
   try {
-    const productId = Number(req.params.id);
+    const { product, valid } = await findProductByParamId(req.params.id);
 
-    if (!Number.isInteger(productId) || productId <= 0) {
+    if (!valid) {
       return res.status(400).json({
         success: false,
         message: "Invalid product ID",
       });
     }
-
-    const product = await Product.findOne({ id: productId });
 
     if (!product) {
       return res.status(404).json({
@@ -136,10 +161,26 @@ const updateProduct = async (req, res) => {
       description,
     } = req.body;
 
-    if (name !== undefined) product.name = name;
-    if (brand !== undefined) product.brand = brand;
-    if (category !== undefined) product.category = category;
-    if (description !== undefined) product.description = description;
+    if (name !== undefined) {
+      if (!String(name).trim()) {
+        return res.status(400).json({
+          success: false,
+          message: "Product name cannot be empty",
+        });
+      }
+      product.name = String(name).trim();
+    }
+    if (brand !== undefined) product.brand = String(brand).trim();
+    if (category !== undefined) {
+      if (!String(category).trim()) {
+        return res.status(400).json({
+          success: false,
+          message: "Category cannot be empty",
+        });
+      }
+      product.category = String(category).trim();
+    }
+    if (description !== undefined) product.description = String(description).trim();
 
     if (price !== undefined && price !== "") {
       const productPrice = Number(price);
@@ -205,28 +246,26 @@ const updateProduct = async (req, res) => {
 };
 
 
-// Delete product using numeric ID
+// Delete product using numeric ID or MongoDB _id
 const deleteProduct = async (req, res) => {
   try {
-    const productId = Number(req.params.id);
+    const { product, valid } = await findProductByParamId(req.params.id);
 
-    if (!Number.isInteger(productId) || productId <= 0) {
+    if (!valid) {
       return res.status(400).json({
         success: false,
         message: "Invalid product ID",
       });
     }
 
-    const deletedProduct = await Product.findOneAndDelete({
-      id: productId,
-    });
-
-    if (!deletedProduct) {
+    if (!product) {
       return res.status(404).json({
         success: false,
         message: "Product not found",
       });
     }
+
+    const deletedProduct = await Product.findByIdAndDelete(product._id);
 
     return res.status(200).json({
       success: true,

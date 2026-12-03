@@ -2,10 +2,17 @@
 import React from "react";
 import { Navigate, Outlet } from "react-router-dom";
 
+const isTokenExpired = (token) => {
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1]));
+    return typeof payload.exp === "number" && payload.exp * 1000 <= Date.now();
+  } catch {
+    return true;
+  }
+};
+
 function AdminProtectedRoute() {
-  const token =
-    localStorage.getItem("adminToken") ||
-    localStorage.getItem("rhythm-token");
+  const token = localStorage.getItem("adminToken");
 
   let adminData = null;
 
@@ -19,7 +26,13 @@ function AdminProtectedRoute() {
   }
 
   // Check admin authentication
-  if (!token || adminData?.role?.toLowerCase() !== "admin") {
+  if (
+    !token ||
+    isTokenExpired(token) ||
+    adminData?.role?.toLowerCase() !== "admin"
+  ) {
+    localStorage.removeItem("adminToken");
+    localStorage.removeItem("adminData");
     return <Navigate to="/admin-login" replace />;
   }
 

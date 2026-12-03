@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -24,11 +24,7 @@ function MyOrders() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    fetchOrders();
-  }, []);
-
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     const token = localStorage.getItem("rhythm-token");
 
     if (!token) {
@@ -63,7 +59,11 @@ function MyOrders() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [navigate]);
+
+  useEffect(() => {
+    fetchOrders();
+  }, [fetchOrders]);
 
   const getStatusClass = (status) => {
     const value = (status || "").toLowerCase();
@@ -221,9 +221,11 @@ function MyOrders() {
                   </div>
 
                   <span
-                    className={`order-status ${getStatusClass(order.status)}`}
+                    className={`order-status ${getStatusClass(
+                      order.orderStatus || order.status
+                    )}`}
                   >
-                    {order.status || "Processing"}
+                    {order.orderStatus || order.status || "Pending"}
                   </span>
 
                 </div>

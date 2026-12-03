@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   Search,
@@ -38,18 +38,14 @@ function UserManagement() {
   // ========================================
 
   const getToken = () => {
-    return (
-      localStorage.getItem("rhythm-token") ||
-      localStorage.getItem("adminToken") ||
-      localStorage.getItem("token")
-    );
+    return localStorage.getItem("adminToken");
   };
 
   // ========================================
   // FETCH ALL REGISTERED CUSTOMERS
   // ========================================
 
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
@@ -93,11 +89,11 @@ function UserManagement() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchUsers();
-  }, []);
+  }, [fetchUsers]);
 
   // ========================================
   // HANDLE FORM INPUT

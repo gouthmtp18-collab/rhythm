@@ -60,10 +60,7 @@ function AdminDashboard() {
   // ========================================
 
   const getAdminToken = () => {
-    return (
-      localStorage.getItem("adminToken") ||
-      localStorage.getItem("rhythm-token")
-    );
+    return localStorage.getItem("adminToken");
   };
 
   // ========================================
@@ -98,7 +95,6 @@ function AdminDashboard() {
   const handleLogout = () => {
     localStorage.removeItem("adminToken");
     localStorage.removeItem("adminData");
-    localStorage.removeItem("rhythm-token");
 
     navigate("/admin-login", { replace: true });
   };

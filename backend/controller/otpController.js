@@ -1,5 +1,6 @@
 
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 
 const User = require("../models/User");
 const Otp = require("../models/Otp");
@@ -11,23 +12,55 @@ const {
     verifyOtp
 } = require("../config/otp");
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const validatePassword = (password) => {
+    if (typeof password !== "string" || password.length < 6) {
+        return "Password must contain at least 6 characters";
+    }
+
+    const uppercaseLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const hasUppercase = [...password].some(char =>
+        uppercaseLetters.includes(char)
+    );
+    if (!hasUppercase) {
+        return "Password must contain at least one uppercase letter";
+    }
+
+    const specialCharacters = '!@#$%^&*(),.?":{}|<>_-+=\\[]/~;';
+    const hasSpecialCharacter = [...password].some(char =>
+        specialCharacters.includes(char)
+    );
+    if (!hasSpecialCharacter) {
+        return "Password must contain at least one special character";
+    }
+
+    return null;
+};
+
 // =====================================
-// SEND OTP
+// SEND / RESEND OTP
 // =====================================
 
 const sendOtp = async (req, res) => {
     try {
         const { name, email, phone, password } = req.body;
 
-        // Validate required fields
-        if (!name || !email || !phone || !password) {
+        if (typeof email !== "string" || !email.trim()) {
             return res.status(400).json({
                 success: false,
-                message: "Fill all fields"
+                message: "Email is required"
             });
         }
 
         const normalizedEmail = email.trim().toLowerCase();
+
+        if (!EMAIL_REGEX.test(normalizedEmail)) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter a valid Email Address"
+            });
+        }
 
         // Check existing user
         const existingUser = await User.findOne({
@@ -41,93 +74,82 @@ const sendOtp = async (req, res) => {
             });
         }
 
-        // =====================================
-        // PASSWORD VALIDATION
-        // =====================================
-
-        // Check minimum length
-        if (password.length < 6) {
-            return res.status(400).json({
-                success: false,
-                message: "Password must contain at least 6 characters"
-            });
-        }
-
-        // Check uppercase letter
-        const uppercaseLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
-        const hasUppercase = [...password].some(char =>
-            uppercaseLetters.includes(char)
-        );
-
-        if (!hasUppercase) {
-            return res.status(400).json({
-                success: false,
-                message: "Password must contain at least one uppercase letter"
-            });
-        }
-
-        // Check special character
-        const specialCharacters = '!@#$%^&*(),.?":{}|<>_-+=\\[]/~;';
-
-        const hasSpecialCharacter = [...password].some(char =>
-            specialCharacters.includes(char)
-        );
-
-        if (!hasSpecialCharacter) {
-            return res.status(400).json({
-                success: false,
-                message: "Password must contain at least one special character"
-            });
-        }
-
-        // =====================================
-        // GENERATE OTP
-        // =====================================
+        const isResendOnly =
+            name === undefined &&
+            phone === undefined &&
+            password === undefined;
 
         const otp = generateOtp();
-
-        // Hash OTP
         const hashedOTP = hashOtp(otp);
+        const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
 
-        // Hash password
-        const hashedPassword = await bcrypt.hash(password, 10);
+        if (isResendOnly) {
+            const existingOtp = await Otp.findOne({ email: normalizedEmail });
 
-        // OTP expiration: 5 minutes
-        const expiresAt = new Date(
-            Date.now() + 5 * 60 * 1000
-        );
-
-        // =====================================
-        // SAVE TEMPORARY SIGNUP INFORMATION
-        // =====================================
-
-        await Otp.findOneAndUpdate(
-            {
-                email: normalizedEmail
-            },
-            {
-                name: name.trim(),
-                email: normalizedEmail,
-                phone: phone.trim(),
-                password: hashedPassword,
-                otp: hashedOTP,
-                expiresAt: expiresAt,
-                attempts: 0
-            },
-            {
-                upsert: true,
-                returnDocument: "after",
-                runValidators: true
+            if (!existingOtp) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Signup session expired. Please sign up again."
+                });
             }
-        );
+
+            existingOtp.otp = hashedOTP;
+            existingOtp.expiresAt = expiresAt;
+            existingOtp.attempts = 0;
+            await existingOtp.save();
+        } else {
+            // Validate required fields for initial signup
+            if (
+                typeof name !== "string" ||
+                typeof phone !== "string" ||
+                typeof password !== "string" ||
+                !name.trim() ||
+                !phone.trim() ||
+                !password
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Fill all fields"
+                });
+            }
+
+            const passwordError = validatePassword(password);
+            if (passwordError) {
+                return res.status(400).json({
+                    success: false,
+                    message: passwordError
+                });
+            }
+
+            const hashedPassword = await bcrypt.hash(password, 10);
+
+            await Otp.findOneAndUpdate(
+                {
+                    email: normalizedEmail
+                },
+                {
+                    name: name.trim(),
+                    email: normalizedEmail,
+                    phone: phone.trim(),
+                    password: hashedPassword,
+                    otp: hashedOTP,
+                    expiresAt: expiresAt,
+                    attempts: 0
+                },
+                {
+                    upsert: true,
+                    returnDocument: "after",
+                    runValidators: true
+                }
+            );
+        }
 
         // =====================================
         // SEND OTP EMAIL
         // =====================================
 
         await transporter.sendMail({
-            from: process.env.EMAIL_USER,
+            from: process.env.EMAIL_FROM || process.env.SMTP_USER,
             to: normalizedEmail,
             subject: "OTP Verification",
 
@@ -253,6 +275,14 @@ const verifyOtpController = async (req, res) => {
             });
         }
 
+        if (!process.env.JWT_SECRET) {
+            console.error("JWT_SECRET is missing from backend environment");
+            return res.status(500).json({
+                success: false,
+                message: "Server authentication configuration error"
+            });
+        }
+
         // Create verified user
         const newUser = new User({
             name: otpRecord.name,
@@ -269,9 +299,30 @@ const verifyOtpController = async (req, res) => {
             _id: otpRecord._id
         });
 
+        const token = jwt.sign(
+            {
+                id: newUser._id,
+                email: newUser.email,
+                role: newUser.role
+            },
+            process.env.JWT_SECRET,
+            {
+                expiresIn: "1d"
+            }
+        );
+
         return res.status(201).json({
             success: true,
-            message: "Email verified and account created successfully"
+            message: "Email verified and account created successfully",
+            token,
+            user: {
+                id: newUser._id,
+                name: newUser.name,
+                email: newUser.email,
+                phone: newUser.phone,
+                role: newUser.role,
+                profileImage: newUser.profileImage || ""
+            }
         });
 
     } catch (error) {

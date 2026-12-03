@@ -1,14 +1,31 @@
 
 const crypto = require("crypto");
+const mongoose = require("mongoose");
 
 const Order = require("../models/Order");
 const Product = require("../models/Product");
+
+const resolveProduct = async (productRef) => {
+  if (mongoose.Types.ObjectId.isValid(productRef)) {
+    const byId = await Product.findById(productRef);
+    if (byId) return byId;
+  }
+
+  const numericId = Number(productRef);
+  if (Number.isInteger(numericId) && numericId > 0) {
+    return Product.findOne({ id: numericId });
+  }
+
+  return null;
+};
 
 // ========================================
 // CREATE ORDER
 // ========================================
 
 const createOrder = async (req, res) => {
+  const decrementedItems = [];
+
   try {
     const {
       items,
@@ -34,7 +51,7 @@ const createOrder = async (req, res) => {
       });
     }
 
-    if (!shippingAddress) {
+    if (!shippingAddress || typeof shippingAddress !== "object") {
       return res.status(400).json({
         success: false,
         message: "Please provide a delivery address",
@@ -50,13 +67,17 @@ const createOrder = async (req, res) => {
       "pincode",
     ];
 
+    const sanitizedAddress = {};
+
     for (const field of requiredAddressFields) {
-      if (!shippingAddress[field]) {
+      const value = shippingAddress[field];
+      if (typeof value !== "string" || !value.trim()) {
         return res.status(400).json({
           success: false,
           message: `Please provide ${field} in your delivery address`,
         });
       }
+      sanitizedAddress[field] = value.trim();
     }
 
     if (!["COD", "Razorpay"].includes(paymentMethod)) {
@@ -66,26 +87,21 @@ const createOrder = async (req, res) => {
       });
     }
 
-    // ========================================
-    // FETCH PRODUCTS FROM DATABASE
-    // ========================================
-
-    const orderItems = [];
-
-    let subtotal = 0;
+    // Aggregate quantities per product to check stock accurately
+    const requestedMap = new Map();
 
     for (const item of items) {
-      const productId = item.productId || item.product;
+      const productRef = item.productId || item.product;
       const quantity = Number(item.quantity);
 
-      if (!productId || !Number.isInteger(quantity) || quantity < 1) {
+      if (!productRef || !Number.isInteger(quantity) || quantity < 1) {
         return res.status(400).json({
           success: false,
           message: "Invalid product or quantity",
         });
       }
 
-      const product = await Product.findById(productId);
+      const product = await resolveProduct(productRef);
 
       if (!product) {
         return res.status(404).json({
@@ -94,18 +110,60 @@ const createOrder = async (req, res) => {
         });
       }
 
-      // Use the actual database price
+      const key = product._id.toString();
+      const existing = requestedMap.get(key);
+      if (existing) {
+        existing.quantity += quantity;
+      } else {
+        requestedMap.set(key, { product, quantity });
+      }
+    }
+
+    // ========================================
+    // CHECK & DEDUCT STOCK ATOMICALLY
+    // ========================================
+
+    const orderItems = [];
+    let subtotal = 0;
+
+    for (const { product, quantity } of requestedMap.values()) {
       const price = Number(product.price);
 
       if (!Number.isFinite(price) || price < 0) {
+        for (const dec of decrementedItems) {
+          await Product.updateOne(
+            { _id: dec.productId },
+            { $inc: { stock: dec.quantity } }
+          );
+        }
         return res.status(400).json({
           success: false,
           message: "Invalid product price",
         });
       }
 
-      const itemTotal = price * quantity;
+      const updatedProduct = await Product.findOneAndUpdate(
+        { _id: product._id, stock: { $gte: quantity } },
+        { $inc: { stock: -quantity } },
+        { new: true }
+      );
 
+      if (!updatedProduct) {
+        for (const dec of decrementedItems) {
+          await Product.updateOne(
+            { _id: dec.productId },
+            { $inc: { stock: dec.quantity } }
+          );
+        }
+        return res.status(400).json({
+          success: false,
+          message: `${product.name} is out of stock or has insufficient quantity`,
+        });
+      }
+
+      decrementedItems.push({ productId: product._id, quantity });
+
+      const itemTotal = price * quantity;
       subtotal += itemTotal;
 
       orderItems.push({
@@ -122,10 +180,7 @@ const createOrder = async (req, res) => {
     // CALCULATE TOTAL
     // ========================================
 
-    // Example shipping rule:
-    // Free shipping for orders above ₹5,000
-    // Otherwise ₹99 shipping
-
+    // Free shipping for orders ₹5,000 and above, otherwise ₹99
     const shippingCharge = subtotal >= 5000 ? 0 : 99;
 
     const tax = 0;
@@ -148,7 +203,7 @@ const createOrder = async (req, res) => {
       user: userId,
       orderId,
       items: orderItems,
-      shippingAddress,
+      shippingAddress: sanitizedAddress,
       subtotal,
       shippingCharge,
       tax,
@@ -169,6 +224,13 @@ const createOrder = async (req, res) => {
       order: newOrder,
     });
   } catch (error) {
+    for (const dec of decrementedItems) {
+      await Product.updateOne(
+        { _id: dec.productId },
+        { $inc: { stock: dec.quantity } }
+      ).catch(() => {});
+    }
+
     console.error("Create order error:", error);
 
     return res.status(500).json({
@@ -241,15 +303,19 @@ const getMyOrders = async (req, res) => {
 };
 
 // ========================================
-// GET ALL ORDERS (ADMIN)
+// UPDATE ORDER STATUS (ADMIN)
 // ========================================
-
-
-
 
 const updateOrderStatus = async (req, res) => {
   try {
     const { status } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order ID",
+      });
+    }
 
     const allowedStatuses = [
       "Pending",

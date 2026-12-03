@@ -35,9 +35,20 @@ transporter.verify((error, success) => {
 // MIDDLEWARE
 // ========================================
 
+const allowedOrigins = [
+  process.env.FRONTEND_URL,
+  "http://localhost:5173",
+  "http://localhost:5174",
+].filter(Boolean);
+
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true,
   })
 );
@@ -102,6 +113,28 @@ app.use("/api/wishlist", wishlistRoutes);
 // ========================================
 
 app.use("/api/orders", orderRoutes);
+
+// ========================================
+// ERROR HANDLING MIDDLEWARE
+// ========================================
+
+app.use((err, req, res, next) => {
+  if (err && err.code === "LIMIT_FILE_SIZE") {
+    return res.status(400).json({
+      success: false,
+      message: "Image size must be less than 5 MB",
+    });
+  }
+
+  if (err) {
+    return res.status(err.status || 400).json({
+      success: false,
+      message: err.message || "Request failed",
+    });
+  }
+
+  next();
+});
 
 // ========================================
 // START SERVER

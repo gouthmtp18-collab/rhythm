@@ -70,6 +70,17 @@ function Signup() {
       return;
     }
 
+    if (!/[A-Z]/.test(form.password)) {
+      setError("Password must contain at least one uppercase letter.");
+      return;
+    }
+
+    const specialCharacters = '!@#$%^&*(),.?":{}|<>_-+=\\[]/~;';
+    if (![...form.password].some((char) => specialCharacters.includes(char))) {
+      setError("Password must contain at least one special character.");
+      return;
+    }
+
     // Confirm password
     if (form.password !== form.confirmPassword) {
       setError("Passwords do not match.");

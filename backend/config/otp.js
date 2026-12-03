@@ -16,10 +16,21 @@ const hashOtp = (otp) => {
 
 // Compare entered OTP with stored hash
 const verifyOtp = (enteredOtp, hashedOtp) => {
+    if (typeof enteredOtp !== "string" || typeof hashedOtp !== "string") {
+        return false;
+    }
+
     const enteredHash = hashOtp(enteredOtp);
 
     const enteredBuffer = Buffer.from(enteredHash, "hex");
     const storedBuffer = Buffer.from(hashedOtp, "hex");
+
+    if (
+        enteredBuffer.length === 0 ||
+        enteredBuffer.length !== storedBuffer.length
+    ) {
+        return false;
+    }
 
     return crypto.timingSafeEqual(
         enteredBuffer,

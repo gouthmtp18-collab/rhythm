@@ -9,6 +9,8 @@ import {
 // Create Cart Context
 const CartContext = createContext();
 
+const getCartItemKey = (item) =>
+  String(item?._id ?? item?.id ?? "");
 
 // Cart Provider
 export function CartProvider({ children }) {
@@ -19,7 +21,7 @@ export function CartProvider({ children }) {
       const savedCart = localStorage.getItem("rhythm-cart");
 
       return savedCart ? JSON.parse(savedCart) : [];
-    } catch (error) {
+    } catch {
       return [];
     }
   });
@@ -34,24 +36,39 @@ export function CartProvider({ children }) {
 
   // Add product to cart
   const addToCart = (product) => {
+    const productKey = getCartItemKey(product);
+    if (!productKey) return;
 
     setCartItems((previousItems) => {
-
       const existingProduct = previousItems.find(
-        (item) => item.id === product.id
+        (item) => getCartItemKey(item) === productKey
       );
 
       // If product already exists
       if (existingProduct) {
+        const maxStock =
+          typeof existingProduct.stock === "number"
+            ? existingProduct.stock
+            : typeof product.stock === "number"
+            ? product.stock
+            : Infinity;
+
+        if (existingProduct.quantity >= maxStock) {
+          return previousItems;
+        }
 
         return previousItems.map((item) =>
-          item.id === product.id
+          getCartItemKey(item) === productKey
             ? {
                 ...item,
                 quantity: item.quantity + 1,
               }
             : item
         );
+      }
+
+      if (typeof product.stock === "number" && product.stock <= 0) {
+        return previousItems;
       }
 
       // Add new product
@@ -67,26 +84,34 @@ export function CartProvider({ children }) {
 
   // Increase quantity
   const increaseQuantity = (id) => {
+    const targetKey = String(id ?? "");
+    if (!targetKey) return;
 
     setCartItems((previousItems) =>
-      previousItems.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              quantity: item.quantity + 1,
-            }
-          : item
-      )
+      previousItems.map((item) => {
+        if (getCartItemKey(item) !== targetKey) return item;
+
+        const maxStock =
+          typeof item.stock === "number" ? item.stock : Infinity;
+        if (item.quantity >= maxStock) return item;
+
+        return {
+          ...item,
+          quantity: item.quantity + 1,
+        };
+      })
     );
   };
 
   // Decrease quantity
   const decreaseQuantity = (id) => {
+    const targetKey = String(id ?? "");
+    if (!targetKey) return;
 
     setCartItems((previousItems) =>
       previousItems
         .map((item) =>
-          item.id === id
+          getCartItemKey(item) === targetKey
             ? {
                 ...item,
                 quantity: item.quantity - 1,
@@ -99,10 +124,12 @@ export function CartProvider({ children }) {
 
   // Remove product from cart
   const removeFromCart = (id) => {
+    const targetKey = String(id ?? "");
+    if (!targetKey) return;
 
     setCartItems((previousItems) =>
       previousItems.filter(
-        (item) => item.id !== id
+        (item) => getCartItemKey(item) !== targetKey
       )
     );
   };

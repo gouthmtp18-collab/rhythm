@@ -1,5 +1,5 @@
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Search,
   Package,
@@ -34,20 +34,25 @@ function AdminOrders() {
   const [error, setError] = useState("");
   const [updatingId, setUpdatingId] = useState(null);
 
-  const getToken = () => localStorage.getItem("rhythm-token");
+  const getToken = () => localStorage.getItem("adminToken");
 
   // ========================================
   // FETCH ALL ORDERS
   // ========================================
 
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
 
+      const token = getToken();
+      if (!token) {
+        throw new Error("Admin token not found. Please login again.");
+      }
+
       const response = await fetch(`${API_URL}/admin`, {
         headers: {
-          Authorization: `Bearer ${getToken()}`,
+          Authorization: `Bearer ${token}`,
         },
       });
 
@@ -70,11 +75,11 @@ function AdminOrders() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchOrders();
-  }, []);
+  }, [fetchOrders]);
 
   // ========================================
   // SEARCH AND FILTER

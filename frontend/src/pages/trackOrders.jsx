@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import {
   ArrowLeft,
@@ -52,6 +52,8 @@ const trackingSteps = [
 
 function TrackOrders() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const targetOrderId = searchParams.get("orderId");
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -258,14 +260,40 @@ function TrackOrders() {
 
         {/* ALL CUSTOMER ORDERS */}
 
-        {!loading && !error && orders.length > 0 && (
+        {!loading && !error && orders.length > 0 && (() => {
+          const displayedOrders = targetOrderId
+            ? orders.filter(
+                (order) =>
+                  order.orderId === targetOrderId ||
+                  order._id === targetOrderId
+              )
+            : orders;
+
+          const ordersToRender =
+            displayedOrders.length > 0 ? displayedOrders : orders;
+
+          return (
           <div className="tracking-result">
 
-            <h2 className="tracking-orders-count">
-              Your Orders ({orders.length})
-            </h2>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
+              <h2 className="tracking-orders-count">
+                {targetOrderId && displayedOrders.length > 0
+                  ? `Order #${targetOrderId}`
+                  : `Your Orders (${ordersToRender.length})`}
+              </h2>
 
-            {orders.map((order) => {
+              {targetOrderId && (
+                <button
+                  type="button"
+                  className="track-back-btn"
+                  onClick={() => setSearchParams({})}
+                >
+                  View All Orders
+                </button>
+              )}
+            </div>
+
+            {ordersToRender.map((order) => {
               const status = order.orderStatus || "Pending";
               const isCancelled =
                 status.toLowerCase() === "cancelled";
@@ -412,7 +440,8 @@ function TrackOrders() {
               );
             })}
           </div>
-        )}
+          );
+        })()}
 
       </div>
     </div>
