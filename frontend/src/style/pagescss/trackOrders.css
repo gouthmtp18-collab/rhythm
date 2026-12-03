@@ -1,8 +1,5 @@
 
-/* =========================================
-   RHYTHM - TRACK ORDERS PAGE
-   Premium Musical Instrument Store
-========================================= */
+/* RHYTHM - TRACK ORDERS PAGE - Premium Musical Instrument Store */
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
 
@@ -18,9 +15,7 @@
   --track-green: #239b68;
 }
 
-/* =========================================
-   MAIN PAGE
-========================================= */
+/* MAIN PAGE */
 
 .track-orders-page {
   width: 100%;
@@ -38,9 +33,7 @@
   margin: 0 auto;
 }
 
-/* =========================================
-   BACK BUTTON
-========================================= */
+/* BACK BUTTON */
 
 .track-back-btn {
   display: inline-flex;
@@ -65,9 +58,7 @@
   box-shadow: 0 8px 20px rgba(255, 81, 72, 0.2);
 }
 
-/* =========================================
-   PAGE HEADER
-========================================= */
+/* PAGE HEADER */
 
 .track-header {
   margin-bottom: 35px;
@@ -99,9 +90,7 @@
   line-height: 1.6;
 }
 
-/* =========================================
-   LOADING
-========================================= */
+/* LOADING */
 
 .track-loading {
   min-height: 220px;
@@ -133,9 +122,7 @@
   font-weight: 600;
 }
 
-/* =========================================
-   ERROR MESSAGE
-========================================= */
+/* ERROR MESSAGE */
 
 .track-error {
   padding: 22px;
@@ -147,9 +134,7 @@
   font-weight: 600;
 }
 
-/* =========================================
-   ORDERS SECTION
-========================================= */
+/* ORDERS SECTION */
 
 .tracking-result {
   width: 100%;
@@ -171,9 +156,7 @@
   margin-bottom: 45px;
 }
 
-/* =========================================
-   ORDER SUMMARY CARD
-========================================= */
+/* ORDER SUMMARY CARD */
 
 .tracking-order-card {
   width: 100%;
@@ -235,9 +218,7 @@
   margin: 25px 0;
 }
 
-/* =========================================
-   ORDER INFORMATION GRID
-========================================= */
+/* ORDER INFORMATION GRID */
 
 .tracking-info-grid {
   display: grid;
@@ -273,9 +254,7 @@
   overflow-wrap: anywhere;
 }
 
-/* =========================================
-   DELIVERY PROGRESS
-========================================= */
+/* DELIVERY PROGRESS */
 
 .tracking-progress-card {
   padding: 30px;
@@ -301,9 +280,7 @@
   line-height: 1.6;
 }
 
-/* =========================================
-   HORIZONTAL TIMELINE
-========================================= */
+/* HORIZONTAL TIMELINE */
 
 .tracking-timeline {
   display: flex;
@@ -397,9 +374,7 @@
   background: var(--track-primary);
 }
 
-/* =========================================
-   CANCELLED ORDER
-========================================= */
+/* CANCELLED ORDER */
 
 .tracking-cancelled {
   padding: 25px;
@@ -420,9 +395,7 @@
   line-height: 1.6;
 }
 
-/* =========================================
-   PRODUCTS CARD
-========================================= */
+/* PRODUCTS CARD */
 
 .tracking-products-card {
   padding: 30px;
@@ -511,9 +484,7 @@
   font-weight: 800;
 }
 
-/* =========================================
-   DELIVERY ADDRESS
-========================================= */
+/* DELIVERY ADDRESS */
 
 .tracking-address-card {
   display: flex;
@@ -551,9 +522,7 @@
   margin: 0;
 }
 
-/* =========================================
-   EMPTY ORDERS
-========================================= */
+/* EMPTY ORDERS */
 
 .tracking-empty {
   padding: 65px 25px;
@@ -600,9 +569,7 @@
   transform: translateY(-2px);
 }
 
-/* =========================================
-   RESPONSIVE - TABLET
-========================================= */
+/* RESPONSIVE - TABLET */
 
 @media (max-width: 900px) {
   .track-orders-page {
@@ -631,9 +598,7 @@
   }
 }
 
-/* =========================================
-   RESPONSIVE - MOBILE
-========================================= */
+/* RESPONSIVE - MOBILE */
 
 @media (max-width: 600px) {
   .track-orders-page {
@@ -749,9 +714,7 @@
   }
 }
 
-/* =========================================
-   SMALL MOBILE
-========================================= */
+/* SMALL MOBILE */
 
 @media (max-width: 380px) {
   .track-header h1 {

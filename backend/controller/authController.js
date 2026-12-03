@@ -24,9 +24,7 @@ const validatePassword = (password) => {
   return null;
 };
 
-// =====================================
 // SIGNUP API
-// =====================================
 
 const signup = async (req, res) => {
   try {
@@ -116,9 +114,7 @@ const signup = async (req, res) => {
 };
 
 
-// =====================================
 // LOGIN API
-// =====================================
 
 const login = async (req, res) => {
   try {
@@ -218,9 +214,7 @@ const login = async (req, res) => {
 
 
 
-// =====================================
 // FORGOT PASSWORD API
-// =====================================
 
 const forgotPassword = async (req, res) => {
   try {
@@ -329,9 +323,7 @@ const forgotPassword = async (req, res) => {
 };
 
 
-// =====================================
 // RESET PASSWORD API
-// =====================================
 
 const resetPassword = async (req, res) => {
   try {
@@ -446,9 +438,7 @@ const getProfile = async (req, res) => {
   }
 };
 
-/* =====================================
-   UPDATE USER PROFILE API
-===================================== */
+/* UPDATE USER PROFILE API */
 
 const updateProfile = async (req, res) => {
   try {
@@ -593,9 +583,7 @@ const updateProfile = async (req, res) => {
 };
 
 
-// =====================================
 // EXPORT CONTROLLERS
-// =====================================
 
 
 module.exports = {

@@ -1,7 +1,5 @@
 
-/* =====================================
-   OTP VERIFICATION PAGE
-===================================== */
+/* OTP VERIFICATION PAGE */
 
 .auth-container {
     min-height: 100vh;
@@ -32,9 +30,7 @@
     box-sizing: border-box;
 }
 
-/* =====================================
-   OTP CARD
-===================================== */
+/* OTP CARD */
 
 .auth-card {
     width: 100%;
@@ -55,9 +51,7 @@
     max-width: 460px;
 }
 
-/* =====================================
-   LOGO
-===================================== */
+/* LOGO */
 
 .auth-logo {
     width: 65px;
@@ -77,9 +71,7 @@
     border-radius: 18px;
 }
 
-/* =====================================
-   HEADING
-===================================== */
+/* HEADING */
 
 .auth-card h1 {
     margin: 0 0 12px;
@@ -100,9 +92,7 @@
     line-height: 1.6;
 }
 
-/* =====================================
-   EMAIL DISPLAY
-===================================== */
+/* EMAIL DISPLAY */
 
 .otp-email {
     display: flex;
@@ -124,9 +114,7 @@
     flex-shrink: 0;
 }
 
-/* =====================================
-   OTP LABEL
-===================================== */
+/* OTP LABEL */
 
 .otp-label {
     display: block;
@@ -139,9 +127,7 @@
     font-weight: 600;
 }
 
-/* =====================================
-   OTP INPUT BOXES
-===================================== */
+/* OTP INPUT BOXES */
 
 .otp-input-container {
     display: flex;
@@ -184,9 +170,7 @@
     border-color: #ff5145;
 }
 
-/* =====================================
-   ERROR MESSAGE
-===================================== */
+/* ERROR MESSAGE */
 
 .error-message {
     margin: 0 0 18px;
@@ -204,9 +188,7 @@
     line-height: 1.5;
 }
 
-/* =====================================
-   SUCCESS MESSAGE
-===================================== */
+/* SUCCESS MESSAGE */
 
 .success-message {
     margin: 0 0 18px;
@@ -224,9 +206,7 @@
     line-height: 1.5;
 }
 
-/* =====================================
-   VERIFY BUTTON
-===================================== */
+/* VERIFY BUTTON */
 
 .auth-button {
     width: 100%;
@@ -271,9 +251,7 @@
     cursor: not-allowed;
 }
 
-/* =====================================
-   RESEND OTP SECTION
-===================================== */
+/* RESEND OTP SECTION */
 
 .resend-section {
     margin-top: 28px;
@@ -320,9 +298,7 @@
     cursor: not-allowed;
 }
 
-/* =====================================
-   FOOTER
-===================================== */
+/* FOOTER */
 
 .auth-footer {
     display: flex;
@@ -352,9 +328,7 @@
     text-decoration: underline;
 }
 
-/* =====================================
-   RESPONSIVE DESIGN
-===================================== */
+/* RESPONSIVE DESIGN */
 
 @media (max-width: 480px) {
 

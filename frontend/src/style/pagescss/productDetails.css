@@ -1,8 +1,5 @@
 
-/* ========================================
-   RHYTHM PRODUCT DETAILS
-   RED AND BLACK THEME
-======================================== */
+/* RHYTHM PRODUCT DETAILS - RED AND BLACK THEME */
 
 .product-details-page {
   min-height: 100vh;
@@ -12,9 +9,7 @@
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* ========================================
-   TOP BAR
-======================================== */
+/* TOP BAR */
 
 .product-details-topbar {
   display: flex;
@@ -55,9 +50,7 @@
   color: #c5c5ca;
 }
 
-/* ========================================
-   PRODUCT HEADING
-======================================== */
+/* PRODUCT HEADING */
 
 .product-details-heading {
   margin-bottom: 35px;
@@ -86,9 +79,7 @@
   margin-top: 15px;
 }
 
-/* ========================================
-   MAIN PRODUCT LAYOUT
-======================================== */
+/* MAIN PRODUCT LAYOUT */
 
 .product-details-main {
   display: grid;
@@ -98,9 +89,7 @@
   padding-bottom: 65px;
 }
 
-/* ========================================
-   PRODUCT IMAGE
-======================================== */
+/* PRODUCT IMAGE */
 
 .product-details-gallery {
   width: 100%;
@@ -156,9 +145,7 @@
   letter-spacing: 1px;
 }
 
-/* ========================================
-   PRODUCT INFORMATION
-======================================== */
+/* PRODUCT INFORMATION */
 
 .product-details-info {
   width: 100%;
@@ -209,9 +196,7 @@
   margin-bottom: 28px;
 }
 
-/* ========================================
-   PRICE
-======================================== */
+/* PRICE */
 
 .product-details-price-row {
   display: flex;
@@ -233,9 +218,7 @@
   font-size: 11px;
 }
 
-/* ========================================
-   STOCK
-======================================== */
+/* STOCK */
 
 .product-details-stock {
   display: flex;
@@ -262,9 +245,7 @@
   background: #ff5145;
 }
 
-/* ========================================
-   DIVIDER
-======================================== */
+/* DIVIDER */
 
 .product-details-divider {
   width: 100%;
@@ -273,9 +254,7 @@
   margin-bottom: 25px;
 }
 
-/* ========================================
-   QUANTITY
-======================================== */
+/* QUANTITY */
 
 .product-details-quantity-section {
   display: flex;
@@ -329,9 +308,7 @@
   font-size: 13px;
 }
 
-/* ========================================
-   ADD TO CART
-======================================== */
+/* ADD TO CART */
 
 .product-details-cart {
   width: 100%;
@@ -373,9 +350,7 @@
   margin-bottom: 30px;
 }
 
-/* ========================================
-   DELIVERY BENEFITS
-======================================== */
+/* DELIVERY BENEFITS */
 
 .product-details-benefits {
   border-top: 1px solid #29292e;
@@ -415,9 +390,7 @@
   margin: 0;
 }
 
-/* ========================================
-   PRODUCT TABS
-======================================== */
+/* PRODUCT TABS */
 
 .product-details-tabs-section {
   border-top: 1px solid #29292e;
@@ -483,9 +456,7 @@
   margin: 0;
 }
 
-/* ========================================
-   PRODUCT SPECIFICATIONS
-======================================== */
+/* PRODUCT SPECIFICATIONS */
 
 .product-details-specifications {
   max-width: 650px;
@@ -509,9 +480,7 @@
   text-align: right;
 }
 
-/* ========================================
-   BRAND BANNER
-======================================== */
+/* BRAND BANNER */
 
 .product-details-brand-banner {
   background: #17171b;
@@ -538,9 +507,7 @@
   margin: 0;
 }
 
-/* ========================================
-   LOADING AND ERROR
-======================================== */
+/* LOADING AND ERROR */
 
 .product-details-message {
   min-height: 70vh;
@@ -575,9 +542,7 @@
   }
 }
 
-/* ========================================
-   RESPONSIVE
-======================================== */
+/* RESPONSIVE */
 
 @media (max-width: 1000px) {
   .product-details-main {

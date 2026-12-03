@@ -25,9 +25,7 @@ function AdminDashboard() {
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // ========================================
   // ADMIN DETAILS
-  // ========================================
 
   let adminData = null;
 
@@ -39,9 +37,7 @@ function AdminDashboard() {
     adminData = null;
   }
 
-  // ========================================
   // DASHBOARD COUNTS
-  // ========================================
 
   const [totalProducts, setTotalProducts] = useState(0);
   const [totalOrders, setTotalOrders] = useState(0);
@@ -55,17 +51,13 @@ function AdminDashboard() {
   const [ordersError, setOrdersError] = useState(false);
   const [customersError, setCustomersError] = useState(false);
 
-  // ========================================
   // ADMIN TOKEN
-  // ========================================
 
   const getAdminToken = () => {
     return localStorage.getItem("adminToken");
   };
 
-  // ========================================
   // NAVIGATION
-  // ========================================
 
   const goToDashboard = () => {
     navigate("/admin/dashboard");
@@ -99,9 +91,7 @@ function AdminDashboard() {
     navigate("/admin-login", { replace: true });
   };
 
-  // ========================================
   // FETCH TOTAL PRODUCTS
-  // ========================================
 
   useEffect(() => {
     const fetchTotalProducts = async () => {
@@ -145,9 +135,7 @@ function AdminDashboard() {
     fetchTotalProducts();
   }, []);
 
-  // ========================================
   // FETCH TOTAL ORDERS
-  // ========================================
 
   useEffect(() => {
     const fetchTotalOrders = async () => {
@@ -195,9 +183,7 @@ function AdminDashboard() {
     fetchTotalOrders();
   }, []);
 
-  // ========================================
   // FETCH TOTAL CUSTOMERS
-  // ========================================
 
   useEffect(() => {
     const fetchTotalCustomers = async () => {
@@ -239,9 +225,7 @@ function AdminDashboard() {
     fetchTotalCustomers();
   }, []);
 
-  // ========================================
   // ACTIVE PAGE
-  // ========================================
 
   const isDashboardPage =
     location.pathname === "/admin/dashboard";
@@ -258,9 +242,7 @@ function AdminDashboard() {
   const isCustomersPage =
     location.pathname === "/admin/users";
 
-  // ========================================
   // PAGE
-  // ========================================
 
   return (
     <div className="admin-dashboard">

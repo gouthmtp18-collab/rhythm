@@ -13,9 +13,7 @@ const {
 const authMiddleware = require("../middleware/authMiddleware");
 const adminMiddleware = require("../middleware/adminMiddleware");
 
-// ========================================
 // CUSTOMER ROUTES
-// ========================================
 
 // Create order - logged-in users
 router.post("/", authMiddleware, createOrder);
@@ -23,9 +21,7 @@ router.post("/", authMiddleware, createOrder);
 // Get all orders of logged-in customer
 router.get("/my-orders", authMiddleware, getMyOrders);
 
-// ========================================
 // ADMIN ROUTES
-// ========================================
 
 // Get all orders - admin only
 router.get(

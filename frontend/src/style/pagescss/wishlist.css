@@ -1,7 +1,5 @@
 
-/* ========================================
-   RHYTHM WISHLIST PAGE
-======================================== */
+/* RHYTHM WISHLIST PAGE */
 
 .wishlist-page {
   min-height: 100vh;
@@ -17,9 +15,7 @@
   font-family: inherit;
 }
 
-/* ========================================
-   HEADER
-======================================== */
+/* HEADER */
 
 .wishlist-header {
   display: flex;
@@ -48,9 +44,7 @@
   color: #ff5145;
 }
 
-/* ========================================
-   TITLE
-======================================== */
+/* TITLE */
 
 .wishlist-title-section {
   display: flex;
@@ -97,9 +91,7 @@
   letter-spacing: 1px;
 }
 
-/* ========================================
-   PRODUCT GRID
-======================================== */
+/* PRODUCT GRID */
 
 .wishlist-products {
   display: grid;
@@ -107,9 +99,7 @@
   gap: 25px;
 }
 
-/* ========================================
-   PRODUCT CARD
-======================================== */
+/* PRODUCT CARD */
 
 .wishlist-product-card {
   display: flex;
@@ -130,9 +120,7 @@
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
 }
 
-/* ========================================
-   PRODUCT IMAGE
-======================================== */
+/* PRODUCT IMAGE */
 
 .wishlist-product-image {
   position: relative;
@@ -172,9 +160,7 @@
   letter-spacing: 0.8px;
 }
 
-/* ========================================
-   PRODUCT INFORMATION
-======================================== */
+/* PRODUCT INFORMATION */
 
 .wishlist-product-info {
   display: flex;
@@ -212,9 +198,7 @@
   font-size: 13px;
 }
 
-/* ========================================
-   PRICE
-======================================== */
+/* PRICE */
 
 .wishlist-product-price {
   margin-top: 18px;
@@ -223,9 +207,7 @@
   font-weight: 800;
 }
 
-/* ========================================
-   PRODUCT ACTIONS
-======================================== */
+/* PRODUCT ACTIONS */
 
 .wishlist-product-actions {
   display: flex;
@@ -293,9 +275,7 @@
   cursor: not-allowed;
 }
 
-/* ========================================
-   CONTINUE SHOPPING
-======================================== */
+/* CONTINUE SHOPPING */
 
 .wishlist-footer {
   display: flex;
@@ -340,9 +320,7 @@
   transform: translateY(-2px);
 }
 
-/* ========================================
-   EMPTY WISHLIST
-======================================== */
+/* EMPTY WISHLIST */
 
 .wishlist-empty {
   display: flex;
@@ -395,9 +373,7 @@
   background: #e63d32;
 }
 
-/* ========================================
-   LOADING
-======================================== */
+/* LOADING */
 
 .wishlist-loading {
   min-height: 70vh;
@@ -425,9 +401,7 @@
   }
 }
 
-/* ========================================
-   ERROR
-======================================== */
+/* ERROR */
 
 .wishlist-error {
   min-height: 70vh;
@@ -467,9 +441,7 @@
   cursor: pointer;
 }
 
-/* ========================================
-   TABLET RESPONSIVE
-======================================== */
+/* TABLET RESPONSIVE */
 
 @media (max-width: 1024px) {
   .wishlist-page {
@@ -490,9 +462,7 @@
   }
 }
 
-/* ========================================
-   MOBILE RESPONSIVE
-======================================== */
+/* MOBILE RESPONSIVE */
 
 @media (max-width: 600px) {
   .wishlist-page {
@@ -580,9 +550,7 @@
   }
 }
 
-/* ========================================
-   SMALL MOBILE
-======================================== */
+/* SMALL MOBILE */
 
 @media (max-width: 380px) {
   .wishlist-title-section h1 {

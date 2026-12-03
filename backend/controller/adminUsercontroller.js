@@ -2,9 +2,7 @@
 const mongoose = require("mongoose");
 const User = require("../models/User");
 
-// ========================================
 // GET ALL REGISTERED CUSTOMERS
-// ========================================
 
 const getAllUsers = async (req, res) => {
   try {
@@ -27,9 +25,7 @@ const getAllUsers = async (req, res) => {
     });
   }
 };
-// ========================================
 // GET TOTAL CUSTOMER COUNT
-// ========================================
 
 const getUserCount = async (req, res) => {
   try {
@@ -52,9 +48,7 @@ const getUserCount = async (req, res) => {
   }
 };
 
-// ========================================
 // UPDATE CUSTOMER
-// ========================================
 
 const updateUser = async (req, res) => {
   try {
@@ -169,9 +163,7 @@ const updateUser = async (req, res) => {
 };
 
 
-// ========================================
 // DELETE CUSTOMER
-// ========================================
 
 const deleteUser = async (req, res) => {
   try {
@@ -210,9 +202,7 @@ const deleteUser = async (req, res) => {
 };
 
 
-// ========================================
 // EXPORT CONTROLLERS
-// ========================================
 
 module.exports = {
   getAllUsers,

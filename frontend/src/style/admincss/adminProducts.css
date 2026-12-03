@@ -1,7 +1,5 @@
 
-/* ================================
-   ADMIN PRODUCTS PAGE
-================================ */
+/* ADMIN PRODUCTS PAGE */
 
 .admin-products-page {
   width: 100%;
@@ -13,9 +11,7 @@
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* ================================
-   PAGE HEADER
-================================ */
+/* PAGE HEADER */
 
 .admin-products-header {
   display: flex;
@@ -65,9 +61,7 @@
   cursor: not-allowed;
 }
 
-/* ================================
-   TOTAL PRODUCTS CARD
-================================ */
+/* TOTAL PRODUCTS CARD */
 
 .admin-products-count {
   display: flex;
@@ -99,9 +93,7 @@
   color: #ffffff;
 }
 
-/* ================================
-   EDIT PRODUCT FORM
-================================ */
+/* EDIT PRODUCT FORM */
 
 .admin-edit-product-form {
   width: 100%;
@@ -340,9 +332,7 @@
   cursor: not-allowed;
 }
 
-/* ================================
-   STATUS MESSAGES
-================================ */
+/* STATUS MESSAGES */
 
 .admin-products-message {
   padding: 18px;
@@ -371,9 +361,7 @@
   font-size: 14px;
 }
 
-/* ================================
-   PRODUCTS TABLE
-================================ */
+/* PRODUCTS TABLE */
 
 .admin-products-table-wrapper {
   width: 100%;
@@ -440,9 +428,7 @@
   box-sizing: border-box;
 }
 
-/* ================================
-   EDIT AND DELETE BUTTONS
-================================ */
+/* EDIT AND DELETE BUTTONS */
 
 .admin-product-actions {
   display: flex;
@@ -504,9 +490,7 @@
   cursor: not-allowed;
 }
 
-/* ================================
-   RESPONSIVE DESIGN
-================================ */
+/* RESPONSIVE DESIGN */
 
 @media (max-width: 900px) {
   .admin-products-page {

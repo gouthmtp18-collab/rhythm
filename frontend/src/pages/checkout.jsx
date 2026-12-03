@@ -36,9 +36,7 @@ function Checkout() {
     state: "",
   });
 
-  // ========================================
   // PRICE CALCULATION
-  // ========================================
 
   const subtotal = cartItems.reduce(
     (total, item) =>
@@ -51,9 +49,7 @@ function Checkout() {
   const shipping = subtotal >= 5000 ? 0 : 99;
   const total = subtotal + shipping;
 
-  // ========================================
   // ADDRESS CHANGE
-  // ========================================
 
   const handleAddressChange = (event) => {
     const { name, value } = event.target;
@@ -64,9 +60,7 @@ function Checkout() {
     }));
   };
 
-  // ========================================
   // CONTINUE TO NEXT STEP
-  // ========================================
 
   const handleContinue = (event) => {
     event.preventDefault();
@@ -77,9 +71,7 @@ function Checkout() {
     }
   };
 
-  // ========================================
   // PLACE ORDER
-  // ========================================
 
   const handlePlaceOrder = async (event) => {
     event.preventDefault();
@@ -209,9 +201,7 @@ function Checkout() {
     }
   };
 
-  // ========================================
   // CHECKOUT STEPS
-  // ========================================
 
   const steps = [
     {
@@ -231,9 +221,7 @@ function Checkout() {
     },
   ];
 
-  // ========================================
   // EMPTY CART
-  // ========================================
 
   if (!cartItems || cartItems.length === 0) {
     return (
@@ -260,9 +248,7 @@ function Checkout() {
     );
   }
 
-  // ========================================
   // CHECKOUT PAGE
-  // ========================================
 
   return (
     <div className="rhythm-checkout-page">

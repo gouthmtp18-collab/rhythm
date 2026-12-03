@@ -6,9 +6,7 @@ import {
   Navigate,
 } from "react-router-dom";
 
-// ========================================
 // AUTHENTICATION PAGES
-// ========================================
 
 import Login from "./auth/login";
 import Signup from "./auth/signup";
@@ -16,9 +14,7 @@ import ForgotPassword from "./auth/forgotpassword";
 import ResetPassword from "./auth/resetpassword";
 import OTP from "./auth/otp";
 
-// ========================================
 // WEBSITE PAGES
-// ========================================
 
 import Home from "./pages/home";
 import Products from "./pages/products";
@@ -31,17 +27,13 @@ import OrderSuccess from "./pages/orderSuccess";
 import MyOrders from "./pages/myOrders";
 import TrackOrders from "./pages/trackOrders";
 
-// ========================================
 // LAYOUT AND ROUTE PROTECTION
-// ========================================
 
 import MainLayout from "./components/MainLayout";
 import ProtectedRoute from "./components/protectedRoute";
 import GuestRoute from "./components/GuestRoute";
 
-// ========================================
 // ADMIN PAGES
-// ========================================
 
 import AdminLogin from "./admin/adminLogin";
 import AdminProtectedRoute from "./admin/adminProtectedRoute";
@@ -51,9 +43,7 @@ import AddProducts from "./admin/addProducts";
 import AdminOrders from "./admin/adminOrders";
 import UserManagement from "./admin/userManagement";
 
-// ========================================
 // MAIN APP
-// ========================================
 
 function App() {
   return (
@@ -66,9 +56,7 @@ function App() {
           element={<Navigate to="/home" replace />}
         />
 
-        {/* ========================================
-            AUTHENTICATION ROUTES
-        ======================================== */}
+        {/* AUTHENTICATION ROUTES */}
 
         <Route
           path="/login"
@@ -93,18 +81,14 @@ function App() {
 
         <Route path="/otp" element={<OTP />} />
 
-        {/* ========================================
-            ADMIN LOGIN
-        ======================================== */}
+        {/* ADMIN LOGIN */}
 
         <Route
           path="/admin-login"
           element={<AdminLogin />}
         />
 
-        {/* ========================================
-            ADMIN PROTECTED ROUTES
-        ======================================== */}
+        {/* ADMIN PROTECTED ROUTES */}
 
         <Route element={<AdminProtectedRoute />}>
 
@@ -140,9 +124,7 @@ function App() {
 
         </Route>
 
-        {/* ========================================
-            MAIN WEBSITE LAYOUT
-        ======================================== */}
+        {/* MAIN WEBSITE LAYOUT */}
 
         <Route element={<MainLayout />}>
 

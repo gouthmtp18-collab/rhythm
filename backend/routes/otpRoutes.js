@@ -10,16 +10,12 @@ const {
 } = require("../controller/otpController");
 
 
-// =====================================
 // SEND OTP ROUTE
-// =====================================
 
 router.post("/send-otp", sendOtp);
 
 
-// =====================================
 // VERIFY OTP ROUTE
-// =====================================
 
 router.post("/verify-otp", verifyOtpController);
 

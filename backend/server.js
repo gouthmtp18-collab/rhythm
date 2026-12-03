@@ -18,9 +18,7 @@ const transporter = require("./config/email");
 
 const app = express();
 
-// ========================================
 // EMAIL CONNECTION
-// ========================================
 
 transporter.verify((error, success) => {
   if (error) {
@@ -31,9 +29,7 @@ transporter.verify((error, success) => {
   }
 });
 
-// ========================================
 // MIDDLEWARE
-// ========================================
 
 const allowedOrigins = [
   process.env.FRONTEND_URL,
@@ -55,9 +51,7 @@ app.use(
 
 app.use(express.json());
 
-// ========================================
 // HOME API
-// ========================================
 
 app.get("/", (req, res) => {
   res.json({
@@ -66,9 +60,7 @@ app.get("/", (req, res) => {
   });
 });
 
-// ========================================
 // AUTH TEST API
-// ========================================
 
 app.get("/api/auth/test", (req, res) => {
   res.json({
@@ -77,46 +69,32 @@ app.get("/api/auth/test", (req, res) => {
   });
 });
 
-// ========================================
 // AUTHENTICATION ROUTES
-// ========================================
 
 app.use("/api/auth", authRoutes);
 app.use("/api/auth", otpRoutes);
 
-// ========================================
 // ADMIN USER MANAGEMENT
-// ========================================
 
 app.use("/api/admin/users", adminUserRoutes);
 
-// ========================================
 // ADMIN ROUTES
-// ========================================
 
 app.use("/api/admin", adminRoutes);
 
-// ========================================
 // PRODUCT ROUTES
-// ========================================
 
 app.use("/api/products", productRoutes);
 
-// ========================================
 // WISHLIST ROUTES
-// ========================================
 
 app.use("/api/wishlist", wishlistRoutes);
 
-// ========================================
 // ORDER ROUTES
-// ========================================
 
 app.use("/api/orders", orderRoutes);
 
-// ========================================
 // ERROR HANDLING MIDDLEWARE
-// ========================================
 
 app.use((err, req, res, next) => {
   if (err && err.code === "LIMIT_FILE_SIZE") {
@@ -136,9 +114,7 @@ app.use((err, req, res, next) => {
   next();
 });
 
-// ========================================
 // START SERVER
-// ========================================
 
 const PORT = process.env.PORT || 5000;
 

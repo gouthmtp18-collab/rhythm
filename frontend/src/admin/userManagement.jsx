@@ -33,17 +33,13 @@ function UserManagement() {
     phone: "",
   });
 
-  // ========================================
   // GET ADMIN JWT TOKEN
-  // ========================================
 
   const getToken = () => {
     return localStorage.getItem("adminToken");
   };
 
-  // ========================================
   // FETCH ALL REGISTERED CUSTOMERS
-  // ========================================
 
   const fetchUsers = useCallback(async () => {
     try {
@@ -95,9 +91,7 @@ function UserManagement() {
     fetchUsers();
   }, [fetchUsers]);
 
-  // ========================================
   // HANDLE FORM INPUT
-  // ========================================
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -108,9 +102,7 @@ function UserManagement() {
     }));
   };
 
-  // ========================================
   // OPEN EDIT CUSTOMER FORM
-  // ========================================
 
   const handleEditUser = (user) => {
     setEditingUser(user);
@@ -125,9 +117,7 @@ function UserManagement() {
     setShowForm(true);
   };
 
-  // ========================================
   // UPDATE CUSTOMER
-  // ========================================
 
   const handleUpdateUser = async (e) => {
     e.preventDefault();
@@ -182,9 +172,7 @@ function UserManagement() {
     }
   };
 
-  // ========================================
   // DELETE CUSTOMER
-  // ========================================
 
   const handleDeleteUser = async (id) => {
     const confirmed = window.confirm(
@@ -227,9 +215,7 @@ function UserManagement() {
     }
   };
 
-  // ========================================
   // SEARCH CUSTOMERS
-  // ========================================
 
   const filteredUsers = users.filter((user) => {
     const searchValue = search.toLowerCase();
@@ -241,9 +227,7 @@ function UserManagement() {
     );
   });
 
-  // ========================================
   // CLOSE EDIT FORM
-  // ========================================
 
   const closeForm = () => {
     setShowForm(false);
@@ -256,9 +240,7 @@ function UserManagement() {
     });
   };
 
-  // ========================================
   // PAGE
-  // ========================================
 
   return (
     <div className="user-management">

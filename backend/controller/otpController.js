@@ -38,9 +38,7 @@ const validatePassword = (password) => {
     return null;
 };
 
-// =====================================
 // SEND / RESEND OTP
-// =====================================
 
 const sendOtp = async (req, res) => {
     try {
@@ -144,9 +142,7 @@ const sendOtp = async (req, res) => {
             );
         }
 
-        // =====================================
         // SEND OTP EMAIL
-        // =====================================
 
         await transporter.sendMail({
             from: process.env.EMAIL_FROM || process.env.SMTP_USER,
@@ -180,9 +176,7 @@ const sendOtp = async (req, res) => {
 };
 
 
-// =====================================
 // VERIFY OTP
-// =====================================
 
 const verifyOtpController = async (req, res) => {
     try {
@@ -336,9 +330,7 @@ const verifyOtpController = async (req, res) => {
 };
 
 
-// =====================================
 // EXPORT CONTROLLER FUNCTIONS
-// =====================================
 
 module.exports = {
     sendOtp,

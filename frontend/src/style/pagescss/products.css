@@ -1,8 +1,5 @@
 
-/* ========================================
-   RHYTHM PRODUCT LISTING
-   RED AND BLACK THEME
-======================================== */
+/* RHYTHM PRODUCT LISTING - RED AND BLACK THEME */
 
 .rhythm-products-page {
   min-height: 100vh;
@@ -11,9 +8,7 @@
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* ========================================
-   HERO SECTION
-======================================== */
+/* HERO SECTION */
 
 .rhythm-products-hero {
   position: relative;
@@ -111,9 +106,7 @@
   transform: rotate(-45deg);
 }
 
-/* ========================================
-   PRODUCT SECTION
-======================================== */
+/* PRODUCT SECTION */
 
 .rhythm-products-section {
   padding: 65px 7.3% 80px;
@@ -149,9 +142,7 @@
   margin-top: 12px;
 }
 
-/* ========================================
-   SEARCH
-======================================== */
+/* SEARCH */
 
 .rhythm-products-search {
   display: flex;
@@ -186,9 +177,7 @@
   color: #77777f;
 }
 
-/* ========================================
-   CATEGORY FILTERS
-======================================== */
+/* CATEGORY FILTERS */
 
 .rhythm-products-filter-row {
   display: flex;
@@ -244,9 +233,7 @@
   border-color: #ff5145;
 }
 
-/* ========================================
-   PRODUCT GRID
-======================================== */
+/* PRODUCT GRID */
 
 .rhythm-products-grid {
   display: grid;
@@ -254,9 +241,7 @@
   gap: 25px;
 }
 
-/* ========================================
-   PRODUCT CARD
-======================================== */
+/* PRODUCT CARD */
 
 .rhythm-product-card {
   min-width: 0;
@@ -276,9 +261,7 @@
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
 }
 
-/* ========================================
-   PRODUCT IMAGE
-======================================== */
+/* PRODUCT IMAGE */
 
 .rhythm-product-card-image {
   position: relative;
@@ -348,9 +331,7 @@
   background: #e83d32;
 }
 
-/* ========================================
-   PRODUCT INFORMATION
-======================================== */
+/* PRODUCT INFORMATION */
 
 .rhythm-product-card-info {
   padding: 20px;
@@ -393,9 +374,7 @@
   color: #ff5145;
 }
 
-/* ========================================
-   PRICE AND CART
-======================================== */
+/* PRICE AND CART */
 
 .rhythm-product-card-bottom {
   display: flex;
@@ -437,9 +416,7 @@
   cursor: not-allowed;
 }
 
-/* ========================================
-   VIEW PRODUCT
-======================================== */
+/* VIEW PRODUCT */
 
 .rhythm-product-view-button {
   display: flex;
@@ -462,9 +439,7 @@
   color: #ff5145;
 }
 
-/* ========================================
-   TOAST
-======================================== */
+/* TOAST */
 
 .rhythm-products-toast {
   display: flex;
@@ -486,9 +461,7 @@
   flex-shrink: 0;
 }
 
-/* ========================================
-   LOADING, ERROR, EMPTY
-======================================== */
+/* LOADING, ERROR, EMPTY */
 
 .rhythm-products-status {
   min-height: 250px;
@@ -537,9 +510,7 @@
   }
 }
 
-/* ========================================
-   BOTTOM BRAND BANNER
-======================================== */
+/* BOTTOM BRAND BANNER */
 
 .rhythm-products-bottom-banner {
   position: relative;
@@ -571,9 +542,7 @@
   margin: 0;
 }
 
-/* ========================================
-   RESPONSIVE
-======================================== */
+/* RESPONSIVE */
 
 @media (max-width: 1100px) {
   .rhythm-products-grid {
@@ -715,9 +684,7 @@
 
 
 
-/* =========================================
-   ADIPOLI WISHLIST HEART
-========================================= */
+/* ADIPOLI WISHLIST HEART */
 
 .rhythm-product-card-image {
   position: relative;
@@ -876,9 +843,7 @@
 
 
 
-/* =====================================
-   PRODUCT IMAGE FRAME
-===================================== */
+/* PRODUCT IMAGE FRAME */
 
 .rhythm-product-card-image {
   position: relative;
@@ -911,9 +876,7 @@
   background: transparent;
 }
 
-/* =====================================
-   SMALL WISHLIST HEART
-===================================== */
+/* SMALL WISHLIST HEART */
 
 button.rhythm-product-wishlist-button {
   position: absolute !important;
@@ -991,9 +954,7 @@ button.rhythm-product-wishlist-button.wishlisted svg {
   }
 }
 
-/* ========================================
-   PRODUCT DISCOVERY
-======================================== */
+/* PRODUCT DISCOVERY */
 
 .rhythm-discovery-section {
   margin: 22px 0 28px;

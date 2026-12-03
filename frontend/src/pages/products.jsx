@@ -45,9 +45,7 @@ function Products() {
   const [maxPrice, setMaxPrice] = useState(100000);
   const [sortOrder, setSortOrder] = useState("default");
 
-  // =====================================
   // FETCH WISHLIST
-  // =====================================
 
   useEffect(() => {
     const fetchWishlist = async () => {
@@ -93,9 +91,7 @@ function Products() {
     fetchWishlist();
   }, []);
 
-  // =====================================
   // FETCH PRODUCTS
-  // =====================================
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -132,9 +128,7 @@ function Products() {
     fetchProducts();
   }, [search]);
 
-  // =====================================
   // PRODUCT CATEGORIES
-  // =====================================
 
   const categories = [
     { label: "All Products", value: "all" },
@@ -144,10 +138,8 @@ function Products() {
     { label: "Accessories", value: "accessories" },
   ];
 
-  // =====================================
   // PRODUCT DISCOVERY
   // SEARCH + CATEGORY + PRICE + SORTING
-  // =====================================
 
   const filteredProducts = products
     .filter((product) => {
@@ -177,9 +169,7 @@ function Products() {
       return 0;
     });
 
-  // =====================================
   // CLEAR DISCOVERY FILTERS
-  // =====================================
 
   const handleClearFilters = () => {
     setSearch("");
@@ -189,9 +179,7 @@ function Products() {
     setSearchParams({});
   };
 
-  // =====================================
   // WISHLIST
-  // =====================================
 
   const handleWishlist = async (product) => {
     const productId = String(product._id);
@@ -264,9 +252,7 @@ function Products() {
     }
   };
 
-  // =====================================
   // ADD TO CART
-  // =====================================
 
   const handleAddToCart = (product) => {
     addToCart(product);
@@ -278,9 +264,7 @@ function Products() {
     }, 2500);
   };
 
-  // =====================================
   // PRODUCT DETAILS NAVIGATION
-  // =====================================
 
   const handleProductClick = (product) => {
     const productId = product.id || product._id;
@@ -290,9 +274,7 @@ function Products() {
     });
   };
 
-  // =====================================
   // RENDER
-  // =====================================
 
   return (
     <div className="rhythm-products-page">

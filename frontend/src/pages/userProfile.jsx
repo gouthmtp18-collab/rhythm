@@ -42,9 +42,7 @@ function UserProfile() {
   const [isEditing, setIsEditing] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  // =====================================
   // CREATE CROPPED IMAGE
-  // =====================================
 
   const createCroppedImage = (imageSrc, pixelCrop) => {
     return new Promise((resolve, reject) => {
@@ -96,9 +94,7 @@ function UserProfile() {
     });
   };
 
-  // =====================================
   // LOAD USER PROFILE
-  // =====================================
 
   useEffect(() => {
     const loadProfile = async () => {
@@ -194,9 +190,7 @@ function UserProfile() {
     };
   }, [cropImage]);
 
-  // =====================================
   // HANDLE INPUT CHANGE
-  // =====================================
 
   const handleChange = (e) => {
     setForm({
@@ -205,9 +199,7 @@ function UserProfile() {
     });
   };
 
-  // =====================================
   // HANDLE IMAGE SELECTION
-  // =====================================
 
   const handleImageUpload = (e) => {
     const file = e.target.files[0];
@@ -245,9 +237,7 @@ function UserProfile() {
     e.target.value = "";
   };
 
-  // =====================================
   // UPLOAD CROPPED IMAGE
-  // =====================================
 
   const handleCropUpload = async () => {
     if (!cropImage || !croppedAreaPixels) {
@@ -369,9 +359,7 @@ function UserProfile() {
     }
   };
 
-  // =====================================
   // SAVE PROFILE
-  // =====================================
 
   const handleSave = async () => {
     const token = localStorage.getItem("rhythm-token");
@@ -432,9 +420,7 @@ function UserProfile() {
     }
   };
 
-  // =====================================
   // LOGOUT
-  // =====================================
 
   const handleLogout = () => {
     localStorage.removeItem("rhythm-token");
@@ -443,9 +429,7 @@ function UserProfile() {
     navigate("/login", { replace: true });
   };
 
-  // =====================================
   // NAVIGATE TO ORDERS
-  // =====================================
 
   const handleMyOrders = () => {
     navigate("/my-orders");
@@ -455,9 +439,7 @@ function UserProfile() {
     navigate("/track-orders");
   };
 
-  // =====================================
   // UI
-  // =====================================
 
   return (
     <div className="profile-page">

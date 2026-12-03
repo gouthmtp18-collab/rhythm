@@ -36,9 +36,7 @@ function AdminOrders() {
 
   const getToken = () => localStorage.getItem("adminToken");
 
-  // ========================================
   // FETCH ALL ORDERS
-  // ========================================
 
   const fetchOrders = useCallback(async () => {
     try {
@@ -81,9 +79,7 @@ function AdminOrders() {
     fetchOrders();
   }, [fetchOrders]);
 
-  // ========================================
   // SEARCH AND FILTER
-  // ========================================
 
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
@@ -112,9 +108,7 @@ function AdminOrders() {
     });
   }, [orders, searchTerm, statusFilter]);
 
-  // ========================================
   // UPDATE ORDER STATUS
-  // ========================================
 
   const handleStatusChange = async (orderId, newStatus) => {
     try {
@@ -169,9 +163,7 @@ function AdminOrders() {
     }
   };
 
-  // ========================================
   // HELPERS
-  // ========================================
 
   const getStatus = (order) =>
     order.orderStatus || order.status || "Pending";
@@ -207,9 +199,7 @@ function AdminOrders() {
   const getStatusClass = (status) =>
     status.toLowerCase().replaceAll(" ", "-");
 
-  // ========================================
   // LOADING
-  // ========================================
 
   if (loading) {
     return (
@@ -222,9 +212,7 @@ function AdminOrders() {
     );
   }
 
-  // ========================================
   // PAGE
-  // ========================================
 
   return (
     <div className="admin-orders-page">

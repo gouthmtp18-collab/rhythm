@@ -1,7 +1,5 @@
 
-/* =========================================
-   RHYTHM PREMIUM NAVBAR
-========================================= */
+/* RHYTHM PREMIUM NAVBAR */
 
 .rhythm-navbar {
   width: 100%;
@@ -147,9 +145,7 @@
   cursor: pointer;
 }
 
-/* =========================================
-   TABLET
-========================================= */
+/* TABLET */
 
 @media (max-width: 1024px) {
   .rhythm-navbar {
@@ -165,9 +161,7 @@
   }
 }
 
-/* =========================================
-   MOBILE
-========================================= */
+/* MOBILE */
 
 @media (max-width: 768px) {
   .rhythm-navbar {
@@ -249,9 +243,7 @@
     gap: 12px;
   }
 
-/* =========================================
-   NAVBAR USER PROFILE PHOTO
-========================================= */
+/* NAVBAR USER PROFILE PHOTO */
 
 .navbar-profile-link {
   display: flex;

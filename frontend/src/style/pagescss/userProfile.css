@@ -1,7 +1,5 @@
 
-/* =========================================
-   RHYTHM - USER PROFILE PAGE
-========================================= */
+/* RHYTHM - USER PROFILE PAGE */
 
 .profile-page {
   min-height: 100vh;
@@ -25,9 +23,7 @@
   margin: 0 auto;
 }
 
-/* =========================================
-   PROFILE HEADER
-========================================= */
+/* PROFILE HEADER */
 
 .profile-header {
   display: flex;
@@ -91,9 +87,7 @@
   border-color: #555555;
 }
 
-/* =========================================
-   PROFILE CARD
-========================================= */
+/* PROFILE CARD */
 
 .profile-card {
   background: #151515;
@@ -109,9 +103,7 @@
   box-shadow: 0 15px 45px rgba(0, 0, 0, 0.35);
 }
 
-/* =========================================
-   PROFILE PHOTO
-========================================= */
+/* PROFILE PHOTO */
 
 .profile-avatar {
   width: 120px;
@@ -151,9 +143,7 @@
   display: block;
 }
 
-/* =========================================
-   CHANGE PHOTO BUTTON
-========================================= */
+/* CHANGE PHOTO BUTTON */
 
 .change-photo-btn {
   display: inline-flex;
@@ -206,9 +196,7 @@
   pointer-events: none;
 }
 
-/* =========================================
-   PROFILE NAME AND EMAIL
-========================================= */
+/* PROFILE NAME AND EMAIL */
 
 .profile-card h2 {
   font-size: 25px;
@@ -226,9 +214,7 @@
   word-break: break-word;
 }
 
-/* =========================================
-   DIVIDER
-========================================= */
+/* DIVIDER */
 
 .profile-divider {
   width: 100%;
@@ -239,9 +225,7 @@
   margin: 30px 0;
 }
 
-/* =========================================
-   PROFILE DETAILS
-========================================= */
+/* PROFILE DETAILS */
 
 .profile-details {
   display: flex;
@@ -290,9 +274,7 @@
   word-break: break-word;
 }
 
-/* =========================================
-   EDIT PROFILE FORM
-========================================= */
+/* EDIT PROFILE FORM */
 
 .profile-form {
   display: flex;
@@ -342,9 +324,7 @@
     0 0 0 3px rgba(255, 81, 69, 0.1);
 }
 
-/* =========================================
-   SAVE BUTTON
-========================================= */
+/* SAVE BUTTON */
 
 .profile-save-btn {
   width: 100%;
@@ -375,9 +355,7 @@
   transform: translateY(-2px);
 }
 
-/* =========================================
-   LOGOUT BUTTON
-========================================= */
+/* LOGOUT BUTTON */
 
 .profile-logout-btn {
   width: 100%;
@@ -409,9 +387,7 @@
   border-color: #ff5145;
 }
 
-/* =========================================
-   RESPONSIVE DESIGN - TABLET
-========================================= */
+/* RESPONSIVE DESIGN - TABLET */
 
 @media (max-width: 768px) {
   .profile-page {
@@ -436,9 +412,7 @@
   }
 }
 
-/* =========================================
-   RESPONSIVE DESIGN - MOBILE
-========================================= */
+/* RESPONSIVE DESIGN - MOBILE */
 
 @media (max-width: 480px) {
   .profile-page {
@@ -505,9 +479,7 @@
     padding: 13px;
   }
 
-/* =========================================
-   RHYTHM - PROFILE PHOTO CROP MODAL
-========================================= */
+/* RHYTHM - PROFILE PHOTO CROP MODAL */
 
 .crop-modal-overlay {
   position: fixed;
@@ -763,9 +735,7 @@
 
 }
 
-/* =====================================
-   MY SHOPPING SECTION
-===================================== */
+/* MY SHOPPING SECTION */
 
 .profile-shopping {
   width: 100%;
@@ -867,9 +837,7 @@
   outline-offset: 4px;
 }
 
-/* =====================================
-   RESPONSIVE DESIGN
-===================================== */
+/* RESPONSIVE DESIGN */
 
 @media (max-width: 600px) {
   .profile-shopping {

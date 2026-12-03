@@ -19,9 +19,7 @@ const resolveProduct = async (productRef) => {
   return null;
 };
 
-// ========================================
 // CREATE ORDER
-// ========================================
 
 const createOrder = async (req, res) => {
   const decrementedItems = [];
@@ -119,9 +117,7 @@ const createOrder = async (req, res) => {
       }
     }
 
-    // ========================================
     // CHECK & DEDUCT STOCK ATOMICALLY
-    // ========================================
 
     const orderItems = [];
     let subtotal = 0;
@@ -176,9 +172,7 @@ const createOrder = async (req, res) => {
       });
     }
 
-    // ========================================
     // CALCULATE TOTAL
-    // ========================================
 
     // Free shipping for orders ₹5,000 and above, otherwise ₹99
     const shippingCharge = subtotal >= 5000 ? 0 : 99;
@@ -189,9 +183,7 @@ const createOrder = async (req, res) => {
     const totalAmount =
       subtotal + shippingCharge + tax - discount;
 
-    // ========================================
     // CREATE ORDER
-    // ========================================
 
     const orderId =
       "RHYTHM-" +
@@ -263,9 +255,7 @@ const getAllOrders = async (req, res) => {
   }
 };
 
-// ========================================
 // GET LOGGED-IN USER'S ORDERS
-// ========================================
 
 const getMyOrders = async (req, res) => {
   try {
@@ -302,9 +292,7 @@ const getMyOrders = async (req, res) => {
   }
 };
 
-// ========================================
 // UPDATE ORDER STATUS (ADMIN)
-// ========================================
 
 const updateOrderStatus = async (req, res) => {
   try {
