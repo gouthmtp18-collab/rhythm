@@ -517,22 +517,26 @@ function AdminDashboard() {
 
           <div className="admin-quick-grid">
 
-            <button
-              className="admin-action-card"
-              onClick={goToAddProducts}
-            >
+           <div
+  className="admin-action-card"
+  onClick={() => navigate("/admin/products")}
+  role="button"
+  tabIndex={0}
+  onKeyDown={(e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      navigate("/admin/products");
+    }
+  }}
+>
+  <div className="admin-action-icon">
+    <Package size={32} />
+  </div>
 
-              <div className="admin-action-icon">
-                <Plus size={24} />
-              </div>
-
-              <div>
-                <h3>Add New Product</h3>
-                <p>Add a new guitar to your store</p>
-              </div>
-
-            </button>
-
+  <div className="admin-action-content">
+    <h3>Manage Products</h3>
+    <p>View your product collection</p>
+  </div>
+</div>
             <button
               className="admin-action-card"
               onClick={goToProducts}
