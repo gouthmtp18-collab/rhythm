@@ -24,28 +24,22 @@ function AdminDashboard() {
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // ========================================
   // DASHBOARD COUNTS
-  // ========================================
-
   const [totalProducts, setTotalProducts] = useState(0);
   const [totalOrders, setTotalOrders] = useState(0);
   const [totalCustomers, setTotalCustomers] = useState(0);
 
-  // Loading states
+  // LOADING STATES
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [loadingOrders, setLoadingOrders] = useState(true);
   const [loadingCustomers, setLoadingCustomers] = useState(true);
 
-  // Error states
+  // ERROR STATES
   const [productsError, setProductsError] = useState(false);
   const [ordersError, setOrdersError] = useState(false);
   const [customersError, setCustomersError] = useState(false);
 
-  // ========================================
   // ADMIN DETAILS
-  // ========================================
-
   let adminData = null;
 
   try {
@@ -56,10 +50,7 @@ function AdminDashboard() {
     adminData = null;
   }
 
-  // ========================================
   // GET ADMIN TOKEN
-  // ========================================
-
   const getAdminToken = () => {
     return (
       localStorage.getItem("adminToken") ||
@@ -67,10 +58,36 @@ function AdminDashboard() {
     );
   };
 
-  // ========================================
-  // FETCH TOTAL PRODUCTS
-  // ========================================
+  // NAVIGATION FUNCTIONS
+  const goToProducts = () => {
+    navigate("/admin/products");
+    setSidebarOpen(false);
+  };
 
+  const goToAddProducts = () => {
+    navigate("/admin/add-products");
+    setSidebarOpen(false);
+  };
+
+  const goToOrders = () => {
+    navigate("/admin/orders");
+    setSidebarOpen(false);
+  };
+
+  const goToCustomers = () => {
+    navigate("/admin/users");
+    setSidebarOpen(false);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("adminToken");
+    localStorage.removeItem("adminData");
+    localStorage.removeItem("rhythm-token");
+
+    navigate("/admin-login", { replace: true });
+  };
+
+  // FETCH TOTAL PRODUCTS
   useEffect(() => {
     const fetchTotalProducts = async () => {
       try {
@@ -87,6 +104,7 @@ function AdminDashboard() {
             headers: {
               Authorization: `Bearer ${token}`,
             },
+            cache: "no-store",
           }
         );
 
@@ -99,7 +117,6 @@ function AdminDashboard() {
         }
 
         setTotalProducts(Number(data.totalProducts) || 0);
-
       } catch (error) {
         console.error("Product count error:", error);
         setProductsError(true);
@@ -111,10 +128,7 @@ function AdminDashboard() {
     fetchTotalProducts();
   }, []);
 
-  // ========================================
   // FETCH TOTAL ORDERS
-  // ========================================
-
   useEffect(() => {
     const fetchTotalOrders = async () => {
       try {
@@ -131,6 +145,7 @@ function AdminDashboard() {
             headers: {
               Authorization: `Bearer ${token}`,
             },
+            cache: "no-store",
           }
         );
 
@@ -149,7 +164,6 @@ function AdminDashboard() {
           : [];
 
         setTotalOrders(orders.length);
-
       } catch (error) {
         console.error("Order count error:", error);
         setOrdersError(true);
@@ -161,10 +175,7 @@ function AdminDashboard() {
     fetchTotalOrders();
   }, []);
 
-  // ========================================
   // FETCH TOTAL CUSTOMERS
-  // ========================================
-
   useEffect(() => {
     const fetchTotalCustomers = async () => {
       try {
@@ -181,6 +192,7 @@ function AdminDashboard() {
             headers: {
               Authorization: `Bearer ${token}`,
             },
+            cache: "no-store",
           }
         );
 
@@ -192,9 +204,7 @@ function AdminDashboard() {
           );
         }
 
-        // Your backend returns { success: true, count: number }
         setTotalCustomers(Number(data.count) || 0);
-
       } catch (error) {
         console.error("Customer count error:", error);
         setCustomersError(true);
@@ -206,44 +216,13 @@ function AdminDashboard() {
     fetchTotalCustomers();
   }, []);
 
-  // ========================================
-  // NAVIGATION
-  // ========================================
-
-  const handleLogout = () => {
-    localStorage.removeItem("adminToken");
-    localStorage.removeItem("adminData");
-    localStorage.removeItem("rhythm-token");
-
-    navigate("/admin/login", { replace: true });
-  };
-
-  const goToAddProducts = () => {
-    navigate("/admin/add-products");
-  };
-
-  const goToProducts = () => {
-    navigate("/admin/products");
-  };
-
-  const goToOrders = () => {
-    navigate("/admin/orders");
-  };
-
-  const goToCustomers = () => {
-    navigate("/admin/users");
-  };
-
-  // ========================================
   // PAGE
-  // ========================================
-
   return (
     <div className="admin-dashboard">
 
       {/* MOBILE MENU BUTTON */}
-
       <button
+        type="button"
         className="admin-mobile-menu"
         onClick={() => setSidebarOpen(!sidebarOpen)}
       >
@@ -251,15 +230,12 @@ function AdminDashboard() {
       </button>
 
       {/* SIDEBAR */}
-
       <aside
         className={`admin-sidebar ${
           sidebarOpen ? "admin-sidebar-open" : ""
         }`}
       >
-
         <div className="admin-sidebar-brand">
-
           <div className="admin-brand-icon">
             <Music2 size={25} />
           </div>
@@ -268,14 +244,13 @@ function AdminDashboard() {
             <h2>RHYTHM</h2>
             <span>ADMIN PANEL</span>
           </div>
-
         </div>
 
         <div className="admin-sidebar-section">
-
           <p className="admin-sidebar-label">MENU</p>
 
           <button
+            type="button"
             className="admin-nav-item active"
             onClick={() => navigate("/admin/dashboard")}
           >
@@ -284,6 +259,7 @@ function AdminDashboard() {
           </button>
 
           <button
+            type="button"
             className="admin-nav-item"
             onClick={goToProducts}
           >
@@ -292,6 +268,7 @@ function AdminDashboard() {
           </button>
 
           <button
+            type="button"
             className="admin-nav-item"
             onClick={goToAddProducts}
           >
@@ -300,6 +277,7 @@ function AdminDashboard() {
           </button>
 
           <button
+            type="button"
             className="admin-nav-item"
             onClick={goToOrders}
           >
@@ -308,21 +286,18 @@ function AdminDashboard() {
           </button>
 
           <button
+            type="button"
             className="admin-nav-item"
             onClick={goToCustomers}
           >
             <Users size={19} />
             <span>Customers</span>
           </button>
-
         </div>
 
         {/* SIDEBAR BOTTOM */}
-
         <div className="admin-sidebar-bottom">
-
           <div className="admin-profile">
-
             <div className="admin-avatar">
               {adminData?.name
                 ? adminData.name.charAt(0).toUpperCase()
@@ -330,61 +305,49 @@ function AdminDashboard() {
             </div>
 
             <div className="admin-profile-info">
-
               <strong>
                 {adminData?.name || "Administrator"}
               </strong>
-
               <span>Admin</span>
-
             </div>
-
           </div>
 
           <button
+            type="button"
             className="admin-logout-button"
             onClick={handleLogout}
           >
             <LogOut size={18} />
             Logout
           </button>
-
         </div>
-
       </aside>
 
       {/* MAIN CONTENT */}
-
       <main className="admin-main">
 
         {/* TOPBAR */}
-
         <header className="admin-topbar">
-
           <div>
             <p className="admin-breadcrumb">
               Admin / Dashboard
             </p>
-
             <h1>Dashboard</h1>
           </div>
 
           <button
+            type="button"
             className="admin-view-store"
             onClick={() => navigate("/home")}
           >
             View Store
             <ExternalLink size={16} />
           </button>
-
         </header>
 
         {/* WELCOME SECTION */}
-
         <section className="admin-welcome">
-
           <div>
-
             <span className="admin-welcome-tag">
               RHYTHM MANAGEMENT
             </span>
@@ -397,35 +360,27 @@ function AdminDashboard() {
               Manage your store, products, and inventory
               from one place.
             </p>
-
           </div>
 
           <div className="admin-welcome-icon">
             <Music2 size={55} />
           </div>
-
         </section>
 
         {/* OVERVIEW CARDS */}
-
         <section className="admin-stats-grid">
 
           {/* TOTAL PRODUCTS */}
-
           <div
             className="admin-stat-card"
             onClick={goToProducts}
             style={{ cursor: "pointer" }}
           >
-
             <div className="admin-stat-top">
-
               <span>Total Products</span>
-
               <div className="admin-stat-icon">
                 <Package size={20} />
               </div>
-
             </div>
 
             <h3>
@@ -437,25 +392,19 @@ function AdminDashboard() {
             </h3>
 
             <p>Products available in your store</p>
-
           </div>
 
           {/* TOTAL ORDERS */}
-
           <div
             className="admin-stat-card"
             onClick={goToOrders}
             style={{ cursor: "pointer" }}
           >
-
             <div className="admin-stat-top">
-
               <span>Total Orders</span>
-
               <div className="admin-stat-icon">
                 <ShoppingBag size={20} />
               </div>
-
             </div>
 
             <h3>
@@ -467,25 +416,19 @@ function AdminDashboard() {
             </h3>
 
             <p>Orders placed in your store</p>
-
           </div>
 
           {/* CUSTOMERS */}
-
           <div
             className="admin-stat-card"
             onClick={goToCustomers}
             style={{ cursor: "pointer" }}
           >
-
             <div className="admin-stat-top">
-
               <span>Customers</span>
-
               <div className="admin-stat-icon">
                 <Users size={20} />
               </div>
-
             </div>
 
             <h3>
@@ -497,51 +440,28 @@ function AdminDashboard() {
             </h3>
 
             <p>Registered customers in your store</p>
-
           </div>
 
         </section>
 
         {/* QUICK ACTIONS */}
-
         <section className="admin-quick-section">
 
           <div className="admin-section-heading">
-
             <div>
               <h2>Quick Actions</h2>
               <p>Choose what you want to do</p>
             </div>
-
           </div>
 
           <div className="admin-quick-grid">
 
-           <div
-  className="admin-action-card"
-  onClick={() => navigate("/admin/products")}
-  role="button"
-  tabIndex={0}
-  onKeyDown={(e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      navigate("/admin/products");
-    }
-  }}
->
-  <div className="admin-action-icon">
-    <Package size={32} />
-  </div>
-
-  <div className="admin-action-content">
-    <h3>Manage Products</h3>
-    <p>View your product collection</p>
-  </div>
-</div>
+            {/* MANAGE PRODUCTS */}
             <button
+              type="button"
               className="admin-action-card"
               onClick={goToProducts}
             >
-
               <div className="admin-action-icon">
                 <Package size={24} />
               </div>
@@ -550,25 +470,66 @@ function AdminDashboard() {
                 <h3>Manage Products</h3>
                 <p>View your product collection</p>
               </div>
+            </button>
 
+            {/* ADD PRODUCT */}
+            <button
+              type="button"
+              className="admin-action-card"
+              onClick={goToAddProducts}
+            >
+              <div className="admin-action-icon">
+                <Plus size={24} />
+              </div>
+
+              <div>
+                <h3>Add Product</h3>
+                <p>Add a new instrument to your store</p>
+              </div>
+            </button>
+
+            {/* MANAGE ORDERS */}
+            <button
+              type="button"
+              className="admin-action-card"
+              onClick={goToOrders}
+            >
+              <div className="admin-action-icon">
+                <ShoppingBag size={24} />
+              </div>
+
+              <div>
+                <h3>Manage Orders</h3>
+                <p>View and update customer orders</p>
+              </div>
+            </button>
+
+            {/* MANAGE CUSTOMERS */}
+            <button
+              type="button"
+              className="admin-action-card"
+              onClick={goToCustomers}
+            >
+              <div className="admin-action-icon">
+                <Users size={24} />
+              </div>
+
+              <div>
+                <h3>Manage Customers</h3>
+                <p>View registered customers</p>
+              </div>
             </button>
 
           </div>
-
         </section>
 
         {/* FOOTER */}
-
         <footer className="admin-dashboard-footer">
-
           <p>© 2026 RHYTHM Admin Panel</p>
-
           <p>Manage your sound. Manage your style.</p>
-
         </footer>
 
       </main>
-
     </div>
   );
 }
