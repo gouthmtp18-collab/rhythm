@@ -3,7 +3,9 @@ import React from "react";
 import { Navigate, Outlet } from "react-router-dom";
 
 function AdminProtectedRoute() {
-  const token = localStorage.getItem("adminToken");
+  const token =
+    localStorage.getItem("adminToken") ||
+    localStorage.getItem("rhythm-token");
 
   let adminData = null;
 
@@ -11,12 +13,14 @@ function AdminProtectedRoute() {
     adminData = JSON.parse(
       localStorage.getItem("adminData") || "null"
     );
-  } catch {
+  } catch (error) {
+    console.error("Admin data parsing error:", error);
     adminData = null;
   }
 
-  if (!token || adminData?.role !== "admin") {
-    return <Navigate to="/admin/login" replace />;
+  // Check admin authentication
+  if (!token || adminData?.role?.toLowerCase() !== "admin") {
+    return <Navigate to="/admin-login" replace />;
   }
 
   return <Outlet />;
