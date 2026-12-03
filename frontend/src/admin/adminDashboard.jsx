@@ -92,17 +92,14 @@ function AdminDashboard() {
 
         const data = await response.json();
 
-        if (!response.ok) {
+        if (!response.ok || !data.success) {
           throw new Error(
             data.message || "Failed to fetch product count"
           );
         }
 
-        if (data.success) {
-          setTotalProducts(
-            Number(data.totalProducts) || 0
-          );
-        }
+        setTotalProducts(Number(data.totalProducts) || 0);
+
       } catch (error) {
         console.error("Product count error:", error);
         setProductsError(true);
@@ -139,7 +136,7 @@ function AdminDashboard() {
 
         const data = await response.json();
 
-        if (!response.ok) {
+        if (!response.ok || !data.success) {
           throw new Error(
             data.message || "Failed to fetch orders"
           );
@@ -177,7 +174,6 @@ function AdminDashboard() {
           throw new Error("Admin login token not found");
         }
 
-        // Use the dedicated customer count endpoint
         const response = await fetch(
           `${API_URL}/admin/users/count`,
           {
@@ -190,28 +186,14 @@ function AdminDashboard() {
 
         const data = await response.json();
 
-        if (!response.ok) {
+        if (!response.ok || !data.success) {
           throw new Error(
             data.message || "Failed to fetch customer count"
           );
         }
 
-        if (!data.success) {
-          throw new Error(
-            data.message || "Unable to get customer count"
-          );
-        }
-
-        // Read the count returned by the backend
-        const customerCount =
-          data.totalCustomers ??
-          data.totalUsers ??
-          data.count ??
-          0;
-
-        setTotalCustomers(
-          Number(customerCount) || 0
-        );
+        // Your backend returns { success: true, count: number }
+        setTotalCustomers(Number(data.count) || 0);
 
       } catch (error) {
         console.error("Customer count error:", error);
@@ -293,8 +275,6 @@ function AdminDashboard() {
 
           <p className="admin-sidebar-label">MENU</p>
 
-          {/* DASHBOARD */}
-
           <button
             className="admin-nav-item active"
             onClick={() => navigate("/admin/dashboard")}
@@ -302,8 +282,6 @@ function AdminDashboard() {
             <LayoutDashboard size={19} />
             <span>Dashboard</span>
           </button>
-
-          {/* PRODUCTS */}
 
           <button
             className="admin-nav-item"
@@ -313,8 +291,6 @@ function AdminDashboard() {
             <span>Products</span>
           </button>
 
-          {/* ADD PRODUCT */}
-
           <button
             className="admin-nav-item"
             onClick={goToAddProducts}
@@ -323,8 +299,6 @@ function AdminDashboard() {
             <span>Add Product</span>
           </button>
 
-          {/* ORDERS */}
-
           <button
             className="admin-nav-item"
             onClick={goToOrders}
@@ -332,8 +306,6 @@ function AdminDashboard() {
             <ShoppingBag size={19} />
             <span>Orders</span>
           </button>
-
-          {/* CUSTOMERS */}
 
           <button
             className="admin-nav-item"
@@ -545,8 +517,6 @@ function AdminDashboard() {
 
           <div className="admin-quick-grid">
 
-            {/* ADD PRODUCT */}
-
             <button
               className="admin-action-card"
               onClick={goToAddProducts}
@@ -562,8 +532,6 @@ function AdminDashboard() {
               </div>
 
             </button>
-
-            {/* MANAGE PRODUCTS */}
 
             <button
               className="admin-action-card"
