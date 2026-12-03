@@ -24,7 +24,10 @@ function AdminDashboard() {
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // Dashboard counts
+  // ========================================
+  // DASHBOARD COUNTS
+  // ========================================
+
   const [totalProducts, setTotalProducts] = useState(0);
   const [totalOrders, setTotalOrders] = useState(0);
   const [totalCustomers, setTotalCustomers] = useState(0);
@@ -39,7 +42,10 @@ function AdminDashboard() {
   const [ordersError, setOrdersError] = useState(false);
   const [customersError, setCustomersError] = useState(false);
 
-  // Get admin details from localStorage
+  // ========================================
+  // ADMIN DETAILS
+  // ========================================
+
   let adminData = null;
 
   try {
@@ -50,7 +56,10 @@ function AdminDashboard() {
     adminData = null;
   }
 
-  // Get admin authentication token
+  // ========================================
+  // GET ADMIN TOKEN
+  // ========================================
+
   const getAdminToken = () => {
     return (
       localStorage.getItem("adminToken") ||
@@ -95,7 +104,7 @@ function AdminDashboard() {
           );
         }
       } catch (error) {
-        console.error("Error fetching product count:", error);
+        console.error("Product count error:", error);
         setProductsError(true);
       } finally {
         setLoadingProducts(false);
@@ -143,8 +152,9 @@ function AdminDashboard() {
           : [];
 
         setTotalOrders(orders.length);
+
       } catch (error) {
-        console.error("Error fetching order count:", error);
+        console.error("Order count error:", error);
         setOrdersError(true);
       } finally {
         setLoadingOrders(false);
@@ -167,8 +177,9 @@ function AdminDashboard() {
           throw new Error("Admin login token not found");
         }
 
+        // Use the dedicated customer count endpoint
         const response = await fetch(
-          `${API_URL}/admin/users`,
+          `${API_URL}/admin/users/count`,
           {
             method: "GET",
             headers: {
@@ -181,33 +192,29 @@ function AdminDashboard() {
 
         if (!response.ok) {
           throw new Error(
-            data.message || "Failed to fetch customers"
+            data.message || "Failed to fetch customer count"
           );
         }
 
-        // Support common API response formats
-        const users = Array.isArray(data.users)
-          ? data.users
-          : Array.isArray(data.data?.users)
-          ? data.data.users
-          : Array.isArray(data.data)
-          ? data.data
-          : Array.isArray(data)
-          ? data
-          : [];
+        if (!data.success) {
+          throw new Error(
+            data.message || "Unable to get customer count"
+          );
+        }
 
-        // Use server-provided count if available.
-        // Otherwise, count the returned users.
+        // Read the count returned by the backend
         const customerCount =
           data.totalCustomers ??
           data.totalUsers ??
           data.count ??
-          users.length;
+          0;
 
-        setTotalCustomers(Number(customerCount) || 0);
+        setTotalCustomers(
+          Number(customerCount) || 0
+        );
 
       } catch (error) {
-        console.error("Error fetching customer count:", error);
+        console.error("Customer count error:", error);
         setCustomersError(true);
       } finally {
         setLoadingCustomers(false);
@@ -491,7 +498,7 @@ function AdminDashboard() {
 
           </div>
 
-          {/* TOTAL CUSTOMERS */}
+          {/* CUSTOMERS */}
 
           <div
             className="admin-stat-card"
