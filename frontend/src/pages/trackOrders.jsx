@@ -15,7 +15,7 @@ import {
   Music2
 } from "lucide-react";
 
-import "../style/pagescss/trackOrders.css";
+import "../style/pagescss/";
 
 const API_URL = "http://localhost:5000/api";
 
