@@ -2,6 +2,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 
+import "./style/tailwind.css";
 import App from "./App";
 import { CartProvider } from "./context/cartContext";
 
