@@ -16,8 +16,6 @@ import {
 
 import { useCart } from "../context/cartContext";
 
-import "../style/pagescss/checkout.css";
-
 function Checkout() {
   const navigate = useNavigate();
   const { cartItems = [], clearCart } = useCart();
@@ -225,20 +223,20 @@ function Checkout() {
 
   if (!cartItems || cartItems.length === 0) {
     return (
-      <div className="rhythm-checkout-page">
-        <div className="rhythm-checkout-empty">
-          <ShoppingBag size={48} />
+      <div className="flex min-h-[80vh] items-center justify-center bg-[#0d0d0f] px-5 py-12 text-white">
+        <div className="w-full max-w-md rounded-2xl border border-[#29292f] bg-[#151519] p-10 text-center">
+          <ShoppingBag size={48} className="mx-auto mb-4 text-[#ff5145]" />
 
-          <h2>Your cart is empty</h2>
+          <h2 className="text-2xl font-bold">Your cart is empty</h2>
 
-          <p>
+          <p className="mt-2 text-sm text-zinc-400">
             Add products to your cart before checking out.
           </p>
 
           <button
             type="button"
             onClick={() => navigate("/products")}
-            className="rhythm-checkout-button"
+            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#ff5145] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#e94338] cursor-pointer"
           >
             Continue Shopping
             <ArrowRight size={17} />
@@ -251,60 +249,67 @@ function Checkout() {
   // CHECKOUT PAGE
 
   return (
-    <div className="rhythm-checkout-page">
-
+    <div className="min-h-screen bg-[#0d0d0f] text-white">
       {/* Header */}
-      <header className="rhythm-checkout-header">
+      <header className="flex items-center justify-between border-b border-[#242429] bg-[#111114] px-[6%] py-5">
         <button
           type="button"
-          className="rhythm-checkout-logo"
           onClick={() => navigate("/products")}
+          className="flex items-center gap-2.5 text-lg font-extrabold tracking-widest text-white cursor-pointer"
         >
-          <ShoppingBag size={23} />
+          <ShoppingBag size={23} className="text-[#ff5145]" />
           RHYTHM
         </button>
 
-        <div className="rhythm-checkout-header-secure">
+        <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
           <ShieldCheck size={17} />
           Secure Checkout
         </div>
       </header>
 
-      <main className="rhythm-checkout-container">
-
+      <main className="mx-auto max-w-[1250px] px-[5%] py-10">
         {/* Page heading */}
-        <div className="rhythm-checkout-title">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#242429] pb-5">
           <div>
-            <p>YOUR PURCHASE</p>
-            <h1>Checkout</h1>
+            <p className="text-[11px] font-bold tracking-[2.5px] text-[#ff5145]">
+              YOUR PURCHASE
+            </p>
+            <h1 className="mt-1 text-3xl sm:text-4xl font-extrabold text-white">
+              Checkout
+            </h1>
           </div>
 
-          <span>
-            {cartItems.length} ITEM
-            {cartItems.length !== 1 ? "S" : ""}
+          <span className="rounded-full border border-[#2f2f37] bg-[#16161a] px-4 py-1.5 text-xs font-bold text-zinc-300">
+            {cartItems.length} ITEM{cartItems.length !== 1 ? "S" : ""}
           </span>
         </div>
 
         {/* Checkout steps */}
-        <div className="rhythm-checkout-steps">
+        <div className="mb-8 flex flex-wrap items-center gap-3">
           {steps.map((item, index) => {
             const StepIcon = item.icon;
+            const isActive = step === item.number;
+            const isCompleted = step > item.number;
 
             return (
               <React.Fragment key={item.number}>
                 <button
                   type="button"
-                  className={`rhythm-checkout-step ${
-                    step === item.number ? "active" : ""
-                  } ${step > item.number ? "completed" : ""}`}
                   onClick={() => {
                     if (item.number < step) {
                       setStep(item.number);
                     }
                   }}
+                  className={`flex items-center gap-2.5 rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-semibold transition ${
+                    isActive
+                      ? "border-[#ff5145] bg-[#ff5145]/12 text-white"
+                      : isCompleted
+                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400 cursor-pointer"
+                      : "border-[#2a2a32] bg-[#151519] text-zinc-500"
+                  }`}
                 >
-                  <span className="rhythm-checkout-step-number">
-                    {step > item.number ? (
+                  <span>
+                    {isCompleted ? (
                       <CheckCircle2 size={18} />
                     ) : (
                       <StepIcon size={18} />
@@ -316,8 +321,8 @@ function Checkout() {
 
                 {index < steps.length - 1 && (
                   <div
-                    className={`rhythm-checkout-step-line ${
-                      step > item.number ? "completed" : ""
+                    className={`hidden sm:block h-0.5 w-8 ${
+                      isCompleted ? "bg-emerald-500/50" : "bg-[#2c2c34]"
                     }`}
                   />
                 )}
@@ -326,35 +331,36 @@ function Checkout() {
           })}
         </div>
 
-        <div className="rhythm-checkout-layout">
-
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">
           {/* Main content */}
-          <div className="rhythm-checkout-main">
-
+          <div>
             {/* STEP 1: ADDRESS */}
             {step === 1 && (
               <form
-                className="rhythm-checkout-card"
                 onSubmit={handleContinue}
+                className="rounded-2xl border border-[#29292f] bg-[#151519] p-6 sm:p-8"
               >
-                <div className="rhythm-checkout-card-heading">
-                  <span className="rhythm-checkout-card-number">
+                <div className="mb-6 flex items-center gap-4 border-b border-[#29292f] pb-5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ff5145] text-sm font-bold text-white">
                     1
                   </span>
 
                   <div>
-                    <h2>Delivery Address</h2>
-                    <p>
-                      Enter the address where you want your
-                      instruments delivered.
+                    <h2 className="text-xl font-bold text-white">
+                      Delivery Address
+                    </h2>
+                    <p className="mt-0.5 text-xs text-zinc-400">
+                      Enter the address where you want your instruments
+                      delivered.
                     </p>
                   </div>
                 </div>
 
-                <div className="rhythm-checkout-fields">
-
-                  <div className="rhythm-checkout-field">
-                    <label>Full Name</label>
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 mb-6">
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-zinc-300">
+                      Full Name
+                    </label>
 
                     <input
                       name="fullName"
@@ -363,11 +369,14 @@ function Checkout() {
                       value={address.fullName}
                       onChange={handleAddressChange}
                       required
+                      className="w-full rounded-lg border border-[#34343c] bg-[#0e0e11] px-3.5 py-3 text-sm text-white placeholder-zinc-500 outline-none focus:border-[#ff5145]"
                     />
                   </div>
 
-                  <div className="rhythm-checkout-field">
-                    <label>Mobile Number</label>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-zinc-300">
+                      Mobile Number
+                    </label>
 
                     <input
                       name="phone"
@@ -379,11 +388,14 @@ function Checkout() {
                       value={address.phone}
                       onChange={handleAddressChange}
                       required
+                      className="w-full rounded-lg border border-[#34343c] bg-[#0e0e11] px-3.5 py-3 text-sm text-white placeholder-zinc-500 outline-none focus:border-[#ff5145]"
                     />
                   </div>
 
-                  <div className="rhythm-checkout-field full-width">
-                    <label>Address</label>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1.5 block text-xs font-semibold text-zinc-300">
+                      Address
+                    </label>
 
                     <textarea
                       name="address"
@@ -392,11 +404,14 @@ function Checkout() {
                       value={address.address}
                       onChange={handleAddressChange}
                       required
+                      className="w-full rounded-lg border border-[#34343c] bg-[#0e0e11] px-3.5 py-3 text-sm text-white placeholder-zinc-500 outline-none focus:border-[#ff5145]"
                     />
                   </div>
 
-                  <div className="rhythm-checkout-field">
-                    <label>City</label>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-zinc-300">
+                      City
+                    </label>
 
                     <input
                       name="city"
@@ -405,11 +420,14 @@ function Checkout() {
                       value={address.city}
                       onChange={handleAddressChange}
                       required
+                      className="w-full rounded-lg border border-[#34343c] bg-[#0e0e11] px-3.5 py-3 text-sm text-white placeholder-zinc-500 outline-none focus:border-[#ff5145]"
                     />
                   </div>
 
-                  <div className="rhythm-checkout-field">
-                    <label>State</label>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-zinc-300">
+                      State
+                    </label>
 
                     <input
                       name="state"
@@ -418,11 +436,14 @@ function Checkout() {
                       value={address.state}
                       onChange={handleAddressChange}
                       required
+                      className="w-full rounded-lg border border-[#34343c] bg-[#0e0e11] px-3.5 py-3 text-sm text-white placeholder-zinc-500 outline-none focus:border-[#ff5145]"
                     />
                   </div>
 
-                  <div className="rhythm-checkout-field">
-                    <label>PIN Code</label>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-zinc-300">
+                      PIN Code
+                    </label>
 
                     <input
                       name="pincode"
@@ -434,14 +455,14 @@ function Checkout() {
                       value={address.pincode}
                       onChange={handleAddressChange}
                       required
+                      className="w-full rounded-lg border border-[#34343c] bg-[#0e0e11] px-3.5 py-3 text-sm text-white placeholder-zinc-500 outline-none focus:border-[#ff5145]"
                     />
                   </div>
-
                 </div>
 
                 <button
                   type="submit"
-                  className="rhythm-checkout-button"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#ff5145] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[#e94338] cursor-pointer"
                 >
                   Continue
                   <ArrowRight size={18} />
@@ -451,98 +472,103 @@ function Checkout() {
 
             {/* STEP 2: ORDER SUMMARY */}
             {step === 2 && (
-              <div className="rhythm-checkout-card">
-
-                <div className="rhythm-checkout-card-heading">
-                  <span className="rhythm-checkout-card-number">
+              <div className="rounded-2xl border border-[#29292f] bg-[#151519] p-6 sm:p-8">
+                <div className="mb-6 flex items-center gap-4 border-b border-[#29292f] pb-5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ff5145] text-sm font-bold text-white">
                     2
                   </span>
 
                   <div>
-                    <h2>Order Summary</h2>
-                    <p>
+                    <h2 className="text-xl font-bold text-white">
+                      Order Summary
+                    </h2>
+                    <p className="mt-0.5 text-xs text-zinc-400">
                       Check your products before continuing.
                     </p>
                   </div>
                 </div>
 
                 {/* Delivery address preview */}
-                <div className="rhythm-checkout-address-preview">
-                  <div>
-                    <MapPin size={18} />
-
+                <div className="mb-6 rounded-xl border border-[#2c2c34] bg-[#0e0e11] p-4">
+                  <div className="flex items-center gap-2 text-sm text-white">
+                    <MapPin size={18} className="text-[#ff5145]" />
                     <strong>Deliver to:</strong>
                     <span>{address.fullName}</span>
                   </div>
 
-                  <p>
-                    {address.address}, {address.city},{" "}
-                    {address.state} - {address.pincode}
+                  <p className="mt-2 text-xs text-zinc-400">
+                    {address.address}, {address.city}, {address.state} -{" "}
+                    {address.pincode}
                   </p>
 
-                  <span>Phone: {address.phone}</span>
+                  <div className="mt-2 flex items-center justify-between text-xs text-zinc-400">
+                    <span>Phone: {address.phone}</span>
 
-                  <button
-                    type="button"
-                    onClick={() => setStep(1)}
-                  >
-                    Change
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => setStep(1)}
+                      className="font-semibold text-[#ff5145] hover:underline cursor-pointer"
+                    >
+                      Change
+                    </button>
+                  </div>
                 </div>
 
                 {/* Product list */}
-                <div className="rhythm-checkout-product-list">
+                <div className="space-y-3 mb-6">
                   {cartItems.map((item) => (
                     <div
-                      className="rhythm-checkout-product"
                       key={item._id || item.id}
+                      className="flex items-center gap-4 rounded-xl border border-[#2c2c34] bg-[#0e0e11] p-3.5"
                     >
-                      <div className="rhythm-checkout-product-image">
+                      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-[#1a1a20] p-1.5">
                         <img
                           src={item.image}
                           alt={item.name}
+                          className="max-h-full max-w-full object-contain"
                         />
                       </div>
 
-                      <div className="rhythm-checkout-product-info">
-                        <h3>{item.name}</h3>
-
-                        <p>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-sm font-bold text-white truncate">
+                          {item.name}
+                        </h3>
+                        <p className="text-xs text-zinc-400">
                           {item.brand || "RHYTHM"}
                         </p>
-
-                        <span>
+                        <span className="text-xs text-zinc-500">
                           Quantity: {item.quantity || 1}
                         </span>
-
-                        <strong>
-                          ₹
-                          {(
-                            Number(item.price || 0) *
-                            Number(item.quantity || 1)
-                          ).toLocaleString("en-IN")}
-                        </strong>
                       </div>
+
+                      <strong className="text-sm font-bold text-white">
+                        ₹
+                        {(
+                          Number(item.price || 0) * Number(item.quantity || 1)
+                        ).toLocaleString("en-IN")}
+                      </strong>
                     </div>
                   ))}
                 </div>
 
-                <div className="rhythm-checkout-delivery">
-                  <Truck size={18} />
-                  <span>Delivery</span>
+                <div className="mb-6 flex items-center justify-between rounded-xl border border-[#2c2c34] bg-[#0e0e11] px-4 py-3 text-sm">
+                  <div className="flex items-center gap-2 text-zinc-300">
+                    <Truck size={18} className="text-[#ff5145]" />
+                    <span>Delivery</span>
+                  </div>
 
-                  <strong>
+                  <strong className="text-emerald-400">
                     {shipping === 0
                       ? "FREE"
                       : `₹${shipping.toLocaleString("en-IN")}`}
                   </strong>
                 </div>
 
-                <div className="rhythm-checkout-actions">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <button
                     type="button"
-                    className="rhythm-checkout-back"
                     onClick={() => setStep(1)}
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#34343c] bg-[#1e1e24] px-5 py-3 text-sm font-semibold text-white hover:border-[#ff5145] cursor-pointer"
                   >
                     <ArrowLeft size={17} />
                     Back
@@ -550,8 +576,8 @@ function Checkout() {
 
                   <button
                     type="button"
-                    className="rhythm-checkout-button"
                     onClick={() => setStep(3)}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#ff5145] px-7 py-3 text-sm font-bold text-white hover:bg-[#e94338] cursor-pointer"
                   >
                     Continue
                     <ArrowRight size={18} />
@@ -563,28 +589,30 @@ function Checkout() {
             {/* STEP 3: PAYMENT */}
             {step === 3 && (
               <form
-                className="rhythm-checkout-card"
                 onSubmit={handlePlaceOrder}
+                className="rounded-2xl border border-[#29292f] bg-[#151519] p-6 sm:p-8"
               >
-
-                <div className="rhythm-checkout-card-heading">
-                  <span className="rhythm-checkout-card-number">
+                <div className="mb-6 flex items-center gap-4 border-b border-[#29292f] pb-5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ff5145] text-sm font-bold text-white">
                     3
                   </span>
 
                   <div>
-                    <h2>Payment Options</h2>
-                    <p>
+                    <h2 className="text-xl font-bold text-white">
+                      Payment Options
+                    </h2>
+                    <p className="mt-0.5 text-xs text-zinc-400">
                       Select your preferred payment method.
                     </p>
                   </div>
                 </div>
 
-                <div className="rhythm-checkout-payment-options">
-
+                <div className="space-y-3 mb-6">
                   <label
-                    className={`rhythm-checkout-payment-option ${
-                      paymentMethod === "cod" ? "selected" : ""
+                    className={`flex cursor-pointer items-center gap-4 rounded-xl border p-4 transition ${
+                      paymentMethod === "cod"
+                        ? "border-[#ff5145] bg-[#ff5145]/10"
+                        : "border-[#2e2e36] bg-[#0e0e11] hover:border-zinc-500"
                     }`}
                   >
                     <input
@@ -595,19 +623,26 @@ function Checkout() {
                       onChange={(event) =>
                         setPaymentMethod(event.target.value)
                       }
+                      className="accent-[#ff5145]"
                     />
 
-                    <Truck size={22} />
+                    <Truck size={22} className="text-[#ff5145] shrink-0" />
 
                     <div>
-                      <strong>Cash on Delivery</strong>
-                      <p>Pay when your order arrives.</p>
+                      <strong className="block text-sm text-white">
+                        Cash on Delivery
+                      </strong>
+                      <p className="text-xs text-zinc-400">
+                        Pay when your order arrives.
+                      </p>
                     </div>
                   </label>
 
                   <label
-                    className={`rhythm-checkout-payment-option ${
-                      paymentMethod === "upi" ? "selected" : ""
+                    className={`flex cursor-pointer items-center gap-4 rounded-xl border p-4 transition ${
+                      paymentMethod === "upi"
+                        ? "border-[#ff5145] bg-[#ff5145]/10"
+                        : "border-[#2e2e36] bg-[#0e0e11] hover:border-zinc-500"
                     }`}
                   >
                     <input
@@ -618,33 +653,34 @@ function Checkout() {
                       onChange={(event) =>
                         setPaymentMethod(event.target.value)
                       }
+                      className="accent-[#ff5145]"
                     />
 
-                    <CreditCard size={22} />
+                    <CreditCard size={22} className="text-[#ff5145] shrink-0" />
 
                     <div>
-                      <strong>UPI / Online Payment</strong>
-                      <p>
+                      <strong className="block text-sm text-white">
+                        UPI / Online Payment
+                      </strong>
+                      <p className="text-xs text-zinc-400">
                         Razorpay integration required.
                       </p>
                     </div>
                   </label>
-
                 </div>
 
                 {message && (
-                  <div className="rhythm-checkout-message">
+                  <div className="mb-5 rounded-lg border border-red-500/30 bg-red-500/10 p-3.5 text-sm text-[#ff8880]">
                     {message}
                   </div>
                 )}
 
-                <div className="rhythm-checkout-actions">
-
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <button
                     type="button"
-                    className="rhythm-checkout-back"
                     onClick={() => setStep(2)}
                     disabled={isPlacingOrder}
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#34343c] bg-[#1e1e24] px-5 py-3 text-sm font-semibold text-white hover:border-[#ff5145] disabled:opacity-50 cursor-pointer"
                   >
                     <ArrowLeft size={17} />
                     Back
@@ -652,66 +688,56 @@ function Checkout() {
 
                   <button
                     type="submit"
-                    className="rhythm-checkout-button"
                     disabled={isPlacingOrder}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#ff5145] px-7 py-3 text-sm font-bold text-white hover:bg-[#e94338] disabled:opacity-60 cursor-pointer"
                   >
-                    {isPlacingOrder
-                      ? "Placing Order..."
-                      : "Place Order"}
-
-                    {!isPlacingOrder && (
-                      <ArrowRight size={18} />
-                    )}
+                    {isPlacingOrder ? "Placing Order..." : "Place Order"}
+                    {!isPlacingOrder && <ArrowRight size={18} />}
                   </button>
-
                 </div>
               </form>
             )}
-
           </div>
 
           {/* Price details */}
-          <aside className="rhythm-checkout-price-card">
+          <aside className="h-fit rounded-2xl border border-[#29292f] bg-[#151519] p-6">
+            <h2 className="mb-5 text-xl font-bold text-white">Price Details</h2>
 
-            <h2>Price Details</h2>
-
-            <div className="rhythm-checkout-price-row">
+            <div className="mb-3 flex items-center justify-between text-sm text-zinc-300">
               <span>
                 Price ({cartItems.length} item
                 {cartItems.length !== 1 ? "s" : ""})
               </span>
 
-              <strong>
-                ₹{subtotal.toLocaleString("en-IN")}
-              </strong>
+              <strong>₹{subtotal.toLocaleString("en-IN")}</strong>
             </div>
 
-            <div className="rhythm-checkout-price-row">
+            <div className="mb-4 flex items-center justify-between text-sm text-zinc-300">
               <span>Delivery Charges</span>
 
-              <strong className="rhythm-checkout-free">
+              <strong className="text-emerald-400">
                 {shipping === 0
                   ? "FREE"
                   : `₹${shipping.toLocaleString("en-IN")}`}
               </strong>
             </div>
 
-            <div className="rhythm-checkout-price-total">
-              <span>Total Amount</span>
+            <div className="my-4 h-px bg-[#2b2b33]" />
 
-              <strong>
+            <div className="mb-4 flex items-center justify-between text-lg text-white">
+              <span className="font-semibold">Total Amount</span>
+
+              <strong className="text-xl font-extrabold text-[#ff5145]">
                 ₹{total.toLocaleString("en-IN")}
               </strong>
             </div>
 
-            <p className="rhythm-checkout-savings">
+            <p className="text-xs text-emerald-400">
               {shipping === 0
                 ? "Your total includes free delivery."
                 : "Shipping charges have been included."}
             </p>
-
           </aside>
-
         </div>
       </main>
     </div>

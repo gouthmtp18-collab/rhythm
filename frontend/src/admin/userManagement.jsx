@@ -12,8 +12,6 @@ import {
   CalendarDays,
 } from "lucide-react";
 
-import "../style/admincss/userManagement.css";
-
 const API_URL = "http://localhost:5000/api/admin/users";
 
 function UserManagement() {
@@ -243,141 +241,130 @@ function UserManagement() {
   // PAGE
 
   return (
-    <div className="user-management">
-
+    <div className="min-h-screen bg-[#0d0d0f] p-4 sm:p-7 lg:p-9 text-zinc-100">
       {/* PAGE HEADER */}
+      <div className="mb-7">
+        <p className="text-xs font-semibold tracking-[2px] text-[#ff5145] uppercase">
+          Admin / Customers
+        </p>
 
-      <div className="user-header">
-        <div>
-          <p className="user-breadcrumb">
-            Admin / Customers
-          </p>
+        <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-white">
+          User Management
+        </h1>
 
-          <h1>User Management</h1>
-
-          <p className="user-subtitle">
-            Manage your registered customers
-          </p>
-        </div>
+        <p className="mt-1 text-sm text-zinc-400">
+          Manage your registered customers
+        </p>
       </div>
 
       {/* CUSTOMER STATISTICS */}
-
-      <div className="user-stats">
-        <div className="user-stat-card">
-
-          <div className="user-stat-icon">
+      <div className="mb-7">
+        <div className="flex w-full sm:w-fit min-w-[220px] items-center gap-4 rounded-xl border border-[#29292f] bg-[#17171a] p-5">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#ff5145]/12 text-[#ff5145]">
             <Users size={23} />
           </div>
 
           <div>
-            <h2>{users.length}</h2>
-            <p>Total Customers</p>
+            <h2 className="text-2xl font-bold text-white leading-none">
+              {users.length}
+            </h2>
+            <p className="mt-1 text-xs text-zinc-400">Total Customers</p>
           </div>
-
         </div>
       </div>
 
       {/* SEARCH AND REFRESH */}
-
-      <div className="user-toolbar">
-
-        <div className="user-search">
-          <Search size={19} />
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-1 min-w-[240px] max-w-md items-center gap-2.5 rounded-lg border border-[#32323a] bg-[#17171a] px-3.5 py-2.5 text-zinc-400 focus-within:border-[#ff5145]">
+          <Search size={19} className="shrink-0" />
 
           <input
             type="text"
             placeholder="Search by name, email or phone..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            className="w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none"
           />
         </div>
 
         <button
-          className="refresh-user-btn"
           onClick={fetchUsers}
           disabled={loading}
+          className="inline-flex items-center gap-2 rounded-lg border border-[#34343c] bg-[#1c1c20] px-4 py-2.5 text-sm text-white transition hover:border-[#ff5145] disabled:opacity-60 cursor-pointer"
         >
           <RefreshCw size={17} />
           {loading ? "Loading..." : "Refresh"}
         </button>
-
       </div>
 
       {/* ERROR MESSAGE */}
-
       {error && (
-        <div className="user-error">
+        <div className="mb-5 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
           {error}
         </div>
       )}
 
       {/* CUSTOMER TABLE */}
-
-      <div className="user-table-container">
-
+      <div className="overflow-x-auto rounded-2xl border border-[#29292f] bg-[#17171a]">
         {loading ? (
-          <div className="user-loading">
+          <div className="p-10 text-center text-sm text-zinc-400">
             Loading customers...
           </div>
         ) : (
-
-          <table className="user-table">
-
+          <table className="w-full min-w-[780px] border-collapse text-left text-sm">
             <thead>
-              <tr>
-                <th>Customer</th>
-                <th>Email Address</th>
-                <th>Phone</th>
-                <th>Role</th>
-                <th>Joined Date</th>
-                <th>Actions</th>
+              <tr className="border-b border-[#2e2e35] bg-[#1d1d22] text-xs uppercase text-zinc-400">
+                <th className="py-4 px-4">Customer</th>
+                <th className="py-4 px-4">Email Address</th>
+                <th className="py-4 px-4">Phone</th>
+                <th className="py-4 px-4">Role</th>
+                <th className="py-4 px-4">Joined Date</th>
+                <th className="py-4 px-4">Actions</th>
               </tr>
             </thead>
 
             <tbody>
-
               {filteredUsers.length > 0 ? (
-
                 filteredUsers.map((user) => (
-
-                  <tr key={user._id}>
-
-                    <td>
-                      <div className="customer-name">
-
-                        <div className="customer-avatar">
+                  <tr
+                    key={user._id}
+                    className="border-b border-[#27272d] last:border-b-0 transition hover:bg-[#1f1f24]"
+                  >
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ff5145]/15 text-sm font-bold text-[#ff5145]">
                           {user.name?.charAt(0).toUpperCase()}
                         </div>
 
-                        <span>{user.name}</span>
-
+                        <span className="font-medium text-white">
+                          {user.name}
+                        </span>
                       </div>
                     </td>
 
-                    <td>
-                      <span className="customer-info">
-                        <Mail size={15} />
+                    <td className="py-3.5 px-4 text-zinc-300">
+                      <span className="inline-flex items-center gap-2">
+                        <Mail size={15} className="text-zinc-500" />
                         {user.email}
                       </span>
                     </td>
 
-                    <td>
-                      <span className="customer-info">
-                        <Phone size={15} />
+                    <td className="py-3.5 px-4 text-zinc-300">
+                      <span className="inline-flex items-center gap-2">
+                        <Phone size={15} className="text-zinc-500" />
                         {user.phone || "N/A"}
                       </span>
                     </td>
 
-                    <td>
-                      <span className="customer-role">
+                    <td className="py-3.5 px-4">
+                      <span className="inline-block rounded-full bg-[#ff5145]/12 px-2.5 py-1 text-xs font-semibold text-[#ff6257]">
                         Customer
                       </span>
                     </td>
 
-                    <td>
-                      <span className="customer-info">
-                        <CalendarDays size={15} />
+                    <td className="py-3.5 px-4 text-zinc-400">
+                      <span className="inline-flex items-center gap-2">
+                        <CalendarDays size={15} className="text-zinc-500" />
 
                         {user.createdAt
                           ? new Date(user.createdAt).toLocaleDateString()
@@ -385,143 +372,135 @@ function UserManagement() {
                       </span>
                     </td>
 
-                    <td>
-                      <div className="user-actions">
-
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-2">
                         <button
-                          className="edit-user-btn"
                           onClick={() => handleEditUser(user)}
                           title="Edit customer"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#3a3a42] bg-[#25252b] text-zinc-200 transition hover:border-[#ff5145] hover:text-white cursor-pointer"
                         >
-                          <Pencil size={17} />
+                          <Pencil size={16} />
                         </button>
 
                         <button
-                          className="delete-user-btn"
                           onClick={() => handleDeleteUser(user._id)}
                           title="Delete customer"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-500/30 bg-red-500/10 text-red-400 transition hover:bg-red-600 hover:text-white cursor-pointer"
                         >
-                          <Trash2 size={17} />
+                          <Trash2 size={16} />
                         </button>
-
                       </div>
                     </td>
-
                   </tr>
-
                 ))
-
               ) : (
-
                 <tr>
-                  <td colSpan="6" className="empty-users">
+                  <td
+                    colSpan="6"
+                    className="py-10 text-center text-sm text-zinc-500"
+                  >
                     {search
                       ? "No matching customers found"
                       : "No registered customers found"}
                   </td>
                 </tr>
-
               )}
-
             </tbody>
-
           </table>
-
         )}
-
       </div>
 
       {/* EDIT CUSTOMER MODAL */}
-
       {showForm && (
-
-        <div className="user-modal-overlay">
-
-          <div className="user-modal">
-
-            <div className="user-modal-header">
-
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="w-full max-w-md rounded-2xl border border-[#32323a] bg-[#18181c] p-6 shadow-2xl">
+            <div className="mb-5 flex items-start justify-between gap-4 border-b border-[#2c2c33] pb-4">
               <div>
-                <h2>Edit Customer</h2>
-
-                <p>
+                <h2 className="text-xl font-bold text-white">Edit Customer</h2>
+                <p className="mt-1 text-xs text-zinc-400">
                   Update registered customer information
                 </p>
               </div>
 
               <button
-                className="close-user-modal"
                 onClick={closeForm}
                 type="button"
+                className="text-2xl leading-none text-zinc-400 hover:text-white cursor-pointer"
               >
                 ×
               </button>
-
             </div>
 
-            <form onSubmit={handleUpdateUser}>
+            <form onSubmit={handleUpdateUser} className="space-y-4">
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-zinc-200">
+                  Full Name
+                </label>
 
-              <label>Full Name</label>
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="Enter full name"
+                  value={form.name}
+                  onChange={handleChange}
+                  required
+                  className="w-full rounded-lg border border-[#35353d] bg-[#101013] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#ff5145]"
+                />
+              </div>
 
-              <input
-                type="text"
-                name="name"
-                placeholder="Enter full name"
-                value={form.name}
-                onChange={handleChange}
-                required
-              />
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-zinc-200">
+                  Email Address
+                </label>
 
-              <label>Email Address</label>
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="Enter email address"
+                  value={form.email}
+                  onChange={handleChange}
+                  required
+                  className="w-full rounded-lg border border-[#35353d] bg-[#101013] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#ff5145]"
+                />
+              </div>
 
-              <input
-                type="email"
-                name="email"
-                placeholder="Enter email address"
-                value={form.email}
-                onChange={handleChange}
-                required
-              />
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-zinc-200">
+                  Phone Number
+                </label>
 
-              <label>Phone Number</label>
+                <input
+                  type="tel"
+                  name="phone"
+                  placeholder="Enter phone number"
+                  value={form.phone}
+                  onChange={handleChange}
+                  required
+                  className="w-full rounded-lg border border-[#35353d] bg-[#101013] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#ff5145]"
+                />
+              </div>
 
-              <input
-                type="tel"
-                name="phone"
-                placeholder="Enter phone number"
-                value={form.phone}
-                onChange={handleChange}
-                required
-              />
-
-              <div className="user-modal-actions">
-
+              <div className="flex justify-end gap-3 pt-2">
                 <button
                   type="button"
-                  className="cancel-user-btn"
                   onClick={closeForm}
+                  className="rounded-lg border border-[#383842] bg-[#25252b] px-4 py-2.5 text-sm text-white hover:bg-[#32323a] cursor-pointer"
                 >
                   Cancel
                 </button>
 
                 <button
                   type="submit"
-                  className="save-user-btn"
                   disabled={saving}
+                  className="rounded-lg bg-[#ff5145] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#e94338] disabled:opacity-60 cursor-pointer"
                 >
                   {saving ? "Updating..." : "Update Customer"}
                 </button>
-
               </div>
-
             </form>
-
           </div>
-
         </div>
-
       )}
-
     </div>
   );
 }

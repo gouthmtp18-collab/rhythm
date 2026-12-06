@@ -9,8 +9,6 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-import "../style/pagescss/orderSuccess.css";
-
 function OrderSuccess() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -29,60 +27,66 @@ function OrderSuccess() {
     order?.totalAmount ?? order?.total ?? order?.amount ?? 0;
 
   return (
-    <div className="order-success-page">
-      <div className="order-success-card">
-
-        <div className="order-success-icon">
+    <div className="flex min-h-[80vh] items-center justify-center bg-[#0d0d0f] px-5 py-10 text-white">
+      <div className="w-full max-w-[600px] rounded-2xl border border-[#29292d] bg-[#141417] px-5 py-8 sm:px-9 sm:py-11 text-center shadow-[0_15px_45px_rgba(0,0,0,0.35)]">
+        <div className="mb-5 flex justify-center text-[#ff5145]">
           <CheckCircle size={65} />
         </div>
 
-        <h1>Order Placed Successfully!</h1>
+        <h1 className="mb-3.5 text-2xl sm:text-[30px] font-bold">
+          Order Placed Successfully!
+        </h1>
 
-        <p className="order-success-message">
+        <p className="text-[15px] leading-relaxed text-[#b5b5b8]">
           Thank you for shopping with RhyThm.
           Your guitar order has been placed successfully.
         </p>
 
-        <div className="order-success-details">
-          <div className="order-success-detail">
-            <Package size={20} />
+        <div className="my-7 rounded-xl border border-[#29292d] bg-[#0d0d0f] p-5 text-left">
+          <div className="flex items-center gap-3 border-b border-[#29292d] py-3.5 text-xs sm:text-sm text-[#b5b5b8]">
+            <Package size={20} className="shrink-0" />
             <span>Order ID</span>
-            <strong>{orderId}</strong>
+            <strong className="ml-auto text-right text-white break-all">
+              {orderId}
+            </strong>
           </div>
 
-          <div className="order-success-detail">
-            <ShoppingBag size={20} />
+          <div className="flex items-center gap-3 border-b border-[#29292d] py-3.5 text-xs sm:text-sm text-[#b5b5b8]">
+            <ShoppingBag size={20} className="shrink-0" />
             <span>Payment Method</span>
-            <strong>{paymentMethodLabel}</strong>
+            <strong className="ml-auto text-right text-white">
+              {paymentMethodLabel}
+            </strong>
           </div>
 
-          <div className="order-success-detail">
+          <div className="flex items-center gap-3 py-3.5 text-xs sm:text-sm text-[#b5b5b8]">
             <span>Total Amount</span>
-            <strong>₹{Number(totalAmount).toLocaleString("en-IN")}</strong>
+            <strong className="ml-auto text-right text-white">
+              ₹{Number(totalAmount).toLocaleString("en-IN")}
+            </strong>
           </div>
         </div>
 
-        <p className="order-success-cod">
+        <p className="my-5 text-sm text-[#ff5145]">
           Please pay when your order is delivered.
         </p>
 
-        <div className="order-success-buttons">
+        <div className="mt-7 flex flex-col gap-3">
           <button
-            className="order-success-primary"
             onClick={() => navigate("/products")}
+            className="flex w-full items-center justify-center gap-2.5 rounded-lg border border-[#ff5145] bg-[#ff5145] px-5 py-3.5 text-[15px] font-semibold text-white transition hover:bg-[#e83e33] hover:-translate-y-0.5 cursor-pointer"
           >
             Continue Shopping
             <ArrowRight size={18} />
           </button>
 
           <button
-            className="order-success-secondary"
             onClick={() => navigate("/home")}
+            className="flex w-full items-center justify-center gap-2.5 rounded-lg border border-[#444448] bg-transparent px-5 py-3.5 text-[15px] font-semibold text-white transition hover:border-[#ff5145] hover:text-[#ff5145] cursor-pointer"
           >
             Back to Home
           </button>
         </div>
-
       </div>
     </div>
   );

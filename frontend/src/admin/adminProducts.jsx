@@ -1,8 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Package, RefreshCw, Pencil, Trash2, X } from "lucide-react";
 
-import "../style/admincss/adminProducts.css";
-
 const API_URL = "http://localhost:5000/api/products";
 
 function AdminProducts() {
@@ -215,56 +213,79 @@ function AdminProducts() {
   };
 
   return (
-    <div className="admin-products-page">
-      <div className="admin-products-header">
+    <div className="min-h-screen w-full bg-[#0d0d0f] p-4 sm:p-6 lg:p-8 text-[#f5f5f5]">
+      <div className="mb-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1>Manage Products</h1>
-          <p>View, edit, and remove instruments from your catalog</p>
+          <h1 className="text-2xl sm:text-[30px] font-bold text-white">
+            Manage Products
+          </h1>
+          <p className="mt-1.5 text-sm text-[#a5a5a5]">
+            View, edit, and remove instruments from your catalog
+          </p>
         </div>
 
         <button
           type="button"
-          className="admin-products-refresh"
           onClick={fetchProducts}
           disabled={loading}
+          className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#38383d] bg-[#222226] px-4 py-2.5 text-sm text-white transition hover:border-[#ff5145] hover:bg-[#303035] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
         >
           <RefreshCw size={17} />
           {loading ? "Loading..." : "Refresh"}
         </button>
       </div>
 
-      <div className="admin-products-count">
-        <Package size={28} />
+      <div className="mb-7 flex w-full sm:w-fit min-w-[180px] items-center gap-4 rounded-xl border border-[#29292e] bg-[#1c1c20] p-5">
+        <Package size={28} className="text-zinc-100 shrink-0" />
         <div>
-          <span>Total Products</span>
-          <h2>{products.length}</h2>
+          <span className="block text-[13px] text-[#a5a5a5]">
+            Total Products
+          </span>
+          <h2 className="mt-1 text-[27px] font-bold text-white leading-none">
+            {products.length}
+          </h2>
         </div>
       </div>
 
-      {error && <div className="admin-products-error">{error}</div>}
-      {success && <div className="admin-products-success">{success}</div>}
+      {error && (
+        <div className="mb-5 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3.5 text-sm text-[#ff7777]">
+          {error}
+        </div>
+      )}
+      {success && (
+        <div className="mb-5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3.5 text-sm text-[#65d99b]">
+          {success}
+        </div>
+      )}
 
       {editingProduct && (
-        <form className="admin-edit-product-form" onSubmit={handleUpdate}>
-          <div className="admin-edit-product-header">
+        <form
+          onSubmit={handleUpdate}
+          className="mb-7 w-full rounded-xl border border-[#35353b] bg-[#1c1c20] p-5 sm:p-6"
+        >
+          <div className="mb-6 flex items-center justify-between gap-4 border-b border-[#35353b] pb-5">
             <div>
-              <h2>Edit Product</h2>
-              <p>Update details for {editingProduct.name}</p>
+              <h2 className="text-xl sm:text-2xl font-bold text-white">
+                Edit Product
+              </h2>
+              <p className="mt-1 text-sm text-[#a5a5a5]">
+                Update details for {editingProduct.name}
+              </p>
             </div>
 
             <button
               type="button"
-              className="admin-edit-close"
               onClick={cancelEdit}
               disabled={saving}
               aria-label="Close edit form"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#414147] bg-[#29292e] text-white transition hover:border-[#c83232] hover:bg-[#c83232] disabled:opacity-50 cursor-pointer"
             >
               <X size={18} />
             </button>
           </div>
 
-          <div className="admin-edit-product-grid">
-            <label>
+          <div className="mb-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <label className="flex flex-col gap-2 text-sm font-semibold text-zinc-200">
               Product Name
               <input
                 type="text"
@@ -272,26 +293,29 @@ function AdminProducts() {
                 value={form.name}
                 onChange={handleChange}
                 required
+                className="w-full rounded-lg border border-[#39393f] bg-[#111114] px-3.5 py-3 text-sm font-normal text-white outline-none focus:border-[#ff5145]"
               />
             </label>
 
-            <label>
+            <label className="flex flex-col gap-2 text-sm font-semibold text-zinc-200">
               Brand
               <input
                 type="text"
                 name="brand"
                 value={form.brand}
                 onChange={handleChange}
+                className="w-full rounded-lg border border-[#39393f] bg-[#111114] px-3.5 py-3 text-sm font-normal text-white outline-none focus:border-[#ff5145]"
               />
             </label>
 
-            <label>
+            <label className="flex flex-col gap-2 text-sm font-semibold text-zinc-200">
               Category
               <select
                 name="category"
                 value={form.category}
                 onChange={handleChange}
                 required
+                className="w-full rounded-lg border border-[#39393f] bg-[#111114] px-3.5 py-3 text-sm font-normal text-white outline-none focus:border-[#ff5145] cursor-pointer"
               >
                 <option value="">Select category</option>
                 <option value="Acoustic">Acoustic Guitar</option>
@@ -301,7 +325,7 @@ function AdminProducts() {
               </select>
             </label>
 
-            <label>
+            <label className="flex flex-col gap-2 text-sm font-semibold text-zinc-200">
               Price (₹)
               <input
                 type="number"
@@ -310,10 +334,11 @@ function AdminProducts() {
                 value={form.price}
                 onChange={handleChange}
                 required
+                className="w-full rounded-lg border border-[#39393f] bg-[#111114] px-3.5 py-3 text-sm font-normal text-white outline-none focus:border-[#ff5145]"
               />
             </label>
 
-            <label>
+            <label className="flex flex-col gap-2 text-sm font-semibold text-zinc-200">
               Stock
               <input
                 type="number"
@@ -322,48 +347,51 @@ function AdminProducts() {
                 value={form.stock}
                 onChange={handleChange}
                 required
+                className="w-full rounded-lg border border-[#39393f] bg-[#111114] px-3.5 py-3 text-sm font-normal text-white outline-none focus:border-[#ff5145]"
               />
             </label>
           </div>
 
-          <label className="admin-edit-description">
+          <label className="mb-5 flex flex-col gap-2 text-sm font-semibold text-zinc-200">
             Description
             <textarea
               name="description"
               value={form.description}
               onChange={handleChange}
+              className="min-h-[110px] w-full resize-y rounded-lg border border-[#39393f] bg-[#111114] px-3.5 py-3 text-sm font-normal leading-relaxed text-white outline-none focus:border-[#ff5145]"
             />
           </label>
 
-          <label className="admin-edit-image">
+          <label className="mb-3 flex flex-col gap-2 text-sm font-semibold text-zinc-200">
             Replace Image (optional)
             <input
               type="file"
               accept="image/*"
               onChange={handleImageChange}
+              className="w-full rounded-lg border border-dashed border-[#48484f] bg-[#111114] p-3 text-sm font-normal text-zinc-300 cursor-pointer file:mr-3 file:rounded-md file:border-none file:bg-[#303035] file:px-3 file:py-2 file:text-white file:cursor-pointer hover:file:bg-[#414147]"
             />
           </label>
 
           {selectedImage && (
-            <p className="admin-edit-selected-image">
+            <p className="mt-2 mb-5 text-xs text-[#ff8b82] break-words">
               Selected: {selectedImage.name}
             </p>
           )}
 
-          <div className="admin-edit-actions">
+          <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <button
               type="submit"
-              className="admin-edit-save-button"
               disabled={saving}
+              className="inline-flex items-center justify-center rounded-lg bg-[#ff5145] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#e94338] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
             >
               {saving ? "Saving..." : "Save Changes"}
             </button>
 
             <button
               type="button"
-              className="admin-edit-cancel-button"
               onClick={cancelEdit}
               disabled={saving}
+              className="inline-flex items-center justify-center rounded-lg border border-[#414147] bg-[#29292e] px-5 py-3 text-sm text-white transition hover:bg-[#38383e] disabled:opacity-60 cursor-pointer"
             >
               Cancel
             </button>
@@ -371,23 +399,43 @@ function AdminProducts() {
         </form>
       )}
 
-      <div className="admin-products-table-wrapper">
+      <div className="w-full overflow-x-auto rounded-xl border border-[#29292e] bg-[#1c1c20]">
         {loading ? (
-          <p className="admin-products-message">Loading products...</p>
+          <p className="p-5 text-center text-sm text-[#bdbdc3]">
+            Loading products...
+          </p>
         ) : products.length === 0 ? (
-          <p className="admin-products-message">No products found.</p>
+          <p className="p-5 text-center text-sm text-[#bdbdc3]">
+            No products found.
+          </p>
         ) : (
-          <table className="admin-products-table">
-            <thead>
+          <table className="w-full min-w-[850px] border-collapse text-left text-sm text-white">
+            <thead className="bg-[#252529]">
               <tr>
-                <th>Image</th>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Brand</th>
-                <th>Category</th>
-                <th>Price</th>
-                <th>Stock</th>
-                <th>Actions</th>
+                <th className="border-b border-[#35353b] px-3.5 py-4 text-[13px] font-semibold text-[#bdbdc3]">
+                  Image
+                </th>
+                <th className="border-b border-[#35353b] px-3.5 py-4 text-[13px] font-semibold text-[#bdbdc3]">
+                  ID
+                </th>
+                <th className="border-b border-[#35353b] px-3.5 py-4 text-[13px] font-semibold text-[#bdbdc3]">
+                  Name
+                </th>
+                <th className="border-b border-[#35353b] px-3.5 py-4 text-[13px] font-semibold text-[#bdbdc3]">
+                  Brand
+                </th>
+                <th className="border-b border-[#35353b] px-3.5 py-4 text-[13px] font-semibold text-[#bdbdc3]">
+                  Category
+                </th>
+                <th className="border-b border-[#35353b] px-3.5 py-4 text-[13px] font-semibold text-[#bdbdc3]">
+                  Price
+                </th>
+                <th className="border-b border-[#35353b] px-3.5 py-4 text-[13px] font-semibold text-[#bdbdc3]">
+                  Stock
+                </th>
+                <th className="border-b border-[#35353b] px-3.5 py-4 text-[13px] font-semibold text-[#bdbdc3]">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -396,27 +444,42 @@ function AdminProducts() {
                 const actionId = product.id ?? product._id;
 
                 return (
-                  <tr key={rowKey}>
-                    <td>
+                  <tr
+                    key={rowKey}
+                    className="border-b border-[#35353b] last:border-b-0 transition hover:bg-[#242428]"
+                  >
+                    <td className="px-3.5 py-3.5 align-middle">
                       <img
                         src={product.image}
                         alt={product.name}
-                        className="admin-product-table-image"
+                        className="block h-14 w-14 rounded-lg bg-white p-1 object-contain"
                       />
                     </td>
-                    <td>{product.id ?? "—"}</td>
-                    <td>{product.name}</td>
-                    <td>{product.brand || "—"}</td>
-                    <td>{product.category}</td>
-                    <td>₹{Number(product.price || 0).toLocaleString("en-IN")}</td>
-                    <td>{product.stock ?? 0}</td>
-                    <td>
-                      <div className="admin-product-actions">
+                    <td className="px-3.5 py-3.5 align-middle">
+                      {product.id ?? "—"}
+                    </td>
+                    <td className="px-3.5 py-3.5 align-middle font-medium">
+                      {product.name}
+                    </td>
+                    <td className="px-3.5 py-3.5 align-middle text-zinc-300">
+                      {product.brand || "—"}
+                    </td>
+                    <td className="px-3.5 py-3.5 align-middle text-zinc-300">
+                      {product.category}
+                    </td>
+                    <td className="px-3.5 py-3.5 align-middle font-semibold">
+                      ₹{Number(product.price || 0).toLocaleString("en-IN")}
+                    </td>
+                    <td className="px-3.5 py-3.5 align-middle">
+                      {product.stock ?? 0}
+                    </td>
+                    <td className="px-3.5 py-3.5 align-middle">
+                      <div className="flex items-center gap-2.5">
                         <button
                           type="button"
-                          className="admin-product-edit-button"
                           onClick={() => startEdit(product)}
                           disabled={saving || deletingId === actionId}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#48484f] bg-[#34343a] px-3 py-2 text-[13px] text-white transition hover:border-[#777780] hover:bg-[#4a4a52] disabled:opacity-50 cursor-pointer"
                         >
                           <Pencil size={15} />
                           Edit
@@ -424,9 +487,9 @@ function AdminProducts() {
 
                         <button
                           type="button"
-                          className="admin-product-delete-button"
                           onClick={() => handleDelete(product)}
                           disabled={deletingId === actionId}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#c83232] bg-[#c83232] px-3 py-2 text-[13px] text-white transition hover:border-[#e23d3d] hover:bg-[#e23d3d] disabled:opacity-50 cursor-pointer"
                         >
                           <Trash2 size={15} />
                           {deletingId === actionId ? "Deleting..." : "Delete"}
