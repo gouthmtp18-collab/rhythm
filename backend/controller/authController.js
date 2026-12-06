@@ -46,7 +46,7 @@ const signup = async (req, res) => {
         message: "Please fill all fields"
       });
     }
-
+       
     // Validate name format
     const nameRegex = /^[A-Za-z ]{3,30}$/;
     if (!nameRegex.test(name.trim())) {
