@@ -39,6 +39,14 @@ const signup = async (req, res) => {
         });
       }
 
+      if (!EMAIL_REGEX.test(email.trim())) {
+      return res.status(400).json({
+        success: false,
+        message: "Enter a valid Email Address"
+      });
+    }
+
+
     // Validate required fields
     if (
       typeof name !== "string" ||
