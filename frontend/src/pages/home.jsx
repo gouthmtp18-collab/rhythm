@@ -120,6 +120,48 @@ const articles = [
   },
 ];
 
+const heroSlides = [
+  {
+    eyebrow: "/ FOR THE SOUND YOU HAVE IN MIND",
+    titleLine1: "Find your sound.",
+    titleLine2: "Make it yours.",
+    description:
+      "Extraordinary guitars. Expert advice. Everything you need to find your sound and play with confidence.",
+    buttonText: "Explore guitars",
+    buttonLink: "/products",
+    captionLabel: "THE ELECTRIC COLLECTION",
+    captionText: "Built to be played. Designed to inspire. ↗",
+    image:
+      "https://images.unsplash.com/photo-1564186763535-ebb21ef5277f?auto=format&fit=crop&w=1800&q=90",
+  },
+  {
+    eyebrow: "/ PURE ACOUSTIC RESONANCE",
+    titleLine1: "Warm tone.",
+    titleLine2: "Natural feel.",
+    description:
+      "Handpicked spruce and mahogany acoustics crafted for effortless playability and rich, room-filling sound.",
+    buttonText: "Shop acoustic",
+    buttonLink: "/products?category=acoustic",
+    captionLabel: "THE ACOUSTIC COLLECTION",
+    captionText: "Handcrafted woods. Timeless acoustic tone. ↗",
+    image:
+      "https://res.cloudinary.com/j57ivq4p/image/upload/v1795612198/photo-1510915361894-db8b60106cb1.avif",
+  },
+  {
+    eyebrow: "/ DEEP GROOVE & PRECISION",
+    titleLine1: "Feel every",
+    titleLine2: "low note.",
+    description:
+      "Stage-ready bass guitars built for tight punch, studio clarity, and unmistakable bottom-end presence.",
+    buttonText: "Shop bass",
+    buttonLink: "/products?category=bass",
+    captionLabel: "THE BASS COLLECTION",
+    captionText: "Deep punch. Built for the stage. ↗",
+    image:
+      "https://res.cloudinary.com/j57ivq4p/image/upload/v1795612198/photo-1498038432885-c6f3f1b912ee.avif",
+  },
+];
+
 function Home() {
   const navigate = useNavigate();
   const { addToCart } = useCart();
@@ -128,6 +170,19 @@ function Home() {
   const [wishlist, setWishlist] = useState([]);
   const [activeTab, setActiveTab] = useState("Bestsellers");
   const [email, setEmail] = useState("");
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isHeroPaused, setIsHeroPaused] = useState(false);
+  const [touchStartX, setTouchStartX] = useState(null);
+
+  useEffect(() => {
+    if (isHeroPaused) return undefined;
+
+    const timer = setInterval(() => {
+      setActiveSlide((previous) => (previous + 1) % heroSlides.length);
+    }, 5000);
+
+    return () => clearInterval(timer);
+  }, [isHeroPaused]);
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -196,46 +251,100 @@ function Home() {
 
       
       {/* Hero */}
-      <section className="min-h-[580px] max-[900px]:min-h-[500px] max-[600px]:min-h-[520px] max-[600px]:items-start max-[600px]:pt-[70px] max-[600px]:px-[5%] max-[600px]:pb-[40px] relative flex items-center px-[4.5%] overflow-hidden bg-[#050707]">
+      <section
+        className="relative overflow-hidden bg-[#050707]"
+        onMouseEnter={() => setIsHeroPaused(true)}
+        onMouseLeave={() => setIsHeroPaused(false)}
+        onTouchStart={(event) =>
+          setTouchStartX(event.changedTouches[0]?.clientX ?? null)
+        }
+        onTouchEnd={(event) => {
+          if (touchStartX === null) return;
+          const touchEndX = event.changedTouches[0]?.clientX ?? touchStartX;
+          const deltaX = touchStartX - touchEndX;
+          if (Math.abs(deltaX) > 45) {
+            setActiveSlide((previous) =>
+              deltaX > 0
+                ? (previous + 1) % heroSlides.length
+                : (previous - 1 + heroSlides.length) % heroSlides.length
+            );
+          }
+          setTouchStartX(null);
+        }}
+      >
         <div
-          className="absolute inset-0 opacity-90 max-[600px]:opacity-65 bg-cover bg-no-repeat bg-[center_45%] max-[600px]:bg-[60%_center]"
-          style={{
-            backgroundImage:
-              "linear-gradient(90deg, #080808 0%, rgba(8, 8, 8, 0.95) 25%, rgba(8, 8, 8, 0.35) 60%, rgba(8, 8, 8, 0.1) 100%), url('https://images.unsplash.com/photo-1564186763535-ebb21ef5277f?auto=format&fit=crop&w=1800&q=90')",
-          }}
-        />
+          className="flex w-full transition-transform duration-700 ease-in-out"
+          style={{ transform: `translateX(-${activeSlide * 100}%)` }}
+        >
+          {heroSlides.map((slide, slideIndex) => (
+            <div
+              key={slide.captionLabel}
+              className="w-full shrink-0 min-h-[580px] max-[900px]:min-h-[500px] max-[600px]:min-h-[520px] max-[600px]:items-start max-[600px]:pt-[70px] max-[600px]:px-[5%] max-[600px]:pb-[40px] relative flex items-center px-[4.5%] overflow-hidden bg-[#050707]"
+            >
+              <div
+                className="absolute inset-0 opacity-90 max-[600px]:opacity-65 bg-cover bg-no-repeat bg-[center_45%] max-[600px]:bg-[60%_center]"
+                style={{
+                  backgroundImage: `linear-gradient(90deg, #080808 0%, rgba(8, 8, 8, 0.95) 25%, rgba(8, 8, 8, 0.35) 60%, rgba(8, 8, 8, 0.1) 100%), url('${slide.image}')`,
+                }}
+              />
 
-        <div className="relative z-[1] max-w-[650px]">
-          <p className="text-[10px] text-[#999] tracking-[1.5px] mb-[24px] first-letter:text-[#f32d27]">/ FOR THE SOUND YOU HAVE IN MIND</p>
+              <div className="relative z-[1] max-w-[650px]">
+                <p className="text-[10px] text-[#999] tracking-[1.5px] mb-[24px] first-letter:text-[#f32d27]">
+                  {slide.eyebrow}
+                </p>
 
-          <h1 className="text-[clamp(42px,6vw,82px)] max-[600px]:text-[48px] font-normal leading-[1.02] tracking-[-4px] max-[600px]:tracking-[-2px]">
-            Find your sound.
-            <br />
-            Make it yours.
-          </h1>
+                <h1 className="text-[clamp(42px,6vw,82px)] max-[600px]:text-[48px] font-normal leading-[1.02] tracking-[-4px] max-[600px]:tracking-[-2px]">
+                  {slide.titleLine1}
+                  <br />
+                  {slide.titleLine2}
+                </h1>
 
-          <p className="text-[#aaa] text-[14px] max-[600px]:text-[12px] leading-[1.7] max-w-[390px] max-[600px]:max-w-[300px] my-[28px]">
-            Extraordinary guitars. Expert advice.
-            Everything you need to find your sound
-            and play with confidence.
-          </p>
+                <p className="text-[#aaa] text-[14px] max-[600px]:text-[12px] leading-[1.7] max-w-[390px] max-[600px]:max-w-[300px] my-[28px]">
+                  {slide.description}
+                </p>
 
-          <Link to="/products" className="inline-flex items-center gap-[20px] py-[16px] px-[20px] bg-[#f32d27] text-[#f4f4f4] no-underline text-[12px] font-semibold transition-[background] duration-200 hover:bg-[#d9211c]">
-            Explore guitars
-            <ArrowRight size={16} />
-          </Link>
+                <Link
+                  to={slide.buttonLink}
+                  className="inline-flex items-center gap-[20px] py-[16px] px-[20px] bg-[#f32d27] text-[#f4f4f4] no-underline text-[12px] font-semibold transition-[background] duration-200 hover:bg-[#d9211c]"
+                >
+                  {slide.buttonText}
+                  <ArrowRight size={16} />
+                </Link>
 
-          <div className="flex items-center gap-[8px] mt-[90px] max-[600px]:mt-[65px]">
-            <span className="w-[38px] h-[3px] bg-[#f32d27]" />
-            <span className="w-[18px] h-[3px] bg-[#444]" />
-            <span className="w-[18px] h-[3px] bg-[#444]" />
-            <small className="text-[#777] text-[10px] ml-[10px]">01 / 03</small>
-          </div>
-        </div>
+                <div className="flex items-center gap-[8px] mt-[82px] max-[600px]:mt-[57px]">
+                  {heroSlides.map((dotSlide, dotIndex) => (
+                    <button
+                      key={dotSlide.captionLabel}
+                      type="button"
+                      onClick={() => setActiveSlide(dotIndex)}
+                      aria-label={`Go to slide ${dotIndex + 1}`}
+                      className="py-[8px] px-0 bg-transparent border-0 cursor-pointer flex items-center"
+                    >
+                      <span
+                        className={`block h-[3px] transition-all duration-300 ${
+                          activeSlide === dotIndex
+                            ? "w-[38px] bg-[#f32d27]"
+                            : "w-[18px] bg-[#444] hover:bg-[#777]"
+                        }`}
+                      />
+                    </button>
+                  ))}
+                  <small className="text-[#777] text-[10px] ml-[10px]">
+                    {String(slideIndex + 1).padStart(2, "0")} / 03
+                  </small>
+                </div>
+              </div>
 
-        <div className="absolute right-[4.5%] bottom-[35px] text-right z-[1] max-[600px]:hidden">
-          <small className="text-[9px] tracking-[1px] text-[#777]">THE ELECTRIC COLLECTION</small>
-          <p className="text-[11px] text-[#ddd] mt-[8px]">Built to be played. Designed to inspire. ↗</p>
+              <div className="absolute right-[4.5%] bottom-[35px] text-right z-[1] max-[600px]:hidden">
+                <small className="text-[9px] tracking-[1px] text-[#777]">
+                  {slide.captionLabel}
+                </small>
+                <p className="text-[11px] text-[#ddd] mt-[8px]">
+                  {slide.captionText}
+                </p>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
