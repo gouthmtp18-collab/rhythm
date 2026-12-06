@@ -16,6 +16,7 @@ import {
   X,
   RefreshCw,
 } from "lucide-react";
+import { parseJsonResponse } from "../context/apiHelper";
 
 const API_URL = "http://localhost:5000/api";
 
@@ -78,7 +79,7 @@ function OrderDetails() {
         },
       });
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
       if (!response.ok) {
         throw new Error(data.message || "Unable to load order details");
       }
@@ -197,7 +198,7 @@ function OrderDetails() {
         }),
       });
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
       if (!response.ok) {
         throw new Error(data.message || "Unable to cancel order");
       }

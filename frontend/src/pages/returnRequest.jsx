@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   RefreshCw,
 } from "lucide-react";
+import { parseJsonResponse } from "../context/apiHelper";
 
 const API_URL = "http://localhost:5000/api";
 
@@ -74,7 +75,7 @@ function ReturnRequest() {
         },
       });
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
       if (!response.ok) {
         throw new Error(data.message || "Unable to load order");
       }
@@ -256,7 +257,7 @@ function ReturnRequest() {
         body: formData,
       });
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
       if (!response.ok) {
         throw new Error(data.message || "Failed to submit return request");
       }

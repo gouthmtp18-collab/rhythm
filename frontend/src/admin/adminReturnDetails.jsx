@@ -11,6 +11,7 @@ import {
   AlertCircle,
   RefreshCw,
 } from "lucide-react";
+import { parseJsonResponse } from "../context/apiHelper";
 
 const API_URL = "http://localhost:5000/api/returns";
 
@@ -78,7 +79,7 @@ function AdminReturnDetails() {
         },
       });
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
       if (!response.ok) {
         throw new Error(data.message || "Unable to load return details");
       }
@@ -123,7 +124,7 @@ function AdminReturnDetails() {
         body: JSON.stringify(body),
       });
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
       if (!response.ok) {
         throw new Error(data.message || "Action failed");
       }

@@ -99,6 +99,15 @@ app.use("/api/orders", orderRoutes);
 
 app.use("/api/returns", returnRoutes);
 
+// API 404 HANDLER (JSON)
+
+app.use("/api", (req, res) => {
+  res.status(404).json({
+    success: false,
+    message: `API route not found: ${req.method} ${req.originalUrl}`,
+  });
+});
+
 // ERROR HANDLING MIDDLEWARE
 
 app.use((err, req, res, next) => {

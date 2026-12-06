@@ -16,6 +16,7 @@ import {
   Eye,
   AlertCircle,
 } from "lucide-react";
+import { parseJsonResponse } from "../context/apiHelper";
 
 const API_URL = "http://localhost:5000/api";
 
@@ -77,7 +78,7 @@ function MyOrders() {
         }),
       ]);
 
-      const ordersData = await ordersRes.json();
+      const ordersData = await parseJsonResponse(ordersRes);
       if (!ordersRes.ok) {
         throw new Error(ordersData.message || "Unable to load orders");
       }
@@ -85,7 +86,7 @@ function MyOrders() {
       setOrders(ordersData.orders || []);
 
       if (returnsRes.ok) {
-        const returnsData = await returnsRes.json();
+        const returnsData = await parseJsonResponse(returnsRes);
         setMyReturns(returnsData.returns || []);
       }
     } catch (err) {
@@ -181,7 +182,7 @@ function MyOrders() {
         }
       );
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
 
       if (!response.ok) {
         throw new Error(data.message || "Unable to cancel order");
