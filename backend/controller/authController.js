@@ -60,7 +60,7 @@ const signup = async (req, res) => {
        };
 
     // Validate name format
-    const nameRegex = /^[A-Za-z ]{3,30}$/;
+    const nameRegex = /^[A-Za-z\s]+$/;;
     if (!nameRegex.test(name.trim())) {
       return res.status(400).json({
         success: false,
