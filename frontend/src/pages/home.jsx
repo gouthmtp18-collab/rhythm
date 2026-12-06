@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 
 import { useCart } from "../context/cartContext";
-import "../style/pagescss/home.css";
 
 const categories = [
   {
@@ -188,118 +187,128 @@ function Home() {
   };
 
   return (
-    <div className="rhythm-home">
+    <div className="w-full max-w-full bg-[#080808] text-[#f4f4f4] overflow-hidden font-['Inter',sans-serif]">
       {/* Announcement */}
-      <div className="announcement">
+      <div className="min-h-[30px] py-[7px] px-[12px] bg-[#f32d27] flex items-center justify-center gap-[12px] text-[10px] max-[600px]:text-[8px] max-[600px]:leading-[1.4] font-semibold tracking-[0.5px] text-center">
         GREAT GEAR. NO EXTRA MILES. FREE SHIPPING ON ORDERS ₹9,990+
         <ArrowRight size={12} />
       </div>
 
       
       {/* Hero */}
-      <section className="hero">
-        <div className="hero-image" />
+      <section className="min-h-[580px] max-[900px]:min-h-[500px] max-[600px]:min-h-[520px] max-[600px]:items-start max-[600px]:pt-[70px] max-[600px]:px-[5%] max-[600px]:pb-[40px] relative flex items-center px-[4.5%] overflow-hidden bg-[#050707]">
+        <div
+          className="absolute inset-0 opacity-90 max-[600px]:opacity-65 bg-cover bg-no-repeat bg-[center_45%] max-[600px]:bg-[60%_center]"
+          style={{
+            backgroundImage:
+              "linear-gradient(90deg, #080808 0%, rgba(8, 8, 8, 0.95) 25%, rgba(8, 8, 8, 0.35) 60%, rgba(8, 8, 8, 0.1) 100%), url('https://images.unsplash.com/photo-1564186763535-ebb21ef5277f?auto=format&fit=crop&w=1800&q=90')",
+          }}
+        />
 
-        <div className="hero-content">
-          <p className="eyebrow">/ FOR THE SOUND YOU HAVE IN MIND</p>
+        <div className="relative z-[1] max-w-[650px]">
+          <p className="text-[10px] text-[#999] tracking-[1.5px] mb-[24px] first-letter:text-[#f32d27]">/ FOR THE SOUND YOU HAVE IN MIND</p>
 
-          <h1>
+          <h1 className="text-[clamp(42px,6vw,82px)] max-[600px]:text-[48px] font-normal leading-[1.02] tracking-[-4px] max-[600px]:tracking-[-2px]">
             Find your sound.
             <br />
             Make it yours.
           </h1>
 
-          <p className="hero-description">
+          <p className="text-[#aaa] text-[14px] max-[600px]:text-[12px] leading-[1.7] max-w-[390px] max-[600px]:max-w-[300px] my-[28px]">
             Extraordinary guitars. Expert advice.
             Everything you need to find your sound
             and play with confidence.
           </p>
 
-          <Link to="/products" className="primary-button">
+          <Link to="/products" className="inline-flex items-center gap-[20px] py-[16px] px-[20px] bg-[#f32d27] text-[#f4f4f4] no-underline text-[12px] font-semibold transition-[background] duration-200 hover:bg-[#d9211c]">
             Explore guitars
             <ArrowRight size={16} />
           </Link>
 
-          <div className="hero-pagination">
-            <span className="pagination-active" />
-            <span />
-            <span />
-            <small>01 / 03</small>
+          <div className="flex items-center gap-[8px] mt-[90px] max-[600px]:mt-[65px]">
+            <span className="w-[38px] h-[3px] bg-[#f32d27]" />
+            <span className="w-[18px] h-[3px] bg-[#444]" />
+            <span className="w-[18px] h-[3px] bg-[#444]" />
+            <small className="text-[#777] text-[10px] ml-[10px]">01 / 03</small>
           </div>
         </div>
 
-        <div className="hero-caption">
-          <small>THE ELECTRIC COLLECTION</small>
-          <p>Built to be played. Designed to inspire. ↗</p>
+        <div className="absolute right-[4.5%] bottom-[35px] text-right z-[1] max-[600px]:hidden">
+          <small className="text-[9px] tracking-[1px] text-[#777]">THE ELECTRIC COLLECTION</small>
+          <p className="text-[11px] text-[#ddd] mt-[8px]">Built to be played. Designed to inspire. ↗</p>
         </div>
       </section>
 
       {/* Benefits */}
-      <section className="benefits">
-        <div className="benefit">
-          <Truck />
-          <div>
-            <strong>Free shipping over ₹9,990</strong>
-            <small>Your next guitar, delivered.</small>
+      <section className="grid grid-cols-4 max-[900px]:grid-cols-2 max-[600px]:grid-cols-1 gap-[25px] py-[28px] px-[4.5%] max-[600px]:px-[5%] bg-[#111] border-y border-[#222]">
+        <div className="flex items-center gap-[14px] min-w-0">
+          <Truck className="text-[#f32d27] w-[20px] shrink-0" />
+          <div className="flex flex-col gap-[7px]">
+            <strong className="text-[12px] font-medium">Free shipping over ₹9,990</strong>
+            <small className="text-[#777] text-[10px]">Your next guitar, delivered.</small>
           </div>
         </div>
 
-        <div className="benefit">
-          <ShieldCheck />
-          <div>
-            <strong>Only the real thing</strong>
-            <small>100% authentic guitars.</small>
+        <div className="flex items-center gap-[14px] min-w-0">
+          <ShieldCheck className="text-[#f32d27] w-[20px] shrink-0" />
+          <div className="flex flex-col gap-[7px]">
+            <strong className="text-[12px] font-medium">Only the real thing</strong>
+            <small className="text-[#777] text-[10px]">100% authentic guitars.</small>
           </div>
         </div>
 
-        <div className="benefit">
-          <RotateCcw />
-          <div>
-            <strong>30-day easy returns</strong>
-            <small>Find your fit. Play with confidence.</small>
+        <div className="flex items-center gap-[14px] min-w-0">
+          <RotateCcw className="text-[#f32d27] w-[20px] shrink-0" />
+          <div className="flex flex-col gap-[7px]">
+            <strong className="text-[12px] font-medium">30-day easy returns</strong>
+            <small className="text-[#777] text-[10px]">Find your fit. Play with confidence.</small>
           </div>
         </div>
 
-        <div className="benefit">
-          <Headphones />
-          <div>
-            <strong>Players, here for you</strong>
-            <small>Real advice from real guitarists.</small>
+        <div className="flex items-center gap-[14px] min-w-0">
+          <Headphones className="text-[#f32d27] w-[20px] shrink-0" />
+          <div className="flex flex-col gap-[7px]">
+            <strong className="text-[12px] font-medium">Players, here for you</strong>
+            <small className="text-[#777] text-[10px]">Real advice from real guitarists.</small>
           </div>
         </div>
       </section>
 
       {/* Categories */}
-      <section className="section categories-section" id="categories">
-        <div className="section-heading">
+      <section className="py-[90px] px-[4.5%] max-[600px]:py-[60px] max-[600px]:px-[5%]" id="categories">
+        <div className="flex max-[600px]:flex-col items-end max-[600px]:items-start justify-between gap-[20px] mb-[30px]">
           <div>
-            <p className="eyebrow">/ YOUR NEXT CHAPTER STARTS HERE</p>
-            <h2>Every way to play guitar.</h2>
+            <p className="text-[10px] text-[#999] tracking-[1.5px] mb-[16px] first-letter:text-[#f32d27]">/ YOUR NEXT CHAPTER STARTS HERE</p>
+            <h2 className="text-[clamp(28px,3vw,42px)] max-[600px]:text-[30px] font-normal tracking-[-1.5px]">Every way to play guitar.</h2>
           </div>
 
-          <Link to="/products" className="text-link">
-            Shop all guitars <ArrowRight size={14} />
+          <Link to="/products" className="inline-flex items-center gap-[10px] text-[11px] text-[#f4f4f4] no-underline whitespace-nowrap hover:text-[#f32d27]">
+            Shop all guitars <ArrowRight size={14} className="text-[#f32d27]" />
           </Link>
         </div>
 
-        <div className="category-grid">
+        <div className="grid grid-cols-3 max-[600px]:grid-cols-1 gap-[12px]">
           {categories.map((category) => (
             <Link
               to={`/products?category=${category.slug}`}
-              className="category-card"
+              className="group text-[#f4f4f4] no-underline"
               key={category.title}
             >
-              <div className="category-image">
-                <img src={category.image} alt={category.title} />
+              <div className="w-full h-[260px] max-[900px]:h-[210px] max-[600px]:h-[250px] overflow-hidden bg-[#151515]">
+                <img
+                  src={category.image}
+                  alt={category.title}
+                  className="w-full h-full block object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                />
               </div>
 
-              <div className="category-info">
+              <div className="flex items-center justify-between gap-[15px] py-[20px] px-0">
                 <div>
-                  <h3>{category.title}</h3>
-                  <p>{category.subtitle}</p>
+                  <h3 className="text-[15px] font-semibold">{category.title}</h3>
+                  <p className="text-[11px] text-[#888] mt-[8px]">{category.subtitle}</p>
                 </div>
 
-                <ArrowRight size={17} />
+                <ArrowRight size={17} className="text-[#f32d27] shrink-0" />
               </div>
             </Link>
           ))}
@@ -307,40 +316,44 @@ function Home() {
       </section>
 
       {/* Brands */}
-      <section className="brand-section" id="brands">
-        <p className="brand-caption">
+      <section className="py-[45px] px-[4.5%] max-[600px]:py-[40px] max-[600px]:px-[5%] border-b border-[#222]" id="brands">
+        <p className="text-center text-[#666] text-[9px] tracking-[2px] mb-[40px]">
           ICONIC GUITAR BRANDS. AUTHENTIC SOUND. AUTHORIZED DEALERS.
         </p>
 
-        <div className="brand-list">
-          <span className="brand-fender">Fender</span>
-          <span className="brand-yamaha">YAMAHA</span>
-          <span className="brand-gibson">Gibson</span>
-          <span className="brand-taylor">Taylor</span>
-          <span className="brand-kawai">Ibanez</span>
-          <span className="brand-stentor">Cort</span>
+        <div className="flex max-[600px]:flex-wrap justify-between max-[600px]:justify-center items-center gap-[25px] max-[600px]:gap-y-[25px] max-[600px]:gap-x-[35px]">
+          <span className="text-[#ddd] text-[23px] max-[600px]:text-[18px] font-bold font-[Georgia,serif] italic">Fender</span>
+          <span className="text-[#ddd] text-[20px] max-[600px]:text-[18px] font-bold tracking-[2px]">YAMAHA</span>
+          <span className="text-[#ddd] text-[23px] max-[600px]:text-[18px] font-bold font-[Georgia,serif] italic">Gibson</span>
+          <span className="text-[#ddd] text-[19px] max-[600px]:text-[18px] font-bold">Taylor</span>
+          <span className="text-[#ddd] text-[20px] max-[600px]:text-[18px] font-bold">Ibanez</span>
+          <span className="text-[#ddd] text-[16px] max-[600px]:text-[18px] font-bold">Cort</span>
         </div>
       </section>
 
       {/* Products */}
-      <section className="section products-section" id="products">
-        <div className="section-heading">
+      <section className="py-[90px] px-[4.5%] max-[600px]:py-[60px] max-[600px]:px-[5%] border-b border-[#222]" id="products">
+        <div className="flex max-[600px]:flex-col items-end max-[600px]:items-start justify-between gap-[20px] mb-[30px]">
           <div>
-            <p className="eyebrow">/ GOOD GEAR. GREAT POSSIBILITIES.</p>
-            <h2>Better Price. Better Music.</h2>
+            <p className="text-[10px] text-[#999] tracking-[1.5px] mb-[16px] first-letter:text-[#f32d27]">/ GOOD GEAR. GREAT POSSIBILITIES.</p>
+            <h2 className="text-[clamp(28px,3vw,42px)] max-[600px]:text-[30px] font-normal tracking-[-1.5px]">Better Price. Better Music.</h2>
           </div>
 
-          <Link to="/products" className="text-link">
-            Shop all guitars <ArrowRight size={14} />
+          <Link to="/products" className="inline-flex items-center gap-[10px] text-[11px] text-[#f4f4f4] no-underline whitespace-nowrap hover:text-[#f32d27]">
+            Shop all guitars <ArrowRight size={14} className="text-[#f32d27]" />
           </Link>
         </div>
 
-        <div className="product-tabs">
+        <div className="flex gap-[25px] max-[600px]:gap-[18px] border-b border-[#333] mb-[28px] overflow-x-auto">
           {["Bestsellers", "New arrivals", "Staff picks", "Under ₹25,000"].map(
             (tab) => (
               <button
                 key={tab}
-                className={activeTab === tab ? "active" : ""}
+                className={`shrink-0 bg-transparent border-0 pb-[15px] text-[11px] cursor-pointer ${
+                  activeTab === tab
+                    ? "text-[#f32d27] border-b-2 border-[#f32d27]"
+                    : "text-[#888]"
+                }`}
                 onClick={() => setActiveTab(tab)}
               >
                 {tab}
@@ -349,48 +362,53 @@ function Home() {
           )}
         </div>
 
-        <div className="product-grid">
+        <div className="grid grid-cols-4 max-[900px]:grid-cols-2 gap-[18px] max-[600px]:gap-[12px]">
           {visibleProducts.map((product) => {
             const productKey = product._id || product.name;
             const formattedPrice = `₹${Number(product.price || 0).toLocaleString("en-IN")}`;
             const inStock = product.stock === undefined || Number(product.stock) > 0;
+            const isWishlisted = wishlist.includes(product.name);
 
             return (
-            <article className="product-card" key={productKey}>
-              <div className="product-image">
-                <img src={product.image} alt={product.name} />
+            <article className="group" key={productKey}>
+              <div className="w-full aspect-square relative bg-[#f7f7f7] overflow-hidden">
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  className="w-full h-full block object-contain object-center p-[14px] max-[600px]:p-[8px] transition-transform duration-400 group-hover:scale-[1.03]"
+                />
 
-                <span className="product-label">{product.label || "FEATURED"}</span>
+                <span className="absolute top-[14px] left-[14px] bg-[#eee] text-[#111] py-[6px] px-[9px] text-[8px] font-bold">{product.label || "FEATURED"}</span>
 
                 <button
-                  className={`favorite-button ${
-                    wishlist.includes(product.name) ? "favorite-active" : ""
+                  className={`absolute top-[12px] right-[12px] w-[28px] h-[28px] border-0 rounded-full bg-[#eee] grid place-items-center cursor-pointer ${
+                    isWishlisted ? "text-[#f32d27]" : "text-[#111]"
                   }`}
                   aria-label="Add to wishlist"
                   onClick={() => toggleWishlist(product.name)}
                 >
-                  <Heart size={16} fill={wishlist.includes(product.name) ? "currentColor" : "none"} />
+                  <Heart size={16} fill={isWishlisted ? "currentColor" : "none"} />
                 </button>
               </div>
 
-              <div className="product-details">
-                <p className="product-brand">{product.brand || "RHYTHM"}</p>
+              <div className="py-[18px] px-0">
+                <p className="text-[9px] text-[#777] tracking-[1px] mb-[8px]">{product.brand || "RHYTHM"}</p>
 
-                <h3>{product.name}</h3>
+                <h3 className="text-[14px] max-[600px]:text-[12px] font-semibold mb-[7px]">{product.name}</h3>
 
-                <p className="product-description">
+                <p className="text-[11px] max-[600px]:text-[10px] max-[600px]:leading-[1.5] text-[#888]">
                   {product.description || product.category}
                 </p>
 
-                <div className="product-rating">
-                  <span>★★★★★</span>
-                  <small>{product.rating || 4.8}</small>
+                <div className="flex items-center gap-[8px] my-[12px]">
+                  <span className="text-[#f32d27] text-[13px] tracking-[1px]">★★★★★</span>
+                  <small className="text-[#777] text-[10px]">{product.rating || 4.8}</small>
                 </div>
 
-                <div className="product-bottom">
+                <div className="flex items-center justify-between gap-[12px]">
                   <div>
-                    <strong>{formattedPrice}</strong>
-                    <small className="stock-status">
+                    <strong className="block text-[16px] max-[600px]:text-[13px] font-medium">{formattedPrice}</strong>
+                    <small className="block text-[#7eaa7b] text-[9px] mt-[8px]">
                       {inStock
                         ? "● In stock · Ready to ship"
                         : "● Out of stock"}
@@ -398,7 +416,7 @@ function Home() {
                   </div>
 
                   <button
-                    className="add-button"
+                    className="w-[35px] h-[35px] max-[600px]:w-[30px] max-[600px]:h-[30px] shrink-0 bg-transparent text-[#ddd] border border-[#333] grid place-items-center cursor-pointer hover:bg-[#f32d27] hover:border-[#f32d27]"
                     aria-label="Add to cart"
                     disabled={!inStock}
                     onClick={() => handleAddToCart(product)}
@@ -414,37 +432,37 @@ function Home() {
       </section>
 
       {/* Reviews */}
-      <section className="reviews-section">
-        <div className="section">
-          <div className="section-heading">
+      <section className="bg-[#111]">
+        <div className="py-[90px] px-[4.5%] max-[600px]:py-[60px] max-[600px]:px-[5%]">
+          <div className="flex max-[600px]:flex-col items-end max-[600px]:items-start justify-between gap-[20px] mb-[30px]">
             <div>
-              <p className="eyebrow">/ THE WORD ON THE STREET</p>
-              <h2>Good guitars. Better company.</h2>
+              <p className="text-[10px] text-[#999] tracking-[1.5px] mb-[16px] first-letter:text-[#f32d27]">/ THE WORD ON THE STREET</p>
+              <h2 className="text-[clamp(28px,3vw,42px)] max-[600px]:text-[30px] font-normal tracking-[-1.5px]">Good guitars. Better company.</h2>
             </div>
 
-            <a href="#reviews" className="text-link">
-              4.9 / 5 from 1,200+ reviews <ArrowRight size={14} />
+            <a href="#reviews" className="inline-flex items-center gap-[10px] text-[11px] text-[#f4f4f4] no-underline whitespace-nowrap hover:text-[#f32d27]">
+              4.9 / 5 from 1,200+ reviews <ArrowRight size={14} className="text-[#f32d27]" />
             </a>
           </div>
 
-          <div className="review-grid" id="reviews">
+          <div className="grid grid-cols-3 max-[900px]:grid-cols-1 gap-[18px]" id="reviews">
             {reviews.map((review) => (
-              <article className="review-card" key={review.name}>
-                <div className="review-top">
-                  <span className="review-stars">★★★★★</span>
-                  <ShieldCheck size={15} />
+              <article className="border border-[#292929] p-[24px] max-[600px]:p-[20px] min-w-0" key={review.name}>
+                <div className="flex justify-between items-center">
+                  <span className="text-[#f32d27] tracking-[2px] text-[14px]">★★★★★</span>
+                  <ShieldCheck size={15} className="text-[#777]" />
                 </div>
 
-                <p className="review-text">"{review.text}"</p>
+                <p className="text-[13px] leading-[1.8] text-[#ddd] my-[25px]">"{review.text}"</p>
 
-                <div className="review-author">
-                  <span className="review-avatar">
+                <div className="flex items-center gap-[12px]">
+                  <span className="w-[34px] h-[34px] shrink-0 bg-[#222] rounded-full grid place-items-center text-[12px] text-[#aaa]">
                     {review.name.charAt(0)}
                   </span>
 
-                  <div>
-                    <strong>{review.name}</strong>
-                    <small>{review.role}</small>
+                  <div className="flex flex-col gap-[5px]">
+                    <strong className="text-[11px]">{review.name}</strong>
+                    <small className="text-[9px] text-[#777]">{review.role}</small>
                   </div>
                 </div>
               </article>
@@ -454,35 +472,39 @@ function Home() {
       </section>
 
       {/* Guitar Journal */}
-      <section className="section journal-section">
-        <div className="section-heading">
+      <section className="py-[90px] px-[4.5%] max-[600px]:py-[60px] max-[600px]:px-[5%] w-full max-w-[1600px] mx-auto">
+        <div className="flex max-[600px]:flex-col items-end max-[600px]:items-start justify-between gap-[20px] mb-[30px]">
           <div>
-            <p className="eyebrow">
+            <p className="text-[10px] text-[#999] tracking-[1.5px] mb-[16px] first-letter:text-[#f32d27]">
               / A LITTLE INSPIRATION GOES A LONG WAY
             </p>
-            <h2>Stay in tune.</h2>
+            <h2 className="text-[clamp(28px,3vw,42px)] max-[600px]:text-[30px] font-normal tracking-[-1.5px]">Stay in tune.</h2>
           </div>
 
-          <a href="#journal" className="text-link">
-            Explore the journal <ArrowRight size={14} />
+          <a href="#journal" className="inline-flex items-center gap-[10px] text-[11px] text-[#f4f4f4] no-underline whitespace-nowrap hover:text-[#f32d27]">
+            Explore the journal <ArrowRight size={14} className="text-[#f32d27]" />
           </a>
         </div>
 
-        <div className="journal-grid" id="journal">
-          {articles.map((article) => (
-            <article className="journal-card" key={article.title}>
-              <a href="#journal" className="journal-image">
-                <img src={article.image} alt={article.title} />
+        <div className="grid grid-cols-3 max-[900px]:grid-cols-2 max-[600px]:grid-cols-1 gap-[24px] max-[600px]:gap-[30px] w-full" id="journal">
+          {articles.map((article, idx) => (
+            <article key={article.title}>
+              <a href="#journal" className="block w-full h-[310px] max-[600px]:h-auto max-[600px]:aspect-video overflow-hidden bg-[#171717]">
+                <img
+                  src={article.image}
+                  alt={article.title}
+                  className={`w-full h-full block object-cover ${idx === 2 ? "object-[65%_center]" : "object-center"}`}
+                />
               </a>
 
-              <div className="journal-meta">
-                <span>{article.category}</span>
-                <small>5 MIN READ</small>
+              <div className="flex justify-between gap-[12px] mt-[18px] mb-[12px]">
+                <span className="text-[#f32d27] text-[9px] tracking-[1px]">{article.category}</span>
+                <small className="text-[#777] text-[9px] whitespace-nowrap">5 MIN READ</small>
               </div>
 
-              <a href="#journal" className="journal-title">
-                <h3>{article.title}</h3>
-                <ArrowRight size={16} />
+              <a href="#journal" className="flex items-start justify-between gap-[15px] text-[#f4f4f4] no-underline">
+                <h3 className="text-[16px] font-normal leading-[1.5]">{article.title}</h3>
+                <ArrowRight size={16} className="text-[#f32d27] shrink-0" />
               </a>
             </article>
           ))}
@@ -490,120 +512,121 @@ function Home() {
       </section>
 
       {/* Newsletter */}
-      <section className="newsletter">
+      <section className="bg-[#eeeae4] text-[#171717] py-[45px] px-[4.5%] max-[600px]:py-[40px] max-[600px]:px-[5%] flex max-[900px]:flex-col items-center max-[900px]:items-start justify-between gap-[40px]">
         <div>
-          <h2>Your inbox. With better tone.</h2>
-          <p>
+          <h2 className="text-[30px] max-[600px]:text-[25px] font-normal tracking-[-1px]">Your inbox. With better tone.</h2>
+          <p className="text-[#777] text-[11px] leading-[1.7] mt-[12px]">
             Fresh guitars, good reads, and exclusive offers.
             No noise. Just the good stuff.
           </p>
         </div>
 
-        <form className="newsletter-form" onSubmit={handleNewsletter}>
+        <form className="w-[42%] max-[900px]:w-full grid grid-cols-[minmax(0,1fr)_auto]" onSubmit={handleNewsletter}>
           <input
             type="email"
             placeholder="Enter your email address"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             required
+            className="min-w-0 p-[15px] border border-[#ccc] bg-transparent text-[#111] text-[11px] outline-none"
           />
 
-          <button type="submit">
+          <button type="submit" className="bg-[#f32d27] text-[#fff] border-0 px-[18px] max-[600px]:px-[12px] flex items-center gap-[12px] text-[11px] cursor-pointer">
             Stay in tune <ArrowRight size={15} />
           </button>
 
-          <small>
+          <small className="col-span-full text-[#888] text-[9px] mt-[12px]">
             By subscribing, you agree to our Privacy Policy.
           </small>
         </form>
       </section>
 
       {/* Footer */}
-      <footer className="rhythm-footer" id="contact">
-        <div className="footer-main">
-          <div className="footer-about">
-            <a href="/" className="footer-logo">
-              <span className="logo-symbol">
-                R<span>Ⅱ</span>
+      <footer className="pt-[55px] px-[4.5%] pb-[25px] bg-[#080808]" id="contact">
+        <div className="grid grid-cols-[1.6fr_1fr_1fr_1fr] max-[900px]:grid-cols-2 gap-[50px] max-[900px]:gap-[35px] max-[600px]:gap-y-[35px] max-[600px]:gap-x-[20px] pb-[50px]">
+          <div className="max-[600px]:col-span-full">
+            <a href="/" className="flex items-center gap-[10px] mb-[20px] text-[#f4f4f4] no-underline">
+              <span className="text-[#f32d27] text-[42px] font-extrabold tracking-[-5px] leading-none">
+                R<span className="text-[17px] tracking-[-3px]">Ⅱ</span>
               </span>
-              <strong>RhyThm</strong>
+              <strong className="text-[35px] tracking-[-2px]">RhyThm</strong>
             </a>
 
-            <p>
+            <p className="text-[#888] text-[11px] leading-[1.8] max-w-[260px] mb-[20px]">
               For the first-timers. The late-night players.
               The ones who can't put it down. Find your
               perfect guitar at RhyThm.
             </p>
 
-            <a href="mailto:hello@rhythm.music">
+            <a href="mailto:hello@rhythm.music" className="block text-[11px] mb-[10px] text-[#f4f4f4] no-underline">
               hello@rhythm.music
             </a>
 
-            <small>
+            <small className="text-[#777] text-[10px]">
               Talk guitars with us · Mon-Sat, 10am-7pm
             </small>
 
             
-<div className="social-links">
-  <a href="#instagram" aria-label="Instagram">
+<div className="flex gap-[15px] mt-[20px]">
+  <a href="#instagram" aria-label="Instagram" className="text-[#aaa] text-[12px] no-underline">
     IG
   </a>
 
-  <a href="#youtube" aria-label="YouTube">
+  <a href="#youtube" aria-label="YouTube" className="text-[#aaa] text-[12px] no-underline">
     YT
   </a>
 
-  <a href="#facebook" aria-label="Facebook">
+  <a href="#facebook" aria-label="Facebook" className="text-[#aaa] text-[12px] no-underline">
     FB
   </a>
 </div>
 
           </div>
 
-          <div className="footer-column">
-            <h4>Shop guitars</h4>
-            <a href="#categories">Electric guitars</a>
-            <a href="#categories">Acoustic guitars</a>
-            <a href="#categories">Bass guitars</a>
-            <a href="#products">Best sellers</a>
-            <a href="#products">New arrivals</a>
-            <a href="#products">Guitar accessories</a>
+          <div className="flex flex-col gap-[15px]">
+            <h4 className="text-[11px] font-semibold mb-[5px]">Shop guitars</h4>
+            <a href="#categories" className="text-[#888] text-[10px] no-underline hover:text-[#f32d27]">Electric guitars</a>
+            <a href="#categories" className="text-[#888] text-[10px] no-underline hover:text-[#f32d27]">Acoustic guitars</a>
+            <a href="#categories" className="text-[#888] text-[10px] no-underline hover:text-[#f32d27]">Bass guitars</a>
+            <a href="#products" className="text-[#888] text-[10px] no-underline hover:text-[#f32d27]">Best sellers</a>
+            <a href="#products" className="text-[#888] text-[10px] no-underline hover:text-[#f32d27]">New arrivals</a>
+            <a href="#products" className="text-[#888] text-[10px] no-underline hover:text-[#f32d27]">Guitar accessories</a>
           </div>
 
-          <div className="footer-column">
-            <h4>We're here to help</h4>
-            <a href="#contact">Contact us</a>
-            <a href="#shipping">Shipping & delivery</a>
-            <a href="#returns">Returns & exchanges</a>
-            <a href="#tracking">Track your order</a>
-            <a href="#warranty">Warranty & repairs</a>
-            <a href="#faq">FAQs</a>
+          <div className="flex flex-col gap-[15px]">
+            <h4 className="text-[11px] font-semibold mb-[5px]">We're here to help</h4>
+            <a href="#contact" className="text-[#888] text-[10px] no-underline hover:text-[#f32d27]">Contact us</a>
+            <a href="#shipping" className="text-[#888] text-[10px] no-underline hover:text-[#f32d27]">Shipping & delivery</a>
+            <a href="#returns" className="text-[#888] text-[10px] no-underline hover:text-[#f32d27]">Returns & exchanges</a>
+            <a href="#tracking" className="text-[#888] text-[10px] no-underline hover:text-[#f32d27]">Track your order</a>
+            <a href="#warranty" className="text-[#888] text-[10px] no-underline hover:text-[#f32d27]">Warranty & repairs</a>
+            <a href="#faq" className="text-[#888] text-[10px] no-underline hover:text-[#f32d27]">FAQs</a>
           </div>
 
-          <div className="footer-column">
-            <h4>Inside RhyThm</h4>
-            <a href="#story">Our story</a>
-            <a href="#stores">Visit the store</a>
-            <a href="#journal">The journal</a>
-            <a href="#brands">Our brands</a>
-            <a href="#giftcards">Gift cards</a>
-            <a href="/admin-login">Admin</a>
+          <div className="flex flex-col gap-[15px]">
+            <h4 className="text-[11px] font-semibold mb-[5px]">Inside RhyThm</h4>
+            <a href="#story" className="text-[#888] text-[10px] no-underline hover:text-[#f32d27]">Our story</a>
+            <a href="#stores" className="text-[#888] text-[10px] no-underline hover:text-[#f32d27]">Visit the store</a>
+            <a href="#journal" className="text-[#888] text-[10px] no-underline hover:text-[#f32d27]">The journal</a>
+            <a href="#brands" className="text-[#888] text-[10px] no-underline hover:text-[#f32d27]">Our brands</a>
+            <a href="#giftcards" className="text-[#888] text-[10px] no-underline hover:text-[#f32d27]">Gift cards</a>
+            <a href="/admin-login" className="text-[#888] text-[10px] no-underline hover:text-[#f32d27]">Admin</a>
             
 
           </div>
         </div>
 
-        <div className="footer-bottom">
-          <small>
+        <div className="border-t border-[#222] pt-[25px] flex max-[600px]:flex-col items-center max-[600px]:items-start justify-between gap-[20px]">
+          <small className="text-[#666] text-[9px]">
             © 2026 RhyThm. All rights reserved. Made for guitar players.
           </small>
 
-          <div>
-            <a href="#privacy">Privacy policy</a>
-            <a href="#terms">Terms of service</a>
+          <div className="flex gap-[20px] max-[600px]:flex-wrap">
+            <a href="#privacy" className="text-[#666] text-[9px] no-underline hover:text-[#f32d27]">Privacy policy</a>
+            <a href="#terms" className="text-[#666] text-[9px] no-underline hover:text-[#f32d27]">Terms of service</a>
           </div>
 
-          <small>VISA · Mastercard · PayPal · UPI</small>
+          <small className="text-[#666] text-[9px]">VISA · Mastercard · PayPal · UPI</small>
         </div>
       </footer>
     </div>

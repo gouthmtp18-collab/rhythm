@@ -9,11 +9,11 @@ function ProductDiscovery({
   productCount,
 }) {
   return (
-    <section className="rhythm-discovery-section">
-      <div className="rhythm-discovery-options">
+    <section className="mt-[22px] mb-[28px] text-[#ffffff]">
+      <div className="flex max-[600px]:flex-col justify-between items-center max-[600px]:items-stretch gap-[24px] flex-wrap p-[20px] bg-[#141416] border border-[#29292e] rounded-[10px]">
         {/* Maximum price filter */}
-        <div className="rhythm-discovery-price">
-          <label>
+        <div className="flex flex-col gap-[12px] flex-1 min-w-[220px] max-[600px]:min-w-full">
+          <label className="text-[#e8e8e8] text-[13px] font-semibold">
             Maximum price: ₹
             {Number(maxPrice).toLocaleString("en-IN")}
           </label>
@@ -27,12 +27,16 @@ function ProductDiscovery({
             onChange={(event) =>
               setMaxPrice(Number(event.target.value))
             }
+            className="w-full accent-[#ff5145] cursor-pointer"
           />
         </div>
 
         {/* Sorting */}
-        <div className="rhythm-discovery-sort">
-          <label htmlFor="rhythm-product-sort">
+        <div className="flex flex-col gap-[10px] min-w-[220px] max-[600px]:min-w-full">
+          <label
+            htmlFor="rhythm-product-sort"
+            className="text-[#e8e8e8] text-[13px] font-semibold"
+          >
             Sort by
           </label>
 
@@ -42,6 +46,7 @@ function ProductDiscovery({
             onChange={(event) =>
               setSortOrder(event.target.value)
             }
+            className="w-full py-[12px] px-[14px] bg-[#1c1c20] border border-[#333338] rounded-[8px] text-[#ffffff] outline-none cursor-pointer focus:border-[#ff5145]"
           >
             <option value="default">Default sorting</option>
             <option value="low-to-high">
@@ -54,7 +59,7 @@ function ProductDiscovery({
         </div>
       </div>
 
-      <p className="rhythm-discovery-count">
+      <p className="mt-[14px] mb-0 text-[#9b9ba3] text-[13px]">
         {productCount} products found
       </p>
     </section>
