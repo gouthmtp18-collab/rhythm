@@ -55,7 +55,7 @@ const signup = async (req, res) => {
        if(existingNumber){
         return res.status(400).json({
           success : false,
-          message : "Phone Number is already Using"
+          message : "Number is already registered"
         })
        };
 
