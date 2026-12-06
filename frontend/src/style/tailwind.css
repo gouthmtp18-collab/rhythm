@@ -1,2 +1,14 @@
 @import "tailwindcss";
 
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #080808;
+    color: #f4f4f4;
+    font-family: "Inter", "DM Sans", system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+}
