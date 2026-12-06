@@ -46,7 +46,19 @@ const signup = async (req, res) => {
         message: "Please fill all fields"
       });
     }
-       
+       // Validate number
+         const ValidateNumber = number.trim();
+       const existingNumber = await User.findOne({
+        phone : ValidateNumber
+       })
+
+       if(existingNumber){
+        return res.status(400).json({
+          success : false,
+          message : "Phone Number is already Using"
+        })
+       };
+
     // Validate name format
     const nameRegex = /^[A-Za-z ]{3,30}$/;
     if (!nameRegex.test(name.trim())) {
