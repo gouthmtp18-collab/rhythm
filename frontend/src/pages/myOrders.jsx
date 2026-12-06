@@ -315,7 +315,13 @@ function MyOrders() {
 
                     <div>
                       <span className="block text-[#888] text-[12px] mb-[5px]">Payment Status</span>
-                      <p className="text-[#ddd] text-[13px]">{order.paymentStatus || "Pending"}</p>
+                      <p className="text-[#ddd] text-[13px]">
+                        {(order.orderStatus || order.status) === "Delivered" &&
+                        (!order.paymentStatus ||
+                          order.paymentStatus === "Pending")
+                          ? "Payment Success"
+                          : order.paymentStatus || "Pending"}
+                      </p>
                     </div>
                   </div>
 

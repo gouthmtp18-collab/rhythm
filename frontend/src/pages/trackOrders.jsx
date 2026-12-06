@@ -348,7 +348,13 @@ function TrackOrders() {
                         <CreditCard size={19} className="shrink-0 text-[#ff5148] mt-[3px]" />
                         <div>
                           <span className="block text-[13px] text-[#777777] mb-[7px]">Payment Status</span>
-                          <p className="text-[15px] font-bold text-[#171717] m-0 break-all">{order.paymentStatus || "Pending"}</p>
+                          <p className="text-[15px] font-bold text-[#171717] m-0 break-all">
+                            {(order.orderStatus || order.status) === "Delivered" &&
+                            (!order.paymentStatus ||
+                              order.paymentStatus === "Pending")
+                              ? "Payment Success"
+                              : order.paymentStatus || "Pending"}
+                          </p>
                         </div>
                       </div>
 

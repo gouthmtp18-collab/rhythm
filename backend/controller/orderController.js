@@ -321,9 +321,15 @@ const updateOrderStatus = async (req, res) => {
       });
     }
 
+    const updateFields = { orderStatus: status };
+
+    if (status === "Delivered") {
+      updateFields.paymentStatus = "Payment Success";
+    }
+
     const order = await Order.findByIdAndUpdate(
       req.params.id,
-      { orderStatus: status },
+      updateFields,
       { new: true, runValidators: true }
     );
 

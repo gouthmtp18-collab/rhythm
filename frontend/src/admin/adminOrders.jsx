@@ -132,6 +132,10 @@ function AdminOrders() {
         throw new Error(data.message || "Unable to update status");
       }
 
+      const updatedPaymentStatus =
+        data.order?.paymentStatus ||
+        (newStatus === "Delivered" ? "Payment Success" : undefined);
+
       setOrders((previous) =>
         previous.map((order) =>
           order._id === orderId
@@ -139,6 +143,7 @@ function AdminOrders() {
                 ...order,
                 orderStatus: newStatus,
                 status: newStatus,
+                paymentStatus: updatedPaymentStatus || order.paymentStatus,
               }
             : order
         )
@@ -150,6 +155,7 @@ function AdminOrders() {
               ...previous,
               orderStatus: newStatus,
               status: newStatus,
+              paymentStatus: updatedPaymentStatus || previous.paymentStatus,
             }
           : previous
       );
@@ -553,7 +559,11 @@ function AdminOrders() {
 
               <p className="text-[#aaa] my-[9px] leading-[1.5] [overflow-wrap:anywhere]">
                 <strong className="text-white">Payment Status:</strong>{" "}
-                {selectedOrder.paymentStatus || "Pending"}
+                {getStatus(selectedOrder) === "Delivered" &&
+                (!selectedOrder.paymentStatus ||
+                  selectedOrder.paymentStatus === "Pending")
+                  ? "Payment Success"
+                  : selectedOrder.paymentStatus || "Pending"}
               </p>
             </div>
 
