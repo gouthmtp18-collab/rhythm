@@ -431,11 +431,74 @@ const updateOrderStatus = async (req, res) => {
       }
     }
 
+    const wasAlreadyCancelled = existingOrder.orderStatus === "Cancelled";
+    if (status === "Cancelled" && !wasAlreadyCancelled) {
+      const now = new Date();
+      const isPaid =
+        existingOrder.paymentStatus === "Paid" ||
+        existingOrder.paymentStatus === "Payment Success";
+
+      updateFields.cancellationReason =
+        existingOrder.cancellationReason || "Cancelled by admin";
+      updateFields.cancellationDetails = {
+        status: isPaid ? "REFUND_INITIATED" : "CANCELLED",
+        reason: existingOrder.cancellationReason || "Cancelled by admin",
+        comments: "",
+        requestedBy: req.user?.id || null,
+        requestedAt: now,
+        cancelledAt: now,
+        refund: {
+          amount: isPaid ? existingOrder.totalAmount : 0,
+          paymentMethod: existingOrder.paymentMethod,
+          refundMethod: isPaid ? "ORIGINAL_SOURCE" : "",
+          status: isPaid ? "INITIATED" : "NOT_REQUIRED",
+          gateway: isPaid ? "manual" : "",
+          initiatedBy: isPaid ? req.user?.id || null : null,
+          initiatedAt: isPaid ? now : null,
+        },
+        statusHistory: [
+          {
+            status: "CANCELLED",
+            note: "Order cancelled by admin",
+            actorId: req.user?.id || null,
+            actorRole: "admin",
+            timestamp: now,
+          },
+          ...(isPaid
+            ? [
+                {
+                  status: "REFUND_INITIATED",
+                  note: "Refund initiated after admin cancellation",
+                  actorId: req.user?.id || null,
+                  actorRole: "admin",
+                  timestamp: now,
+                },
+              ]
+            : []),
+        ],
+      };
+
+      if (isPaid) {
+        updateFields.paymentStatus = "Refund Initiated";
+      }
+    }
+
     const order = await Order.findByIdAndUpdate(
       req.params.id,
       updateFields,
       { new: true, runValidators: true }
     );
+
+    if (status === "Cancelled" && !wasAlreadyCancelled) {
+      for (const item of existingOrder.items || []) {
+        if (item.product && item.quantity) {
+          await Product.updateOne(
+            { _id: item.product },
+            { $inc: { stock: item.quantity } }
+          ).catch(() => {});
+        }
+      }
+    }
 
     return res.status(200).json({
       success: true,

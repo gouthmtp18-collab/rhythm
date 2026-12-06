@@ -11,6 +11,8 @@ import {
   CalendarDays,
   CreditCard,
   Music2,
+  RotateCcw,
+  Eye,
 } from "lucide-react";
 
 const API_URL = "http://localhost:5000/api";
@@ -174,6 +176,54 @@ function TrackOrders() {
                   }`}
                 >
                   <Icon size={21} />
+                      <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
+                    </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                 </div>
 
                 <div className="mt-[17px] max-[600px]:mt-[3px] max-w-[160px] max-[600px]:max-w-none">
@@ -185,6 +235,54 @@ function TrackOrders() {
                       CURRENT STATUS
                     </span>
                   )}
+                      <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
+                    </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                 </div>
 
                 {index !== trackingSteps.length - 1 && (
@@ -320,7 +418,55 @@ function TrackOrders() {
                         <h2 className="font-['Manrope',sans-serif] text-[21px] max-[600px]:text-[16px] font-extrabold text-[#171717] m-0 break-all">
                           #{order.orderId || order._id}
                         </h2>
+                            <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
+                    </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
+                        </div>
                       </div>
+                    )}
+
+                </div>
 
                       <span
                         className={`inline-flex items-center justify-center py-[10px] px-[18px] rounded-[30px] text-[13px] font-extrabold whitespace-nowrap ${
@@ -331,7 +477,55 @@ function TrackOrders() {
                       >
                         {status}
                       </span>
+                          <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
                     </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                </div>
 
                     <div className="h-[1px] bg-[#eeeeee] my-[25px] mx-0"></div>
 
@@ -341,8 +535,104 @@ function TrackOrders() {
                         <div>
                           <span className="block text-[13px] text-[#777777] mb-[7px]">Order Date</span>
                           <p className="text-[15px] font-bold text-[#171717] m-0 break-all">{formatDate(order.createdAt)}</p>
+                              <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
+                    </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
                         </div>
                       </div>
+                    )}
+
+                </div>
+                            <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
+                    </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                </div>
 
                       <div className="flex items-start gap-[13px] min-w-0">
                         <CreditCard size={19} className="shrink-0 text-[#ff5148] mt-[3px]" />
@@ -355,18 +645,306 @@ function TrackOrders() {
                               ? "Payment Success"
                               : order.paymentStatus || "Pending"}
                           </p>
+                              <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
+                    </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
                         </div>
                       </div>
+                    )}
+
+                </div>
+                            <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
+                    </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                </div>
 
                       <div className="flex items-start gap-[13px] min-w-0">
                         <Package size={19} className="shrink-0 text-[#ff5148] mt-[3px]" />
                         <div>
                           <span className="block text-[13px] text-[#777777] mb-[7px]">Payment Method</span>
                           <p className="text-[15px] font-bold text-[#171717] m-0 break-all">{order.paymentMethod || "Not available"}</p>
+                              <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
+                    </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
                         </div>
                       </div>
+                    )}
+
+                </div>
+                            <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
                     </div>
-                  </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                </div>
+                          <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
+                    </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                </div>
+                        <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
+                    </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                </div>
 
                   {/* DELIVERY TIMELINE */}
 
@@ -392,7 +970,55 @@ function TrackOrders() {
                           ) : (
                             <Package size={30} />
                           )}
+                              <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
+                    </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
                         </div>
+                      </div>
+                    )}
+
+                </div>
 
                         <div className="flex-1 min-w-0">
                           <h3 className="text-[#171717] text-[16px] max-[600px]:text-[14px] font-extrabold mt-0 mx-0 mb-[9px]">
@@ -406,7 +1032,55 @@ function TrackOrders() {
                           <p className="text-[#777777] text-[13px] my-[5px] mx-0">
                             Price: {formatPrice(item.price)}
                           </p>
+                              <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
+                    </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
                         </div>
+                      </div>
+                    )}
+
+                </div>
 
                         <strong className="text-[#171717] text-[16px] max-[600px]:text-[14px] max-[600px]:ml-auto font-extrabold whitespace-nowrap">
                           {formatPrice(
@@ -414,7 +1088,55 @@ function TrackOrders() {
                               (item.price || 0) * (item.quantity || 1)
                           )}
                         </strong>
+                            <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
+                    </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
+                        </div>
                       </div>
+                    )}
+
+                </div>
                     ))}
 
                     <div className="flex justify-between items-center gap-[15px] pt-[24px]">
@@ -422,8 +1144,104 @@ function TrackOrders() {
                       <strong className="font-['Manrope',sans-serif] text-[25px] max-[600px]:text-[21px] text-[#ff5148] font-extrabold">
                         {formatPrice(order.totalAmount)}
                       </strong>
+                          <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
                     </div>
-                  </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                </div>
+                        <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
+                    </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                </div>
 
                   {/* DELIVERY ADDRESS */}
 
@@ -431,7 +1249,55 @@ function TrackOrders() {
                     <div className="flex items-start gap-[17px] py-[25px] px-[30px] max-[600px]:p-[20px] bg-[#fff8f7] border border-[#ffe5e2] rounded-[16px]">
                       <div className="w-[46px] h-[46px] shrink-0 rounded-[12px] bg-[#ffe5e2] text-[#ff5148] flex items-center justify-center">
                         <MapPin size={23} />
+                            <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
+                    </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
+                        </div>
                       </div>
+                    )}
+
+                </div>
 
                       <div>
                         <h3 className="text-[16px] text-[#171717] font-extrabold mt-0 mx-0 mb-[8px]">Delivery Address</h3>
@@ -448,9 +1314,153 @@ function TrackOrders() {
                             .filter(Boolean)
                             .join(", ")}
                         </p>
-                      </div>
+                            <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
                     </div>
                   )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                </div>
+                          <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
+                    </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                </div>
+                  )}
+
+                      <span className="text-[#171717] text-[14px]">Order tracking &amp; return details:</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/orders/${order._id}`)}
+                        className="inline-flex items-center gap-[7px] py-[9px] px-[15px] rounded-[9px] bg-[#171717] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#ff5148]"
+                      >
+                        <Eye size={15} />
+                        View Order Details
+                      </button>
+                    </div>
+                  )}
+
+                  {/* RETURN REQUESTS LINKED TO THIS ORDER */}
+                  {Array.isArray(order.returnRequests) &&
+                    order.returnRequests.length > 0 && (
+                      <div className="p-[25px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                        <h3 className="font-['Manrope',sans-serif] text-[18px] font-extrabold text-[#171717] mb-[14px] flex items-center gap-[9px]">
+                          <RotateCcw size={18} className="text-[#ff5148]" />
+                          Return Requests
+                        </h3>
+                        <div className="flex flex-col gap-[12px]">
+                          {order.returnRequests.map((ret) => (
+                            <div
+                              key={ret._id}
+                              className="p-[14px] rounded-[12px] bg-[#fff7f6] border border-[#ffe2df] flex flex-wrap items-center justify-between gap-[10px]"
+                            >
+                              <div>
+                                <strong className="text-[#171717] text-[14px]">
+                                  {ret.returnId}
+                                </strong>
+                                <p className="text-[#777777] text-[12px] mt-[3px]">
+                                  Status: {ret.status.replaceAll("_", " ")} · Reason:{" "}
+                                  {ret.reason}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/returns/${ret.returnId}`)}
+                                className="py-[9px] px-[14px] rounded-[8px] bg-[#ff5148] text-white text-[12px] font-bold border-0 cursor-pointer hover:bg-[#e9433b]"
+                              >
+                                Track Return
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
                 </div>
               );

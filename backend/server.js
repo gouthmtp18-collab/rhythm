@@ -12,6 +12,7 @@ const otpRoutes = require("./routes/otpRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const wishlistRoutes = require("./routes/wishlistRoutes");
 const orderRoutes = require("./routes/orderRoute");
+const returnRoutes = require("./routes/returnRoutes");
 const adminUserRoutes = require("./routes/adminUserRoutes");
 
 const transporter = require("./config/email");
@@ -93,6 +94,10 @@ app.use("/api/wishlist", wishlistRoutes);
 // ORDER ROUTES
 
 app.use("/api/orders", orderRoutes);
+
+// RETURN & REFUND ROUTES
+
+app.use("/api/returns", returnRoutes);
 
 // ERROR HANDLING MIDDLEWARE
 

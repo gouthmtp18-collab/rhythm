@@ -1,4 +1,3 @@
-
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -13,33 +12,45 @@ import {
   RefreshCw,
   XCircle,
   RotateCcw,
-  X
+  X,
+  Eye,
+  AlertCircle,
 } from "lucide-react";
 
 const API_URL = "http://localhost:5000/api";
 
 const cancelReasons = [
   "Ordered by mistake",
-  "Found a better price",
-  "Delivery taking too long",
+  "Found a better price elsewhere",
+  "Expected delivery time is too long",
+  "Need to change shipping address or phone",
   "Change of mind",
 ];
 
-const returnReasons = [
-  "Damaged or defective item",
-  "Wrong product received",
-  "Quality not as expected",
-  "No longer needed",
+const ACTIVE_RETURN_STATUSES = [
+  "RETURN_REQUESTED",
+  "APPROVED",
+  "PICKUP_SCHEDULED",
+  "PICKUP_FAILED",
+  "PICKED_UP",
+  "IN_TRANSIT",
+  "RECEIVED_AT_WAREHOUSE",
+  "INSPECTED",
+  "REFUND_INITIATED",
+  "REFUNDED",
 ];
 
 function MyOrders() {
   const navigate = useNavigate();
 
   const [orders, setOrders] = useState([]);
+  const [myReturns, setMyReturns] = useState([]);
+  const [activeView, setActiveView] = useState("orders");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [actionModal, setActionModal] = useState(null);
-  const [actionReason, setActionReason] = useState("");
+  const [cancelModalOrder, setCancelModalOrder] = useState(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelComments, setCancelComments] = useState("");
   const [actionError, setActionError] = useState("");
   const [submittingAction, setSubmittingAction] = useState(false);
 
@@ -55,23 +66,28 @@ function MyOrders() {
       setLoading(true);
       setError("");
 
-      const response = await fetch(
-        `${API_URL}/orders/my-orders`,
-        {
+      const [ordersRes, returnsRes] = await Promise.all([
+        fetch(`${API_URL}/orders/my-orders`, {
           method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
-      );
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        fetch(`${API_URL}/returns/my-returns`, {
+          method: "GET",
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+      ]);
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Unable to load orders");
+      const ordersData = await ordersRes.json();
+      if (!ordersRes.ok) {
+        throw new Error(ordersData.message || "Unable to load orders");
       }
 
-      setOrders(data.orders || []);
+      setOrders(ordersData.orders || []);
+
+      if (returnsRes.ok) {
+        const returnsData = await returnsRes.json();
+        setMyReturns(returnsData.returns || []);
+      }
     } catch (err) {
       console.error("Orders Error:", err);
       setError(err.message || "Something went wrong");
@@ -101,7 +117,7 @@ function MyOrders() {
     return new Date(date).toLocaleDateString("en-IN", {
       day: "numeric",
       month: "long",
-      year: "numeric"
+      year: "numeric",
     });
   };
 
@@ -115,28 +131,28 @@ function MyOrders() {
     navigate(`/track-orders?orderId=${encodeURIComponent(id)}`);
   };
 
-  const openActionModal = (type, order) => {
-    setActionModal({ type, order });
-    setActionReason("");
+  const openCancelModal = (order) => {
+    setCancelModalOrder(order);
+    setCancelReason("");
+    setCancelComments("");
     setActionError("");
   };
 
-  const closeActionModal = () => {
+  const closeCancelModal = () => {
     if (submittingAction) return;
-    setActionModal(null);
-    setActionReason("");
+    setCancelModalOrder(null);
+    setCancelReason("");
+    setCancelComments("");
     setActionError("");
   };
 
-  const handleConfirmAction = async (event) => {
+  const handleConfirmCancel = async (event) => {
     event.preventDefault();
-    if (!actionModal?.order) return;
+    if (!cancelModalOrder) return;
 
-    const { type, order } = actionModal;
-    const trimmedReason = actionReason.trim();
-
-    if (type === "return" && !trimmedReason) {
-      setActionError("Please enter a reason for returning this order.");
+    const trimmedReason = cancelReason.trim();
+    if (!trimmedReason) {
+      setActionError("Please select or enter a cancellation reason.");
       return;
     }
 
@@ -150,46 +166,65 @@ function MyOrders() {
       setSubmittingAction(true);
       setActionError("");
 
-      const endpoint =
-        type === "cancel"
-          ? `${API_URL}/orders/${order._id}/cancel`
-          : `${API_URL}/orders/${order._id}/return`;
-
-      const response = await fetch(endpoint, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ reason: trimmedReason }),
-      });
+      const response = await fetch(
+        `${API_URL}/orders/${cancelModalOrder._id}/cancel`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            reason: trimmedReason,
+            comments: cancelComments.trim(),
+          }),
+        }
+      );
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.message ||
-            (type === "cancel"
-              ? "Unable to cancel order"
-              : "Unable to submit return request")
-        );
+        throw new Error(data.message || "Unable to cancel order");
       }
 
-      if (data.order) {
-        setOrders((previous) =>
-          previous.map((item) =>
-            item._id === order._id ? data.order : item
-          )
-        );
-      }
-
-      setActionModal(null);
-      setActionReason("");
+      setCancelModalOrder(null);
+      setCancelReason("");
+      setCancelComments("");
+      await fetchOrders();
     } catch (err) {
       setActionError(err.message || "Something went wrong");
     } finally {
       setSubmittingAction(false);
     }
+  };
+
+  const getProductReturnForOrder = (order, item) => {
+    const productId = String(item.product?._id || item.product || "");
+    return (order.returnRequests || []).find(
+      (ret) => String(ret.productId?._id || ret.productId) === productId
+    );
+  };
+
+  const isItemEligibleForReturn = (order, item) => {
+    if ((order.orderStatus || order.status) !== "Delivered") return false;
+    const prod = item.product;
+    if (prod && prod.returnable === false) return false;
+
+    const prodId = String(prod?._id || prod || "");
+    const hasActive = (order.returnRequests || []).some(
+      (ret) =>
+        String(ret.productId?._id || ret.productId) === prodId &&
+        ACTIVE_RETURN_STATUSES.includes(ret.status)
+    );
+    if (hasActive) return false;
+
+    const windowDays =
+      prod && Number.isFinite(prod.returnWindowDays)
+        ? prod.returnWindowDays
+        : 7;
+    const deliveredRef = order.deliveredAt || order.updatedAt || order.createdAt;
+    const maxAgeMs = windowDays * 24 * 60 * 60 * 1000;
+    return Date.now() - new Date(deliveredRef).getTime() <= maxAgeMs;
   };
 
   return (
@@ -217,7 +252,7 @@ function MyOrders() {
             <h1 className="text-[32px] max-[700px]:text-[26px] font-bold mb-[8px]">My Orders</h1>
 
             <p className="text-[#999] text-[14px] max-[700px]:text-[12px]">
-              View and manage all your Rhythm purchases
+              View, track, cancel, or return your Rhythm purchases
             </p>
           </div>
 
@@ -232,15 +267,47 @@ function MyOrders() {
 
         </div>
 
+        {/* TABS: ORDERS VS RETURNS */}
+
+        <div className="flex flex-wrap gap-[12px] mb-[24px]">
+          <button
+            type="button"
+            onClick={() => setActiveView("orders")}
+            className={`py-[10px] px-[18px] rounded-[10px] text-[13px] font-semibold border cursor-pointer transition-colors ${
+              activeView === "orders"
+                ? "bg-[#ff6258] border-[#ff6258] text-white"
+                : "bg-[#151515] border-[#2d2d2d] text-[#bbb] hover:border-[#ff6258]"
+            }`}
+          >
+            All Orders ({orders.length})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveView("returns")}
+            className={`py-[10px] px-[18px] rounded-[10px] text-[13px] font-semibold border cursor-pointer transition-colors ${
+              activeView === "returns"
+                ? "bg-[#ff6258] border-[#ff6258] text-white"
+                : "bg-[#151515] border-[#2d2d2d] text-[#bbb] hover:border-[#ff6258]"
+            }`}
+          >
+            Returns &amp; Refunds ({myReturns.length})
+          </button>
+        </div>
+
         {/* ORDER COUNT */}
 
         <div className="flex items-center justify-between py-[20px] px-[25px] bg-[#151515] border border-[#292929] rounded-[15px] mb-[25px]">
           <div className="flex items-center gap-[13px] text-[#ff6258]">
             <Package size={22} />
-            <span className="text-[#ccc] text-[15px]">Total Orders</span>
+            <span className="text-[#ccc] text-[15px]">
+              {activeView === "orders" ? "Total Orders" : "Return Requests"}
+            </span>
           </div>
 
-          <strong className="text-[23px] text-[#fff]">{orders.length}</strong>
+          <strong className="text-[23px] text-[#fff]">
+            {activeView === "orders" ? orders.length : myReturns.length}
+          </strong>
         </div>
 
         {/* LOADING */}
@@ -267,9 +334,98 @@ function MyOrders() {
           </div>
         )}
 
+        {/* RETURNS TAB VIEW */}
+
+        {!loading && !error && activeView === "returns" && (
+          myReturns.length === 0 ? (
+            <div className="text-center py-[60px] px-[25px] bg-[#151515] border border-[#292929] rounded-[20px]">
+              <div className="text-[#ff6258] mb-[16px] flex justify-center">
+                <RotateCcw size={42} />
+              </div>
+              <h2 className="text-[22px] mb-[10px]">No Return Requests</h2>
+              <p className="text-[#999] text-[14px] max-w-[460px] mx-auto">
+                Any product return and refund requests from delivered orders will appear here.
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-[18px]">
+              {myReturns.map((ret) => (
+                <div
+                  key={ret._id}
+                  className="bg-[#151515] border border-[#2d2d2d] rounded-[18px] p-[24px]"
+                >
+                  <div className="flex flex-wrap justify-between items-center gap-[12px] pb-[16px] border-b border-[#292929]">
+                    <div>
+                      <span className="text-[#888] text-[11px] tracking-[1.2px]">
+                        RETURN ID
+                      </span>
+                      <h3 className="text-[17px] font-bold mt-[4px]">
+                        {ret.returnId}
+                      </h3>
+                      <p className="text-[12px] text-[#888] mt-[2px]">
+                        Order #{ret.orderId?.orderId} · Requested on {formatDate(ret.createdAt)}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`py-[7px] px-[14px] rounded-[30px] text-[12px] font-semibold border ${
+                        ret.status === "REFUNDED"
+                          ? "text-[#70d6a0] bg-[#14271d] border-[#28543b]"
+                          : ["REJECTED", "PICKUP_FAILED", "RETURN_CANCELLED"].includes(
+                              ret.status
+                            )
+                          ? "text-[#ff7777] bg-[#301919] border-[#633333]"
+                          : "bg-[#29201e] text-[#ffb17c] border-[#594035]"
+                      }`}
+                    >
+                      {ret.status.replaceAll("_", " ")}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-[16px] pt-[18px]">
+                    <div className="flex items-center gap-[14px] min-w-0">
+                      <div className="w-[64px] h-[64px] shrink-0 bg-[#222] border border-[#333] rounded-[10px] overflow-hidden flex items-center justify-center">
+                        {ret.productId?.image ? (
+                          <img
+                            src={ret.productId.image}
+                            alt={ret.productId.name}
+                            className="w-full h-full object-contain p-[4px]"
+                          />
+                        ) : (
+                          <Package size={24} className="text-[#ff6258]" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="text-[15px] font-semibold">
+                          {ret.productId?.name || "Returned Item"}
+                        </h4>
+                        <p className="text-[12px] text-[#999] mt-[3px]">
+                          Reason: {ret.reason}
+                        </p>
+                        <p className="text-[12px] text-[#ff6258] font-semibold mt-[3px]">
+                          Refund: {formatPrice(ret.refundDetails?.amount || ret.refundEligibleAmount)} (
+                          {ret.refundDetails?.status || "NOT_INITIATED"})
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/returns/${ret.returnId}`)}
+                      className="py-[10px] px-[18px] bg-[#281b1a] border border-[#593532] rounded-[10px] text-[#ff7168] text-[13px] font-semibold cursor-pointer hover:bg-[#ff6258] hover:text-white"
+                    >
+                      Track Return
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )
+        )}
+
         {/* EMPTY ORDERS */}
 
-        {!loading && !error && orders.length === 0 && (
+        {!loading && !error && activeView === "orders" && orders.length === 0 && (
           <div className="text-center py-[65px] px-[25px] bg-[#151515] border border-[#292929] rounded-[20px]">
 
             <div className="text-[#ff6258] mb-[20px] flex justify-center">
@@ -279,7 +435,7 @@ function MyOrders() {
             <h2 className="text-[24px] mb-[10px]">No Orders Yet</h2>
 
             <p className="text-[#999] text-[14px] leading-[1.8] max-w-[480px] mt-0 mx-auto mb-[25px]">
-              You haven't purchased any musical instruments yet.
+              You haven&apos;t purchased any musical instruments yet.
               Explore our collection and find your rhythm!
             </p>
 
@@ -295,14 +451,23 @@ function MyOrders() {
 
         {/* ORDERS LIST */}
 
-        {!loading && !error && orders.length > 0 && (
+        {!loading && !error && activeView === "orders" && orders.length > 0 && (
 
           <div className="flex flex-col gap-[23px]">
 
             {orders.map((order) => {
-              const statusKey = getStatusClass(
-                order.orderStatus || order.status
+              const rawStatus = order.orderStatus || order.status || "Pending";
+              const statusKey = getStatusClass(rawStatus);
+              const canCancel = ["Pending", "Confirmed"].includes(rawStatus);
+              const isIneligibleCancelStage = [
+                "Shipped",
+                "Out for Delivery",
+              ].includes(rawStatus);
+
+              const hasReturnableItem = (order.items || []).some((item) =>
+                isItemEligibleForReturn(order, item)
               );
+
               const statusColors =
                 statusKey === "delivered"
                   ? "text-[#70d6a0] bg-[#14271d] border-[#28543b]"
@@ -335,7 +500,7 @@ function MyOrders() {
                   <span
                     className={`py-[8px] px-[15px] rounded-[30px] text-[12px] font-semibold border text-center ${statusColors}`}
                   >
-                    {order.orderStatus || order.status || "Pending"}
+                    {rawStatus}
                   </span>
 
                 </div>
@@ -346,10 +511,16 @@ function MyOrders() {
 
                 <div className="flex flex-col gap-[18px]">
 
-                  {(order.items || []).map((item, index) => (
+                  {(order.items || []).map((item, index) => {
+                    const itemReturn = getProductReturnForOrder(order, item);
+                    const itemCanReturn = isItemEligibleForReturn(order, item);
+                    const prodId = String(
+                      item.product?._id || item.product || ""
+                    );
 
+                    return (
                     <div
-                      className="flex items-center gap-[17px]"
+                      className="flex flex-wrap items-center gap-[17px]"
                       key={item._id || index}
                     >
 
@@ -379,17 +550,52 @@ function MyOrders() {
                           Quantity: {item.quantity || 1}
                         </p>
 
+                        {itemReturn && (
+                          <div className="mt-[6px] flex flex-wrap items-center gap-[8px]">
+                            <span className="py-[3px] px-[9px] rounded-[20px] text-[11px] bg-[#29201e] border border-[#594035] text-[#ffb17c]">
+                              Return: {itemReturn.status.replaceAll("_", " ")}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                navigate(`/returns/${itemReturn.returnId}`)
+                              }
+                              className="text-[11px] text-[#ff7168] underline bg-transparent border-0 cursor-pointer"
+                            >
+                              Track {itemReturn.returnId}
+                            </button>
+                          </div>
+                        )}
+
                       </div>
 
-                      <strong className="text-[15px] max-[450px]:text-[12px] text-[#eee]">
-                        {formatPrice(
-                          (item.price || 0) * (item.quantity || 1)
+                      <div className="flex flex-col items-end gap-[6px]">
+                        <strong className="text-[15px] max-[450px]:text-[12px] text-[#eee]">
+                          {formatPrice(
+                            (item.price || 0) * (item.quantity || 1)
+                          )}
+                        </strong>
+
+                        {itemCanReturn && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              navigate(
+                                `/returns/request/${order._id}?productId=${encodeURIComponent(
+                                  prodId
+                                )}`
+                              )
+                            }
+                            className="py-[5px] px-[10px] rounded-[7px] bg-[#1e1e23] border border-[#3a3a42] text-[11px] text-[#eee] cursor-pointer hover:border-[#ff6258] hover:text-[#ff6258]"
+                          >
+                            Return Item
+                          </button>
                         )}
-                      </strong>
+                      </div>
 
                     </div>
-
-                  ))}
+                    );
+                  })}
 
                 </div>
 
@@ -414,7 +620,7 @@ function MyOrders() {
                     <div>
                       <span className="block text-[#888] text-[12px] mb-[5px]">Payment Status</span>
                       <p className="text-[#ddd] text-[13px]">
-                        {(order.orderStatus || order.status) === "Delivered" &&
+                        {rawStatus === "Delivered" &&
                         (!order.paymentStatus ||
                           order.paymentStatus === "Pending")
                           ? "Payment Success"
@@ -433,73 +639,97 @@ function MyOrders() {
 
                 </div>
 
-                {/* CANCELLATION / RETURN STATUS */}
+                {/* CANCELLATION & REFUND INFO */}
 
-                {statusKey === "cancelled" && order.cancellationReason && (
+                {statusKey === "cancelled" && (
                   <div className="mt-[20px] p-[14px] rounded-[11px] bg-[#261616] border border-[#522b2b] text-[13px] text-[#ff9b9b]">
-                    <strong className="text-[#ff7777]">Cancellation Reason:</strong>{" "}
-                    {order.cancellationReason}
-                  </div>
-                )}
-
-                {(order.returnRequested ||
-                  (order.returnStatus &&
-                    order.returnStatus !== "Not Requested")) && (
-                  <div
-                    className={`mt-[20px] p-[14px] rounded-[11px] border text-[13px] ${
-                      order.returnStatus === "Approved"
-                        ? "bg-[#14271d] border-[#28543b] text-[#70d6a0]"
-                        : order.returnStatus === "Rejected"
-                        ? "bg-[#301919] border-[#633333] text-[#ff7777]"
-                        : "bg-[#29201e] border-[#594035] text-[#ffb17c]"
-                    }`}
-                  >
-                    <strong>Return Status: {order.returnStatus || "Requested"}</strong>
-                    {order.returnReason ? (
-                      <p className="mt-[6px] text-[#ccc] text-[12px]">
-                        Reason: {order.returnReason}
+                    <div className="flex flex-wrap items-center justify-between gap-[8px]">
+                      <strong className="text-[#ff7777]">
+                        Status:{" "}
+                        {order.cancellationDetails?.status?.replaceAll("_", " ") ||
+                          "CANCELLED"}
+                      </strong>
+                      {order.cancellationDetails?.cancelledAt && (
+                        <span className="text-[11px] text-[#cc8a8a]">
+                          Cancelled on {formatDate(order.cancellationDetails.cancelledAt)}
+                        </span>
+                      )}
+                    </div>
+                    {(order.cancellationDetails?.reason ||
+                      order.cancellationReason) && (
+                      <p className="mt-[6px] text-[12px] text-[#f0b4b4]">
+                        Reason:{" "}
+                        {order.cancellationDetails?.reason ||
+                          order.cancellationReason}
                       </p>
-                    ) : null}
+                    )}
+                    {order.cancellationDetails?.refund &&
+                      order.cancellationDetails.refund.status !== "NOT_REQUIRED" && (
+                        <p className="mt-[6px] text-[12px] text-[#ffd6d6]">
+                          Refund: {formatPrice(order.cancellationDetails.refund.amount)} ·{" "}
+                          {order.cancellationDetails.refund.status}
+                          {order.cancellationDetails.refund.refundTransactionId
+                            ? ` (Txn: ${order.cancellationDetails.refund.refundTransactionId})`
+                            : ""}
+                        </p>
+                      )}
                   </div>
                 )}
 
-                {/* TRACK, CANCEL & RETURN ACTIONS */}
+                {isIneligibleCancelStage && (
+                  <div className="mt-[18px] p-[12px] rounded-[10px] bg-[#1d1a15] border border-[#4a3a24] text-[#f2c46d] text-[12px] flex items-center gap-[9px]">
+                    <AlertCircle size={16} className="shrink-0" />
+                    <span>
+                      Order is already {rawStatus} and cannot be cancelled. Once
+                      delivered, eligible items can be returned.
+                    </span>
+                  </div>
+                )}
+
+                {/* TRACK, DETAILS, CANCEL & RETURN ACTIONS */}
 
                 <div className="mt-[25px] flex flex-col gap-[12px]">
-                  <button
-                    className="w-full min-h-[53px] py-0 px-[18px] bg-[#281b1a] border border-[#593532] rounded-[11px] text-[#ff7168] font-inherit text-[14px] font-semibold flex items-center justify-center gap-[10px] cursor-pointer transition-all duration-300 hover:bg-[#ff6258] hover:text-white hover:border-[#ff6258] hover:-translate-y-[2px]"
-                    onClick={() => handleTrackOrder(order)}
-                  >
-                    <Truck size={19} />
-                    Track My Order
-                    <ChevronRight size={19} className="ml-auto" />
-                  </button>
+                  <div className="grid grid-cols-2 max-[550px]:grid-cols-1 gap-[12px]">
+                    <button
+                      className="w-full min-h-[50px] py-0 px-[18px] bg-[#281b1a] border border-[#593532] rounded-[11px] text-[#ff7168] font-inherit text-[13px] font-semibold flex items-center justify-center gap-[10px] cursor-pointer transition-all duration-300 hover:bg-[#ff6258] hover:text-white hover:border-[#ff6258]"
+                      onClick={() => handleTrackOrder(order)}
+                    >
+                      <Truck size={18} />
+                      Track My Order
+                      <ChevronRight size={18} className="ml-auto" />
+                    </button>
 
-                  {statusKey !== "delivered" &&
-                    statusKey !== "cancelled" && (
-                      <button
-                        type="button"
-                        className="w-full min-h-[48px] py-0 px-[18px] bg-[#1e1516] border border-[#4f282a] rounded-[11px] text-[#ff7777] font-inherit text-[13px] font-semibold flex items-center justify-center gap-[9px] cursor-pointer transition-all duration-300 hover:bg-[#3d1c1e] hover:text-white hover:border-[#ff5145]"
-                        onClick={() => openActionModal("cancel", order)}
-                      >
-                        <XCircle size={18} />
-                        Cancel Order
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      className="w-full min-h-[50px] py-0 px-[18px] bg-[#1a1a1f] border border-[#34343c] rounded-[11px] text-[#e2e2e8] font-inherit text-[13px] font-semibold flex items-center justify-center gap-[9px] cursor-pointer transition-all duration-300 hover:border-[#ff6258] hover:text-[#ff6258]"
+                      onClick={() => navigate(`/orders/${order._id}`)}
+                    >
+                      <Eye size={18} />
+                      Order Details
+                    </button>
+                  </div>
 
-                  {statusKey === "delivered" &&
-                    !order.returnRequested &&
-                    (!order.returnStatus ||
-                      order.returnStatus === "Not Requested") && (
-                      <button
-                        type="button"
-                        className="w-full min-h-[48px] py-0 px-[18px] bg-[#1b1b1e] border border-[#3a3a42] rounded-[11px] text-[#e2e2e8] font-inherit text-[13px] font-semibold flex items-center justify-center gap-[9px] cursor-pointer transition-all duration-300 hover:bg-[#2a2a30] hover:text-[#ff6258] hover:border-[#ff6258]"
-                        onClick={() => openActionModal("return", order)}
-                      >
-                        <RotateCcw size={18} />
-                        Return Order
-                      </button>
-                    )}
+                  {canCancel && (
+                    <button
+                      type="button"
+                      className="w-full min-h-[48px] py-0 px-[18px] bg-[#1e1516] border border-[#4f282a] rounded-[11px] text-[#ff7777] font-inherit text-[13px] font-semibold flex items-center justify-center gap-[9px] cursor-pointer transition-all duration-300 hover:bg-[#3d1c1e] hover:text-white hover:border-[#ff5145]"
+                      onClick={() => openCancelModal(order)}
+                    >
+                      <XCircle size={18} />
+                      Cancel Order
+                    </button>
+                  )}
+
+                  {statusKey === "delivered" && hasReturnableItem && (
+                    <button
+                      type="button"
+                      className="w-full min-h-[48px] py-0 px-[18px] bg-[#1b1b1e] border border-[#3a3a42] rounded-[11px] text-[#e2e2e8] font-inherit text-[13px] font-semibold flex items-center justify-center gap-[9px] cursor-pointer transition-all duration-300 hover:bg-[#2a2a30] hover:text-[#ff6258] hover:border-[#ff6258]"
+                      onClick={() => navigate(`/returns/request/${order._id}`)}
+                    >
+                      <RotateCcw size={18} />
+                      Return Product
+                    </button>
+                  )}
                 </div>
 
               </div>
@@ -512,12 +742,12 @@ function MyOrders() {
 
       </div>
 
-      {/* CANCEL / RETURN MODAL */}
+      {/* CANCEL ORDER MODAL */}
 
-      {actionModal && (
+      {cancelModalOrder && (
         <div
           className="fixed inset-0 z-[1000] bg-[rgba(0,0,0,0.78)] flex items-center justify-center p-[20px]"
-          onClick={closeActionModal}
+          onClick={closeCancelModal}
         >
           <div
             className="w-full max-w-[480px] bg-[#151515] border border-[#2f2f35] rounded-[18px] p-[26px] text-[#fff]"
@@ -526,19 +756,17 @@ function MyOrders() {
             <div className="flex items-center justify-between gap-[15px] mb-[16px]">
               <div>
                 <p className="text-[#ff6258] text-[11px] font-semibold tracking-[1.5px] uppercase">
-                  #{actionModal.order.orderId || actionModal.order._id}
+                  #{cancelModalOrder.orderId || cancelModalOrder._id}
                 </p>
 
                 <h2 className="text-[21px] font-bold mt-[4px]">
-                  {actionModal.type === "cancel"
-                    ? "Cancel Order"
-                    : "Request Order Return"}
+                  Cancel Order
                 </h2>
               </div>
 
               <button
                 type="button"
-                onClick={closeActionModal}
+                onClick={closeCancelModal}
                 disabled={submittingAction}
                 aria-label="Close modal"
                 className="w-[36px] h-[36px] flex items-center justify-center bg-[#1e1e22] border border-[#333] rounded-[9px] text-[#ccc] cursor-pointer hover:text-white hover:border-[#ff6258]"
@@ -548,23 +776,18 @@ function MyOrders() {
             </div>
 
             <p className="text-[#999] text-[13px] leading-[1.6] mb-[16px]">
-              {actionModal.type === "cancel"
-                ? "Are you sure you want to cancel this order? You can select or enter a reason below."
-                : "Please tell us why you would like to return this delivered order."}
+              Please select a reason for cancelling this order.
             </p>
 
-            <form onSubmit={handleConfirmAction}>
+            <form onSubmit={handleConfirmCancel}>
               <div className="flex flex-wrap gap-[8px] mb-[14px]">
-                {(actionModal.type === "cancel"
-                  ? cancelReasons
-                  : returnReasons
-                ).map((preset) => (
+                {cancelReasons.map((preset) => (
                   <button
                     key={preset}
                     type="button"
-                    onClick={() => setActionReason(preset)}
+                    onClick={() => setCancelReason(preset)}
                     className={`py-[7px] px-[12px] rounded-[20px] text-[11px] border cursor-pointer transition-colors ${
-                      actionReason === preset
+                      cancelReason === preset
                         ? "bg-[#ff6258] border-[#ff6258] text-white"
                         : "bg-[#1d1d21] border-[#333339] text-[#ccc] hover:border-[#ff6258]"
                     }`}
@@ -574,16 +797,20 @@ function MyOrders() {
                 ))}
               </div>
 
+              <input
+                type="text"
+                value={cancelReason}
+                onChange={(event) => setCancelReason(event.target.value)}
+                placeholder="Selected or custom cancellation reason"
+                className="w-full p-[12px] mb-[12px] bg-[#0e0e10] border border-[#333339] rounded-[10px] text-white text-[13px] outline-none focus:border-[#ff6258]"
+              />
+
               <textarea
-                rows={3}
-                value={actionReason}
-                onChange={(event) => setActionReason(event.target.value)}
-                placeholder={
-                  actionModal.type === "cancel"
-                    ? "Reason for cancellation (optional)"
-                    : "Reason for return (required)"
-                }
-                className="w-full p-[13px] bg-[#0e0e10] border border-[#333339] rounded-[10px] text-white text-[13px] outline-none resize-none focus:border-[#ff6258]"
+                rows={2}
+                value={cancelComments}
+                onChange={(event) => setCancelComments(event.target.value)}
+                placeholder="Additional comments (optional)"
+                className="w-full p-[12px] bg-[#0e0e10] border border-[#333339] rounded-[10px] text-white text-[13px] outline-none resize-none focus:border-[#ff6258]"
               />
 
               {actionError && (
@@ -595,7 +822,7 @@ function MyOrders() {
               <div className="flex gap-[12px] mt-[20px]">
                 <button
                   type="button"
-                  onClick={closeActionModal}
+                  onClick={closeCancelModal}
                   disabled={submittingAction}
                   className="flex-1 min-h-[46px] bg-[#1e1e22] border border-[#333339] rounded-[10px] text-[#ddd] text-[13px] font-semibold cursor-pointer hover:border-[#666]"
                 >
@@ -607,11 +834,7 @@ function MyOrders() {
                   disabled={submittingAction}
                   className="flex-1 min-h-[46px] bg-[#ff6258] border-0 rounded-[10px] text-white text-[13px] font-semibold cursor-pointer hover:bg-[#e85046] disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  {submittingAction
-                    ? "Submitting..."
-                    : actionModal.type === "cancel"
-                    ? "Confirm Cancel"
-                    : "Submit Return"}
+                  {submittingAction ? "Cancelling..." : "Confirm Cancel"}
                 </button>
               </div>
             </form>
