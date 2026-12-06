@@ -122,7 +122,14 @@ const orderSchema = new mongoose.Schema(
 
     paymentStatus: {
       type: String,
-      enum: ["Pending", "Paid", "Payment Success", "Failed", "Refunded"],
+      enum: [
+        "Pending",
+        "Paid",
+        "Payment Success",
+        "Refund Initiated",
+        "Failed",
+        "Refunded",
+      ],
       default: "Pending",
     },
 
@@ -140,6 +147,11 @@ const orderSchema = new mongoose.Schema(
       default: "Pending",
     },
 
+    deliveredAt: {
+      type: Date,
+      default: null,
+    },
+
     // Razorpay information
     razorpayOrderId: {
       type: String,
@@ -155,6 +167,126 @@ const orderSchema = new mongoose.Schema(
     cancellationReason: {
       type: String,
       default: "",
+    },
+
+    cancellationDetails: {
+      status: {
+        type: String,
+        enum: [
+          "NONE",
+          "CANCELLATION_REQUESTED",
+          "CANCELLED",
+          "REFUND_INITIATED",
+          "REFUNDED",
+        ],
+        default: "NONE",
+      },
+      reason: {
+        type: String,
+        default: "",
+      },
+      comments: {
+        type: String,
+        default: "",
+      },
+      requestedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        default: null,
+      },
+      requestedAt: {
+        type: Date,
+        default: null,
+      },
+      cancelledAt: {
+        type: Date,
+        default: null,
+      },
+      refund: {
+        amount: {
+          type: Number,
+          default: 0,
+        },
+        paymentMethod: {
+          type: String,
+          default: "",
+        },
+        refundMethod: {
+          type: String,
+          default: "",
+        },
+        refundTransactionId: {
+          type: String,
+          default: "",
+        },
+        idempotencyKey: {
+          type: String,
+          default: "",
+        },
+        status: {
+          type: String,
+          enum: [
+            "NOT_REQUIRED",
+            "PENDING",
+            "INITIATED",
+            "COMPLETED",
+            "FAILED",
+          ],
+          default: "NOT_REQUIRED",
+        },
+        gateway: {
+          type: String,
+          default: "",
+        },
+        notes: {
+          type: String,
+          default: "",
+        },
+        initiatedBy: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+          default: null,
+        },
+        initiatedAt: {
+          type: Date,
+          default: null,
+        },
+        refundedBy: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+          default: null,
+        },
+        refundedAt: {
+          type: Date,
+          default: null,
+        },
+      },
+      statusHistory: [
+        {
+          status: {
+            type: String,
+            required: true,
+          },
+          note: {
+            type: String,
+            default: "",
+          },
+          actorId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: null,
+          },
+          actorRole: {
+            type: String,
+            enum: ["user", "admin", "system"],
+            default: "system",
+          },
+          timestamp: {
+            type: Date,
+            default: Date.now,
+          },
+        },
+      ],
     },
 
     // Return information

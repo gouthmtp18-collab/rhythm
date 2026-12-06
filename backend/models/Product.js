@@ -45,6 +45,17 @@ const productSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+
+    returnable: {
+      type: Boolean,
+      default: true,
+    },
+
+    returnWindowDays: {
+      type: Number,
+      default: 7,
+      min: 0,
+    },
   },
   {
     timestamps: true,
