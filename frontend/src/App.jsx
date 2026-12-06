@@ -26,6 +26,9 @@ import Checkout from "./pages/checkout";
 import OrderSuccess from "./pages/orderSuccess";
 import MyOrders from "./pages/myOrders";
 import TrackOrders from "./pages/trackOrders";
+import OrderDetails from "./pages/orderDetails";
+import ReturnRequest from "./pages/returnRequest";
+import ReturnDetails from "./pages/returnDetails";
 
 // LAYOUT AND ROUTE PROTECTION
 
@@ -42,6 +45,8 @@ import AdminDashboard from "./admin/adminDashboard";
 import AdminProducts from "./admin/adminProducts";
 import AddProducts from "./admin/addProducts";
 import AdminOrders from "./admin/adminOrders";
+import AdminReturns from "./admin/adminReturns";
+import AdminReturnDetails from "./admin/adminReturnDetails";
 import UserManagement from "./admin/userManagement";
 
 // MAIN APP
@@ -118,6 +123,17 @@ function App() {
             element={<AdminOrders />}
           />
 
+          {/* MANAGE RETURNS */}
+          <Route
+            path="/admin/returns"
+            element={<AdminReturns />}
+          />
+
+          <Route
+            path="/admin/returns/:id"
+            element={<AdminReturnDetails />}
+          />
+
           {/* MANAGE CUSTOMERS */}
           <Route
             path="/admin/users"
@@ -177,6 +193,21 @@ function App() {
             <Route
               path="/my-orders"
               element={<MyOrders />}
+            />
+
+            <Route
+              path="/orders/:id"
+              element={<OrderDetails />}
+            />
+
+            <Route
+              path="/returns/request/:orderId"
+              element={<ReturnRequest />}
+            />
+
+            <Route
+              path="/returns/:id"
+              element={<ReturnDetails />}
             />
 
             <Route

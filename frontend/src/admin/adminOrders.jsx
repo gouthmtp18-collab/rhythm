@@ -1,5 +1,6 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Search,
   Package,
@@ -10,6 +11,7 @@ import {
   User,
   MapPin,
   CreditCard,
+  RotateCcw,
 } from "lucide-react";
 
 const API_URL = "http://localhost:5000/api/orders";
@@ -26,6 +28,7 @@ const statuses = [
 const returnStatuses = ["Requested", "Approved", "Rejected"];
 
 function AdminOrders() {
+  const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -33,6 +36,8 @@ function AdminOrders() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [updatingId, setUpdatingId] = useState(null);
+  const [cancelRefundTxnId, setCancelRefundTxnId] = useState("");
+  const [cancelRefundConfirmed, setCancelRefundConfirmed] = useState(false);
 
   const getToken = () => localStorage.getItem("adminToken");
 
@@ -223,6 +228,73 @@ function AdminOrders() {
     }
   };
 
+  // CANCELLED ORDER REFUND ACTIONS
+
+  const handleInitiateCancelRefund = async (orderId) => {
+    try {
+      setUpdatingId(orderId);
+      const response = await fetch(`${API_URL}/${orderId}/cancel/refund-initiate`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify({}),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to initiate refund");
+      }
+      if (data.order) {
+        setOrders((prev) =>
+          prev.map((o) => (o._id === orderId ? { ...o, ...data.order, user: o.user } : o))
+        );
+        setSelectedOrder((prev) =>
+          prev && prev._id === orderId ? { ...prev, ...data.order, user: prev.user } : prev
+        );
+      }
+    } catch (err) {
+      alert(err.message || "Unable to initiate cancellation refund");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleCompleteCancelRefund = async (orderId) => {
+    try {
+      setUpdatingId(orderId);
+      const response = await fetch(`${API_URL}/${orderId}/cancel/refund-complete`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify({
+          refundTransactionId: cancelRefundTxnId,
+          confirmed: cancelRefundConfirmed,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to complete refund");
+      }
+      if (data.order) {
+        setOrders((prev) =>
+          prev.map((o) => (o._id === orderId ? { ...o, ...data.order, user: o.user } : o))
+        );
+        setSelectedOrder((prev) =>
+          prev && prev._id === orderId ? { ...prev, ...data.order, user: prev.user } : prev
+        );
+      }
+      setCancelRefundTxnId("");
+      setCancelRefundConfirmed(false);
+    } catch (err) {
+      alert(err.message || "Unable to complete cancellation refund");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
   // HELPERS
 
   const getStatus = (order) =>
@@ -300,13 +372,24 @@ function AdminOrders() {
           </p>
         </div>
 
-        <button
-          className="flex items-center gap-[9px] py-[12px] px-[18px] bg-[#1a1a1d] border border-[#303034] rounded-[9px] text-white cursor-pointer hover:border-[#ff5145] hover:text-[#ff5145]"
-          onClick={fetchOrders}
-        >
-          <RefreshCw size={17} />
-          Refresh
-        </button>
+        <div className="flex flex-wrap gap-[10px]">
+          <button
+            type="button"
+            className="flex items-center gap-[9px] py-[12px] px-[18px] bg-[#1a1a1d] border border-[#303034] rounded-[9px] text-white cursor-pointer hover:border-[#ff5145] hover:text-[#ff5145]"
+            onClick={() => navigate("/admin/returns")}
+          >
+            <RotateCcw size={17} />
+            Return Management
+          </button>
+
+          <button
+            className="flex items-center gap-[9px] py-[12px] px-[18px] bg-[#1a1a1d] border border-[#303034] rounded-[9px] text-white cursor-pointer hover:border-[#ff5145] hover:text-[#ff5145]"
+            onClick={fetchOrders}
+          >
+            <RefreshCw size={17} />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* SUMMARY CARDS */}
@@ -665,11 +748,75 @@ function AdminOrders() {
             {selectedOrder.cancellationReason && (
               <div className="py-[20px] border-t border-[#303034]">
                 <h3 className="flex items-center gap-[9px] mb-[10px] text-[16px] font-bold">
-                  Cancellation Reason
+                  Cancellation &amp; Refund Information
                 </h3>
                 <p className="text-[#ff9b9b] text-[14px]">
-                  {selectedOrder.cancellationReason}
+                  Reason: {selectedOrder.cancellationReason}
                 </p>
+
+                {selectedOrder.cancellationDetails?.refund &&
+                  selectedOrder.cancellationDetails.refund.status !== "NOT_REQUIRED" && (
+                    <div className="mt-[12px] p-[14px] bg-[#0d0d0f] border border-[#2f2f35] rounded-[10px] text-[13px]">
+                      <p className="text-[#ccc]">
+                        Refund Status:{" "}
+                        <strong className="text-white">
+                          {selectedOrder.cancellationDetails.refund.status}
+                        </strong>{" "}
+                        (₹
+                        {Number(
+                          selectedOrder.cancellationDetails.refund.amount || 0
+                        ).toLocaleString("en-IN")}
+                        )
+                      </p>
+
+                      {selectedOrder.cancellationDetails.refund.refundTransactionId && (
+                        <p className="text-[#75db9c] mt-[4px]">
+                          Txn ID:{" "}
+                          {selectedOrder.cancellationDetails.refund.refundTransactionId}
+                        </p>
+                      )}
+
+                      {selectedOrder.cancellationDetails.refund.status === "PENDING" && (
+                        <button
+                          type="button"
+                          disabled={updatingId === selectedOrder._id}
+                          onClick={() => handleInitiateCancelRefund(selectedOrder._id)}
+                          className="mt-[10px] py-[9px] px-[14px] bg-[#ff5145] border-0 rounded-[8px] text-white text-[12px] font-bold cursor-pointer"
+                        >
+                          Initiate Refund
+                        </button>
+                      )}
+
+                      {selectedOrder.cancellationDetails.refund.status === "INITIATED" && (
+                        <div className="mt-[12px] flex flex-col gap-[8px]">
+                          <input
+                            type="text"
+                            value={cancelRefundTxnId}
+                            onChange={(e) => setCancelRefundTxnId(e.target.value)}
+                            placeholder="Verified Refund Transaction ID"
+                            className="w-full p-[10px] bg-[#171719] border border-[#343438] rounded-[7px] text-white text-[12px]"
+                          />
+                          <label className="flex items-center gap-[8px] text-[12px] text-[#ccc]">
+                            <input
+                              type="checkbox"
+                              checked={cancelRefundConfirmed}
+                              onChange={(e) => setCancelRefundConfirmed(e.target.checked)}
+                              className="accent-[#ff5145]"
+                            />
+                            <span>Confirm verified refund transfer</span>
+                          </label>
+                          <button
+                            type="button"
+                            disabled={updatingId === selectedOrder._id}
+                            onClick={() => handleCompleteCancelRefund(selectedOrder._id)}
+                            className="py-[9px] px-[14px] bg-[#1d6b43] border-0 rounded-[8px] text-white text-[12px] font-bold cursor-pointer"
+                          >
+                            Mark Cancellation Refunded
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
               </div>
             )}
 

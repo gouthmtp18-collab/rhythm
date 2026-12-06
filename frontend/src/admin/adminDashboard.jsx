@@ -13,6 +13,7 @@ import {
   Menu,
   X,
   ExternalLink,
+  RotateCcw,
 } from "lucide-react";
 
 const API_URL = "http://localhost:5000/api";
@@ -74,6 +75,11 @@ function AdminDashboard() {
 
   const goToOrders = () => {
     navigate("/admin/orders");
+    setSidebarOpen(false);
+  };
+
+  const goToReturns = () => {
+    navigate("/admin/returns");
     setSidebarOpen(false);
   };
 
@@ -237,6 +243,9 @@ function AdminDashboard() {
   const isOrdersPage =
     location.pathname === "/admin/orders";
 
+  const isReturnsPage =
+    location.pathname.startsWith("/admin/returns");
+
   const isCustomersPage =
     location.pathname === "/admin/users";
 
@@ -323,6 +332,15 @@ function AdminDashboard() {
           >
             <ShoppingBag size={19} />
             <span>Orders</span>
+          </button>
+
+          <button
+            type="button"
+            className={navItemClass(isReturnsPage)}
+            onClick={goToReturns}
+          >
+            <RotateCcw size={19} />
+            <span>Returns &amp; Refunds</span>
           </button>
 
           <button
@@ -573,6 +591,23 @@ function AdminDashboard() {
               <div>
                 <h3 className="m-0 mb-[8px] text-[15px] font-bold">Manage Orders</h3>
                 <p className="m-0 text-[#888] text-[12px]">View and update customer orders</p>
+              </div>
+            </button>
+
+            {/* MANAGE RETURNS */}
+
+            <button
+              type="button"
+              className="flex items-center gap-[18px] p-[22px] bg-[#171719] border border-[#2b2b2f] rounded-[12px] text-white text-left cursor-pointer transition-all duration-200 hover:border-[#ff5145] hover:-translate-y-[2px]"
+              onClick={goToReturns}
+            >
+              <div className="w-[48px] h-[48px] shrink-0 flex items-center justify-center bg-[#292022] rounded-[10px] text-[#ff6257]">
+                <RotateCcw size={24} />
+              </div>
+
+              <div>
+                <h3 className="m-0 mb-[8px] text-[15px] font-bold">Manage Returns</h3>
+                <p className="m-0 text-[#888] text-[12px]">Review returns, pickups, inspections &amp; refunds</p>
               </div>
             </button>
 
