@@ -9,12 +9,13 @@ function ProductDiscovery({
   productCount,
 }) {
   return (
-    <section className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#29292e] bg-[#141418] p-4 sm:p-5">
-      <div className="flex flex-wrap items-center gap-6">
+    <section className="rhythm-discovery-section">
+      <div className="rhythm-discovery-options">
         {/* Maximum price filter */}
-        <div className="flex flex-col gap-2 min-w-[210px]">
-          <label className="text-xs font-semibold text-zinc-300">
-            Maximum price: ₹{Number(maxPrice).toLocaleString("en-IN")}
+        <div className="rhythm-discovery-price">
+          <label>
+            Maximum price: ₹
+            {Number(maxPrice).toLocaleString("en-IN")}
           </label>
 
           <input
@@ -26,16 +27,12 @@ function ProductDiscovery({
             onChange={(event) =>
               setMaxPrice(Number(event.target.value))
             }
-            className="w-full accent-[#ff5145] cursor-pointer"
           />
         </div>
 
         {/* Sorting */}
-        <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor="rhythm-product-sort"
-            className="text-xs font-semibold text-zinc-300"
-          >
+        <div className="rhythm-discovery-sort">
+          <label htmlFor="rhythm-product-sort">
             Sort by
           </label>
 
@@ -45,7 +42,6 @@ function ProductDiscovery({
             onChange={(event) =>
               setSortOrder(event.target.value)
             }
-            className="rounded-lg border border-[#34343c] bg-[#0d0d0f] px-3 py-2 text-xs text-white outline-none focus:border-[#ff5145] cursor-pointer"
           >
             <option value="default">Default sorting</option>
             <option value="low-to-high">
@@ -58,7 +54,7 @@ function ProductDiscovery({
         </div>
       </div>
 
-      <p className="text-xs font-medium text-zinc-400">
+      <p className="rhythm-discovery-count">
         {productCount} products found
       </p>
     </section>

@@ -15,6 +15,8 @@ import {
   ExternalLink,
 } from "lucide-react";
 
+import "../style/admincss/adminDashboard.css";
+
 const API_URL = "http://localhost:5000/api";
 
 function AdminDashboard() {
@@ -242,188 +244,213 @@ function AdminDashboard() {
 
   // PAGE
 
-  const navBtnClass = (active) =>
-    `mb-1.5 flex w-full items-center gap-3 rounded-lg px-3.5 py-3 text-left text-sm transition cursor-pointer ${
-      active
-        ? "bg-[#ff5145]/12 text-[#ff6257] font-semibold"
-        : "text-zinc-400 hover:bg-[#222225] hover:text-white"
-    }`;
-
   return (
-    <div className="flex min-h-screen bg-[#0b0b0d] text-zinc-100">
+    <div className="admin-dashboard">
+
       {/* MOBILE MENU BUTTON */}
+
       <button
         type="button"
+        className="admin-mobile-menu"
         onClick={() => setSidebarOpen(!sidebarOpen)}
-        aria-label="Toggle admin sidebar"
-        className="fixed top-4 right-4 z-50 flex h-10 w-10 items-center justify-center rounded-lg border border-[#303036] bg-[#141416] text-white lg:hidden cursor-pointer"
       >
         {sidebarOpen ? <X size={22} /> : <Menu size={22} />}
       </button>
 
       {/* SIDEBAR */}
-      <aside
-        className={`${
-          sidebarOpen ? "flex fixed inset-y-0 left-0 z-40" : "hidden lg:flex"
-        } w-[250px] shrink-0 flex-col justify-between border-r border-[#29292d] bg-[#141416] px-[18px] py-6`}
-      >
-        <div>
-          {/* BRAND */}
-          <div className="flex items-center gap-3 border-b border-[#29292d] px-2 pb-7">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#ff5145] text-white">
-              <Music2 size={25} />
-            </div>
 
-            <div>
-              <h2 className="text-xl font-bold tracking-[2px] text-white leading-none">
-                RHYTHM
-              </h2>
-              <span className="mt-1.5 block text-[9px] tracking-[2px] text-zinc-500">
-                ADMIN PANEL
-              </span>
-            </div>
+      <aside
+        className={`admin-sidebar ${
+          sidebarOpen ? "admin-sidebar-open" : ""
+        }`}
+      >
+
+        {/* BRAND */}
+
+        <div className="admin-sidebar-brand">
+          <div className="admin-brand-icon">
+            <Music2 size={25} />
           </div>
 
-          {/* MENU */}
-          <div className="mt-7">
-            <p className="mx-3 mb-3.5 text-[11px] tracking-[1.5px] text-zinc-500">
-              MENU
-            </p>
-
-            <button
-              type="button"
-              className={navBtnClass(isDashboardPage)}
-              onClick={goToDashboard}
-            >
-              <LayoutDashboard size={19} />
-              <span>Dashboard</span>
-            </button>
-
-            <button
-              type="button"
-              className={navBtnClass(isProductsPage)}
-              onClick={goToProducts}
-            >
-              <Package size={19} />
-              <span>Products</span>
-            </button>
-
-            <button
-              type="button"
-              className={navBtnClass(isAddProductsPage)}
-              onClick={goToAddProducts}
-            >
-              <Plus size={19} />
-              <span>Add Product</span>
-            </button>
-
-            <button
-              type="button"
-              className={navBtnClass(isOrdersPage)}
-              onClick={goToOrders}
-            >
-              <ShoppingBag size={19} />
-              <span>Orders</span>
-            </button>
-
-            <button
-              type="button"
-              className={navBtnClass(isCustomersPage)}
-              onClick={goToCustomers}
-            >
-              <Users size={19} />
-              <span>Customers</span>
-            </button>
+          <div>
+            <h2>RHYTHM</h2>
+            <span>ADMIN PANEL</span>
           </div>
         </div>
 
+        {/* MENU */}
+
+        <div className="admin-sidebar-section">
+
+          <p className="admin-sidebar-label">MENU</p>
+
+          <button
+            type="button"
+            className={`admin-nav-item ${
+              isDashboardPage ? "active" : ""
+            }`}
+            onClick={goToDashboard}
+          >
+            <LayoutDashboard size={19} />
+            <span>Dashboard</span>
+          </button>
+
+          <button
+            type="button"
+            className={`admin-nav-item ${
+              isProductsPage ? "active" : ""
+            }`}
+            onClick={goToProducts}
+          >
+            <Package size={19} />
+            <span>Products</span>
+          </button>
+
+          <button
+            type="button"
+            className={`admin-nav-item ${
+              isAddProductsPage ? "active" : ""
+            }`}
+            onClick={goToAddProducts}
+          >
+            <Plus size={19} />
+            <span>Add Product</span>
+          </button>
+
+          <button
+            type="button"
+            className={`admin-nav-item ${
+              isOrdersPage ? "active" : ""
+            }`}
+            onClick={goToOrders}
+          >
+            <ShoppingBag size={19} />
+            <span>Orders</span>
+          </button>
+
+          <button
+            type="button"
+            className={`admin-nav-item ${
+              isCustomersPage ? "active" : ""
+            }`}
+            onClick={goToCustomers}
+          >
+            <Users size={19} />
+            <span>Customers</span>
+          </button>
+
+        </div>
+
         {/* SIDEBAR BOTTOM */}
-        <div className="border-t border-[#29292d] pt-5">
-          <div className="mb-4 flex items-center gap-3 px-2">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#ff5145]/15 text-sm font-bold text-[#ff5145]">
+
+        <div className="admin-sidebar-bottom">
+
+          <div className="admin-profile">
+
+            <div className="admin-avatar">
               {adminData?.name
                 ? adminData.name.charAt(0).toUpperCase()
                 : "A"}
             </div>
 
-            <div className="min-w-0">
-              <strong className="block truncate text-sm text-white">
+            <div className="admin-profile-info">
+              <strong>
                 {adminData?.name || "Administrator"}
               </strong>
-              <span className="text-xs text-zinc-500">Admin</span>
+
+              <span>Admin</span>
             </div>
+
           </div>
 
           <button
             type="button"
+            className="admin-logout-button"
             onClick={handleLogout}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#323238] bg-[#1e1e22] px-3 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-[#ff5145] hover:text-[#ff6257] cursor-pointer"
           >
             <LogOut size={18} />
             Logout
           </button>
+
         </div>
+
       </aside>
 
       {/* MAIN CONTENT */}
-      <main className="flex-1 min-w-0 p-5 sm:p-8 lg:p-10 flex flex-col">
+
+      <main className="admin-main">
+
         {/* TOPBAR */}
-        <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#242429] pb-6">
+
+        <header className="admin-topbar">
+
           <div>
-            <p className="text-xs font-medium tracking-wider text-zinc-500 uppercase">
+            <p className="admin-breadcrumb">
               Admin / Dashboard
             </p>
-            <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-white">
-              Dashboard
-            </h1>
+
+            <h1>Dashboard</h1>
           </div>
 
           <button
             type="button"
+            className="admin-view-store"
             onClick={() => navigate("/home")}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#34343c] bg-[#18181c] px-4 py-2.5 text-sm font-medium text-white transition hover:border-[#ff5145] hover:text-[#ff6257] cursor-pointer"
           >
             View Store
             <ExternalLink size={16} />
           </button>
+
         </header>
 
         {/* WELCOME SECTION */}
-        <section className="mb-8 flex items-center justify-between gap-6 rounded-2xl border border-[#2a2a30] bg-gradient-to-r from-[#18181c] to-[#1f1719] p-6 sm:p-8">
+
+        <section className="admin-welcome">
+
           <div>
-            <span className="inline-block rounded-full bg-[#ff5145]/15 px-3 py-1 text-[11px] font-semibold tracking-wider text-[#ff6257]">
+
+            <span className="admin-welcome-tag">
               RHYTHM MANAGEMENT
             </span>
 
-            <h2 className="mt-3 text-xl sm:text-2xl font-bold text-white">
+            <h2>
               Welcome back, {adminData?.name || "Admin"}!
             </h2>
 
-            <p className="mt-1.5 text-sm text-zinc-400">
-              Manage your store, products, and inventory from one place.
+            <p>
+              Manage your store, products, and inventory
+              from one place.
             </p>
+
           </div>
 
-          <div className="hidden sm:flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[#ff5145]/12 text-[#ff5145]">
-            <Music2 size={46} />
+          <div className="admin-welcome-icon">
+            <Music2 size={55} />
           </div>
+
         </section>
 
         {/* OVERVIEW CARDS */}
-        <section className="mb-9 grid grid-cols-1 gap-5 md:grid-cols-3">
+
+        <section className="admin-stats-grid">
+
           {/* TOTAL PRODUCTS */}
+
           <div
+            className="admin-stat-card"
             onClick={goToProducts}
-            className="cursor-pointer rounded-2xl border border-[#29292f] bg-[#16161a] p-6 transition hover:border-[#ff5145]/60"
+            style={{ cursor: "pointer" }}
           >
-            <div className="flex items-center justify-between text-sm text-zinc-400">
+
+            <div className="admin-stat-top">
               <span>Total Products</span>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ff5145]/12 text-[#ff5145]">
+
+              <div className="admin-stat-icon">
                 <Package size={20} />
               </div>
             </div>
 
-            <h3 className="mt-4 text-3xl font-bold text-white">
+            <h3>
               {loadingProducts
                 ? "Loading..."
                 : productsError
@@ -431,24 +458,27 @@ function AdminDashboard() {
                 : totalProducts}
             </h3>
 
-            <p className="mt-2 text-xs text-zinc-500">
-              Products available in your store
-            </p>
+            <p>Products available in your store</p>
+
           </div>
 
           {/* TOTAL ORDERS */}
+
           <div
+            className="admin-stat-card"
             onClick={goToOrders}
-            className="cursor-pointer rounded-2xl border border-[#29292f] bg-[#16161a] p-6 transition hover:border-[#ff5145]/60"
+            style={{ cursor: "pointer" }}
           >
-            <div className="flex items-center justify-between text-sm text-zinc-400">
+
+            <div className="admin-stat-top">
               <span>Total Orders</span>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ff5145]/12 text-[#ff5145]">
+
+              <div className="admin-stat-icon">
                 <ShoppingBag size={20} />
               </div>
             </div>
 
-            <h3 className="mt-4 text-3xl font-bold text-white">
+            <h3>
               {loadingOrders
                 ? "Loading..."
                 : ordersError
@@ -456,24 +486,27 @@ function AdminDashboard() {
                 : totalOrders}
             </h3>
 
-            <p className="mt-2 text-xs text-zinc-500">
-              Orders placed in your store
-            </p>
+            <p>Orders placed in your store</p>
+
           </div>
 
           {/* CUSTOMERS */}
+
           <div
+            className="admin-stat-card"
             onClick={goToCustomers}
-            className="cursor-pointer rounded-2xl border border-[#29292f] bg-[#16161a] p-6 transition hover:border-[#ff5145]/60"
+            style={{ cursor: "pointer" }}
           >
-            <div className="flex items-center justify-between text-sm text-zinc-400">
+
+            <div className="admin-stat-top">
               <span>Customers</span>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ff5145]/12 text-[#ff5145]">
+
+              <div className="admin-stat-icon">
                 <Users size={20} />
               </div>
             </div>
 
-            <h3 className="mt-4 text-3xl font-bold text-white">
+            <h3>
               {loadingCustomers
                 ? "Loading..."
                 : customersError
@@ -481,110 +514,106 @@ function AdminDashboard() {
                 : totalCustomers}
             </h3>
 
-            <p className="mt-2 text-xs text-zinc-500">
-              Registered customers in your store
-            </p>
+            <p>Registered customers in your store</p>
+
           </div>
+
         </section>
 
         {/* QUICK ACTIONS */}
-        <section className="mb-10">
-          <div className="mb-5">
-            <h2 className="text-xl font-bold text-white">Quick Actions</h2>
-            <p className="mt-1 text-sm text-zinc-400">
-              Choose what you want to do
-            </p>
+
+        <section className="admin-quick-section">
+
+          <div className="admin-section-heading">
+            <div>
+              <h2>Quick Actions</h2>
+              <p>Choose what you want to do</p>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="admin-quick-grid">
+
             {/* ADD PRODUCT */}
+
             <button
               type="button"
+              className="admin-action-card"
               onClick={goToAddProducts}
-              className="flex items-center gap-4 rounded-2xl border border-[#29292f] bg-[#16161a] p-5 text-left transition hover:border-[#ff5145] cursor-pointer"
             >
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#ff5145]/15 text-[#ff5145]">
+              <div className="admin-action-icon">
                 <Plus size={24} />
               </div>
 
               <div>
-                <h3 className="text-base font-semibold text-white">
-                  Add New Product
-                </h3>
-                <p className="mt-1 text-xs text-zinc-400">
-                  Add a new instrument to your store
-                </p>
+                <h3>Add New Product</h3>
+                <p>Add a new instrument to your store</p>
               </div>
             </button>
 
             {/* MANAGE PRODUCTS */}
+
             <button
               type="button"
+              className="admin-action-card"
               onClick={goToProducts}
-              className="flex items-center gap-4 rounded-2xl border border-[#29292f] bg-[#16161a] p-5 text-left transition hover:border-[#ff5145] cursor-pointer"
             >
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#ff5145]/15 text-[#ff5145]">
+              <div className="admin-action-icon">
                 <Package size={24} />
               </div>
 
               <div>
-                <h3 className="text-base font-semibold text-white">
-                  Manage Products
-                </h3>
-                <p className="mt-1 text-xs text-zinc-400">
-                  View your product collection
-                </p>
+                <h3>Manage Products</h3>
+                <p>View your product collection</p>
               </div>
             </button>
 
             {/* MANAGE ORDERS */}
+
             <button
               type="button"
+              className="admin-action-card"
               onClick={goToOrders}
-              className="flex items-center gap-4 rounded-2xl border border-[#29292f] bg-[#16161a] p-5 text-left transition hover:border-[#ff5145] cursor-pointer"
             >
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#ff5145]/15 text-[#ff5145]">
+              <div className="admin-action-icon">
                 <ShoppingBag size={24} />
               </div>
 
               <div>
-                <h3 className="text-base font-semibold text-white">
-                  Manage Orders
-                </h3>
-                <p className="mt-1 text-xs text-zinc-400">
-                  View and update customer orders
-                </p>
+                <h3>Manage Orders</h3>
+                <p>View and update customer orders</p>
               </div>
             </button>
 
             {/* MANAGE CUSTOMERS */}
+
             <button
               type="button"
+              className="admin-action-card"
               onClick={goToCustomers}
-              className="flex items-center gap-4 rounded-2xl border border-[#29292f] bg-[#16161a] p-5 text-left transition hover:border-[#ff5145] cursor-pointer"
             >
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#ff5145]/15 text-[#ff5145]">
+              <div className="admin-action-icon">
                 <Users size={24} />
               </div>
 
               <div>
-                <h3 className="text-base font-semibold text-white">
-                  Manage Customers
-                </h3>
-                <p className="mt-1 text-xs text-zinc-400">
-                  View registered customers
-                </p>
+                <h3>Manage Customers</h3>
+                <p>View registered customers</p>
               </div>
             </button>
+
           </div>
+
         </section>
 
         {/* FOOTER */}
-        <footer className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[#242429] pt-5 text-xs text-zinc-500">
+
+        <footer className="admin-dashboard-footer">
           <p>© 2026 RHYTHM Admin Panel</p>
           <p>Manage your sound. Manage your style.</p>
         </footer>
+
       </main>
+
     </div>
   );
 }

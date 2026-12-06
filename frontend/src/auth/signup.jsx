@@ -13,6 +13,8 @@ import {
   ArrowRight
 } from "lucide-react";
 
+import "../style/signup.css";
+
 function Signup() {
 
   const navigate = useNavigate();
@@ -160,31 +162,36 @@ navigate("/otp", {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center px-4 py-10 bg-[radial-gradient(circle_at_center,#211719_0%,#0d0d0f_65%)] text-zinc-200">
-      <div className="w-full max-w-[460px] rounded-2xl bg-[#1c1c20] border border-[#2f2f36] p-7 sm:p-10 shadow-2xl">
+
+    <div className="auth-container">
+
+      <div className="auth-card signup-card">
+
         {/* Logo */}
-        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#ff5145]/12 border border-[#ff5145]/25 text-[#ff5145]">
-          <Music2 size={30} />
+
+        <div className="auth-logo">
+          <Music2 size={32} />
         </div>
 
         {/* Heading */}
-        <h1 className="text-center text-2xl sm:text-3xl font-bold text-white tracking-tight">
-          Create Account
-        </h1>
 
-        <p className="mt-2 mb-7 text-center text-sm text-zinc-400">
+        <h1>Create Account</h1>
+
+        <p className="auth-subtitle">
           Join RhyThm and discover your musical world
         </p>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Full Name */}
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-zinc-200">
-              Full Name
-            </label>
+        <form onSubmit={handleSubmit}>
 
-            <div className="flex h-12 items-center gap-3 rounded-lg border border-[#34343c] bg-[#141418] px-3.5 text-zinc-400 transition focus-within:border-[#ff5145]">
-              <User size={18} className="shrink-0" />
+          {/* Full Name */}
+
+          <div className="form-group">
+
+            <label>Full Name</label>
+
+            <div className="input-wrapper">
+
+              <User className="input-icon" size={19} />
 
               <input
                 type="text"
@@ -193,19 +200,21 @@ navigate("/otp", {
                 onChange={handleChange}
                 placeholder="Enter your full name"
                 required
-                className="h-full w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none"
               />
+
             </div>
+
           </div>
 
           {/* Email */}
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-zinc-200">
-              Email Address
-            </label>
 
-            <div className="flex h-12 items-center gap-3 rounded-lg border border-[#34343c] bg-[#141418] px-3.5 text-zinc-400 transition focus-within:border-[#ff5145]">
-              <Mail size={18} className="shrink-0" />
+          <div className="form-group">
+
+            <label>Email Address</label>
+
+            <div className="input-wrapper">
+
+              <Mail className="input-icon" size={19} />
 
               <input
                 type="email"
@@ -214,19 +223,21 @@ navigate("/otp", {
                 onChange={handleChange}
                 placeholder="Enter your email"
                 required
-                className="h-full w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none"
               />
+
             </div>
+
           </div>
 
           {/* Phone */}
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-zinc-200">
-              Phone Number
-            </label>
 
-            <div className="flex h-12 items-center gap-3 rounded-lg border border-[#34343c] bg-[#141418] px-3.5 text-zinc-400 transition focus-within:border-[#ff5145]">
-              <Phone size={18} className="shrink-0" />
+          <div className="form-group">
+
+            <label>Phone Number</label>
+
+            <div className="input-wrapper">
+
+              <Phone className="input-icon" size={19} />
 
               <input
                 type="tel"
@@ -235,19 +246,21 @@ navigate("/otp", {
                 onChange={handleChange}
                 placeholder="Enter your phone number"
                 required
-                className="h-full w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none"
               />
+
             </div>
+
           </div>
 
           {/* Password */}
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-zinc-200">
-              Password
-            </label>
 
-            <div className="flex h-12 items-center gap-3 rounded-lg border border-[#34343c] bg-[#141418] px-3.5 text-zinc-400 transition focus-within:border-[#ff5145]">
-              <LockKeyhole size={18} className="shrink-0" />
+          <div className="form-group">
+
+            <label>Password</label>
+
+            <div className="input-wrapper">
+
+              <LockKeyhole className="input-icon" size={19} />
 
               <input
                 type={showPassword ? "text" : "password"}
@@ -256,28 +269,35 @@ navigate("/otp", {
                 onChange={handleChange}
                 placeholder="Create a password"
                 required
-                className="h-full w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none"
               />
 
               <button
                 type="button"
+                className="password-toggle"
                 onClick={() => setShowPassword(!showPassword)}
-                className="text-zinc-400 hover:text-white transition cursor-pointer"
-                aria-label="Toggle password visibility"
               >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+
+                {showPassword ? (
+                  <EyeOff size={19} />
+                ) : (
+                  <Eye size={19} />
+                )}
+
               </button>
+
             </div>
+
           </div>
 
           {/* Confirm Password */}
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-zinc-200">
-              Confirm Password
-            </label>
 
-            <div className="flex h-12 items-center gap-3 rounded-lg border border-[#34343c] bg-[#141418] px-3.5 text-zinc-400 transition focus-within:border-[#ff5145]">
-              <LockKeyhole size={18} className="shrink-0" />
+          <div className="form-group">
+
+            <label>Confirm Password</label>
+
+            <div className="input-wrapper">
+
+              <LockKeyhole className="input-icon" size={19} />
 
               <input
                 type={showConfirmPassword ? "text" : "password"}
@@ -286,69 +306,86 @@ navigate("/otp", {
                 onChange={handleChange}
                 placeholder="Confirm your password"
                 required
-                className="h-full w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none"
               />
 
               <button
                 type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="text-zinc-400 hover:text-white transition cursor-pointer"
-                aria-label="Toggle confirm password visibility"
+                className="password-toggle"
+                onClick={() =>
+                  setShowConfirmPassword(!showConfirmPassword)
+                }
               >
-                {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+
+                {showConfirmPassword ? (
+                  <EyeOff size={19} />
+                ) : (
+                  <Eye size={19} />
+                )}
+
               </button>
+
             </div>
+
           </div>
 
           {/* Terms and Conditions */}
-          <div className="flex items-center gap-2.5 pt-1">
+
+          <div className="remember-row">
+
             <input
               type="checkbox"
               name="terms"
               id="terms"
               checked={form.terms}
               onChange={handleChange}
-              className="h-4 w-4 accent-[#ff5145] cursor-pointer rounded"
             />
 
-            <label
-              htmlFor="terms"
-              className="text-sm text-zinc-400 cursor-pointer select-none"
-            >
+            <label htmlFor="terms">
               I agree to the Terms and Conditions
             </label>
+
           </div>
 
           {/* Error Message */}
+
           {error && (
-            <p className="rounded-lg border border-[#ff5145]/30 bg-[#ff5145]/10 px-3.5 py-2.5 text-xs sm:text-sm text-[#ff7770]">
+            <p className="error-message">
               {error}
             </p>
           )}
 
           {/* Signup Button */}
+
           <button
             type="submit"
+            className="auth-button"
             disabled={loading}
-            className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#ff5145] text-sm font-bold text-white transition hover:bg-[#e94338] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
           >
+
             {loading ? "Creating Account..." : "Create Account"}
-            {!loading && <ArrowRight size={18} />}
+
+            {!loading && <ArrowRight size={19} />}
+
           </button>
+
         </form>
 
         {/* Login Navigation */}
-        <p className="mt-7 text-center text-sm text-zinc-400">
-          Already have an account?{" "}
-          <Link
-            to="/login"
-            className="font-semibold text-[#ff655b] hover:text-[#ff837b] hover:underline"
-          >
+
+        <p className="auth-footer">
+
+          Already have an account?
+
+          <Link to="/login">
             Login
           </Link>
+
         </p>
+
       </div>
+
     </div>
+
   );
 
 }

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { useCart } from "../context/cartContext";
+import "../style/pagescss/home.css";
 
 const categories = [
   {
@@ -187,169 +188,118 @@ function Home() {
   };
 
   return (
-    <div className="w-full max-w-full overflow-hidden bg-[#080808] text-[#f4f4f4]">
+    <div className="rhythm-home">
       {/* Announcement */}
-      <div className="flex items-center justify-center gap-2 bg-[#ff5145] px-4 py-2.5 text-center text-[11px] font-bold tracking-[1.5px] text-white">
-        <span>GREAT GEAR. NO EXTRA MILES. FREE SHIPPING ON ORDERS ₹9,990+</span>
+      <div className="announcement">
+        GREAT GEAR. NO EXTRA MILES. FREE SHIPPING ON ORDERS ₹9,990+
         <ArrowRight size={12} />
       </div>
 
+      
       {/* Hero */}
-      <section className="relative flex min-h-[540px] sm:min-h-[580px] items-center overflow-hidden bg-[#050707] px-[4.5%] py-16">
-        <div
-          className="absolute inset-0 opacity-90 bg-cover bg-no-repeat"
-          style={{
-            backgroundImage:
-              "linear-gradient(90deg, #080808 0%, rgba(8,8,8,0.95) 25%, rgba(8,8,8,0.35) 60%, rgba(8,8,8,0.1) 100%), url('https://images.unsplash.com/photo-1564186763535-ebb21ef5277f?auto=format&fit=crop&w=1800&q=90')",
-            backgroundPosition: "center 45%",
-          }}
-        />
+      <section className="hero">
+        <div className="hero-image" />
 
-        <div className="relative z-10 max-w-[650px]">
-          <p className="mb-4 text-[10px] font-semibold tracking-[1.5px] text-[#999999]">
-            / FOR THE SOUND YOU HAVE IN MIND
-          </p>
+        <div className="hero-content">
+          <p className="eyebrow">/ FOR THE SOUND YOU HAVE IN MIND</p>
 
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold leading-[1.08] tracking-tight text-white">
+          <h1>
             Find your sound.
             <br />
             Make it yours.
           </h1>
 
-          <p className="mt-5 max-w-lg text-sm sm:text-base leading-relaxed text-zinc-300">
+          <p className="hero-description">
             Extraordinary guitars. Expert advice.
             Everything you need to find your sound
             and play with confidence.
           </p>
 
-          <Link
-            to="/products"
-            className="mt-8 inline-flex items-center gap-2.5 rounded-full bg-[#ff5145] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[#e94338] hover:-translate-y-0.5"
-          >
+          <Link to="/products" className="primary-button">
             Explore guitars
             <ArrowRight size={16} />
           </Link>
 
-          <div className="mt-10 flex items-center gap-2.5">
-            <span className="h-1 w-7 rounded-full bg-[#ff5145]" />
-            <span className="h-1 w-2.5 rounded-full bg-white/30" />
-            <span className="h-1 w-2.5 rounded-full bg-white/30" />
-            <small className="ml-2 text-[11px] font-semibold tracking-widest text-zinc-400">
-              01 / 03
-            </small>
+          <div className="hero-pagination">
+            <span className="pagination-active" />
+            <span />
+            <span />
+            <small>01 / 03</small>
           </div>
         </div>
 
-        <div className="hidden md:block absolute right-[4.5%] bottom-8 z-10 text-right">
-          <small className="text-[10px] tracking-[2px] text-[#ff5145] font-semibold">
-            THE ELECTRIC COLLECTION
-          </small>
-          <p className="mt-1 text-xs text-zinc-300">
-            Built to be played. Designed to inspire. ↗
-          </p>
+        <div className="hero-caption">
+          <small>THE ELECTRIC COLLECTION</small>
+          <p>Built to be played. Designed to inspire. ↗</p>
         </div>
       </section>
 
       {/* Benefits */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 border-y border-white/8 bg-[#0c0c0e] px-[4.5%] py-8">
-        <div className="flex items-center gap-4">
-          <Truck className="shrink-0 text-[#ff5145]" size={24} />
+      <section className="benefits">
+        <div className="benefit">
+          <Truck />
           <div>
-            <strong className="block text-sm text-white">
-              Free shipping over ₹9,990
-            </strong>
-            <small className="text-xs text-zinc-400">
-              Your next guitar, delivered.
-            </small>
+            <strong>Free shipping over ₹9,990</strong>
+            <small>Your next guitar, delivered.</small>
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          <ShieldCheck className="shrink-0 text-[#ff5145]" size={24} />
+        <div className="benefit">
+          <ShieldCheck />
           <div>
-            <strong className="block text-sm text-white">
-              Only the real thing
-            </strong>
-            <small className="text-xs text-zinc-400">
-              100% authentic guitars.
-            </small>
+            <strong>Only the real thing</strong>
+            <small>100% authentic guitars.</small>
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          <RotateCcw className="shrink-0 text-[#ff5145]" size={24} />
+        <div className="benefit">
+          <RotateCcw />
           <div>
-            <strong className="block text-sm text-white">
-              30-day easy returns
-            </strong>
-            <small className="text-xs text-zinc-400">
-              Find your fit. Play with confidence.
-            </small>
+            <strong>30-day easy returns</strong>
+            <small>Find your fit. Play with confidence.</small>
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          <Headphones className="shrink-0 text-[#ff5145]" size={24} />
+        <div className="benefit">
+          <Headphones />
           <div>
-            <strong className="block text-sm text-white">
-              Players, here for you
-            </strong>
-            <small className="text-xs text-zinc-400">
-              Real advice from real guitarists.
-            </small>
+            <strong>Players, here for you</strong>
+            <small>Real advice from real guitarists.</small>
           </div>
         </div>
       </section>
 
       {/* Categories */}
-      <section className="px-[4.5%] py-16 sm:py-20" id="categories">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+      <section className="section categories-section" id="categories">
+        <div className="section-heading">
           <div>
-            <p className="mb-2 text-[10px] font-semibold tracking-[1.5px] text-[#ff5145]">
-              / YOUR NEXT CHAPTER STARTS HERE
-            </p>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white">
-              Every way to play guitar.
-            </h2>
+            <p className="eyebrow">/ YOUR NEXT CHAPTER STARTS HERE</p>
+            <h2>Every way to play guitar.</h2>
           </div>
 
-          <Link
-            to="/products"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-300 transition hover:text-[#ff5145]"
-          >
+          <Link to="/products" className="text-link">
             Shop all guitars <ArrowRight size={14} />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="category-grid">
           {categories.map((category) => (
             <Link
               to={`/products?category=${category.slug}`}
+              className="category-card"
               key={category.title}
-              className="group overflow-hidden rounded-2xl border border-white/8 bg-[#121215] transition hover:border-[#ff5145]/50"
             >
-              <div className="h-60 overflow-hidden bg-black">
-                <img
-                  src={category.image}
-                  alt={category.title}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                />
+              <div className="category-image">
+                <img src={category.image} alt={category.title} />
               </div>
 
-              <div className="flex items-center justify-between p-5">
+              <div className="category-info">
                 <div>
-                  <h3 className="text-lg font-bold text-white">
-                    {category.title}
-                  </h3>
-                  <p className="mt-1 text-xs text-zinc-400">
-                    {category.subtitle}
-                  </p>
+                  <h3>{category.title}</h3>
+                  <p>{category.subtitle}</p>
                 </div>
 
-                <ArrowRight
-                  size={17}
-                  className="text-zinc-400 transition group-hover:translate-x-1 group-hover:text-[#ff5145]"
-                />
+                <ArrowRight size={17} />
               </div>
             </Link>
           ))}
@@ -357,55 +307,41 @@ function Home() {
       </section>
 
       {/* Brands */}
-      <section
-        className="border-y border-white/8 bg-[#0e0e11] px-[4.5%] py-12 text-center"
-        id="brands"
-      >
-        <p className="mb-8 text-[11px] font-semibold tracking-[2px] text-zinc-400">
+      <section className="brand-section" id="brands">
+        <p className="brand-caption">
           ICONIC GUITAR BRANDS. AUTHENTIC SOUND. AUTHORIZED DEALERS.
         </p>
 
-        <div className="flex flex-wrap items-center justify-center gap-8 sm:gap-14 text-xl sm:text-2xl font-extrabold tracking-tight text-zinc-300">
-          <span className="italic font-serif">Fender</span>
-          <span className="tracking-widest">YAMAHA</span>
-          <span className="font-serif">Gibson</span>
-          <span className="font-light tracking-wide">Taylor</span>
-          <span className="tracking-wider">Ibanez</span>
-          <span className="font-semibold">Cort</span>
+        <div className="brand-list">
+          <span className="brand-fender">Fender</span>
+          <span className="brand-yamaha">YAMAHA</span>
+          <span className="brand-gibson">Gibson</span>
+          <span className="brand-taylor">Taylor</span>
+          <span className="brand-kawai">Ibanez</span>
+          <span className="brand-stentor">Cort</span>
         </div>
       </section>
 
       {/* Products */}
-      <section className="px-[4.5%] py-16 sm:py-20" id="products">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <section className="section products-section" id="products">
+        <div className="section-heading">
           <div>
-            <p className="mb-2 text-[10px] font-semibold tracking-[1.5px] text-[#ff5145]">
-              / GOOD GEAR. GREAT POSSIBILITIES.
-            </p>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white">
-              Better Price. Better Music.
-            </h2>
+            <p className="eyebrow">/ GOOD GEAR. GREAT POSSIBILITIES.</p>
+            <h2>Better Price. Better Music.</h2>
           </div>
 
-          <Link
-            to="/products"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-300 transition hover:text-[#ff5145]"
-          >
+          <Link to="/products" className="text-link">
             Shop all guitars <ArrowRight size={14} />
           </Link>
         </div>
 
-        <div className="mb-8 flex flex-wrap gap-2.5">
+        <div className="product-tabs">
           {["Bestsellers", "New arrivals", "Staff picks", "Under ₹25,000"].map(
             (tab) => (
               <button
                 key={tab}
+                className={activeTab === tab ? "active" : ""}
                 onClick={() => setActiveTab(tab)}
-                className={`rounded-full border px-4 py-2 text-xs font-semibold transition cursor-pointer ${
-                  activeTab === tab
-                    ? "border-[#ff5145] bg-[#ff5145] text-white"
-                    : "border-white/10 bg-[#141418] text-zinc-300 hover:border-[#ff5145]/60"
-                }`}
               >
                 {tab}
               </button>
@@ -413,202 +349,140 @@ function Home() {
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="product-grid">
           {visibleProducts.map((product) => {
             const productKey = product._id || product.name;
             const formattedPrice = `₹${Number(product.price || 0).toLocaleString("en-IN")}`;
-            const inStock =
-              product.stock === undefined || Number(product.stock) > 0;
+            const inStock = product.stock === undefined || Number(product.stock) > 0;
 
             return (
-              <article
-                key={productKey}
-                className="flex flex-col overflow-hidden rounded-2xl border border-white/8 bg-[#121215] transition hover:border-[#ff5145]/50"
-              >
-                <div className="relative flex h-64 items-center justify-center bg-[#19191d] p-5">
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className="max-h-full max-w-full object-contain"
-                  />
+            <article className="product-card" key={productKey}>
+              <div className="product-image">
+                <img src={product.image} alt={product.name} />
 
-                  <span className="absolute top-3.5 left-3.5 rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-bold tracking-wider text-white">
-                    {product.label || "FEATURED"}
-                  </span>
+                <span className="product-label">{product.label || "FEATURED"}</span>
 
-                  <button
-                    aria-label="Add to wishlist"
-                    onClick={() => toggleWishlist(product.name)}
-                    className={`absolute top-3.5 right-3.5 flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-black/60 transition cursor-pointer ${
-                      wishlist.includes(product.name)
-                        ? "text-[#ff5145]"
-                        : "text-zinc-300 hover:text-[#ff5145]"
-                    }`}
-                  >
-                    <Heart
-                      size={16}
-                      fill={
-                        wishlist.includes(product.name)
-                          ? "currentColor"
-                          : "none"
-                      }
-                    />
-                  </button>
+                <button
+                  className={`favorite-button ${
+                    wishlist.includes(product.name) ? "favorite-active" : ""
+                  }`}
+                  aria-label="Add to wishlist"
+                  onClick={() => toggleWishlist(product.name)}
+                >
+                  <Heart size={16} fill={wishlist.includes(product.name) ? "currentColor" : "none"} />
+                </button>
+              </div>
+
+              <div className="product-details">
+                <p className="product-brand">{product.brand || "RHYTHM"}</p>
+
+                <h3>{product.name}</h3>
+
+                <p className="product-description">
+                  {product.description || product.category}
+                </p>
+
+                <div className="product-rating">
+                  <span>★★★★★</span>
+                  <small>{product.rating || 4.8}</small>
                 </div>
 
-                <div className="flex flex-1 flex-col p-5">
-                  <p className="text-[10px] font-bold tracking-widest text-[#ff5145] uppercase">
-                    {product.brand || "RHYTHM"}
-                  </p>
-
-                  <h3 className="mt-1 text-base font-bold text-white">
-                    {product.name}
-                  </h3>
-
-                  <p className="mt-1 line-clamp-2 text-xs text-zinc-400">
-                    {product.description || product.category}
-                  </p>
-
-                  <div className="mt-3 flex items-center gap-1.5 text-xs text-amber-400">
-                    <span>★★★★★</span>
-                    <small className="text-zinc-400">
-                      {product.rating || 4.8}
+                <div className="product-bottom">
+                  <div>
+                    <strong>{formattedPrice}</strong>
+                    <small className="stock-status">
+                      {inStock
+                        ? "● In stock · Ready to ship"
+                        : "● Out of stock"}
                     </small>
                   </div>
 
-                  <div className="mt-auto flex items-center justify-between pt-5">
-                    <div>
-                      <strong className="block text-lg font-bold text-white">
-                        {formattedPrice}
-                      </strong>
-                      <small
-                        className={`text-[11px] ${
-                          inStock ? "text-emerald-400" : "text-red-400"
-                        }`}
-                      >
-                        {inStock
-                          ? "● In stock · Ready to ship"
-                          : "● Out of stock"}
-                      </small>
-                    </div>
-
-                    <button
-                      aria-label="Add to cart"
-                      disabled={!inStock}
-                      onClick={() => handleAddToCart(product)}
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-[#ff5145] text-white transition hover:bg-[#e94338] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                    >
-                      <Plus size={17} />
-                    </button>
-                  </div>
+                  <button
+                    className="add-button"
+                    aria-label="Add to cart"
+                    disabled={!inStock}
+                    onClick={() => handleAddToCart(product)}
+                  >
+                    <Plus size={17} />
+                  </button>
                 </div>
-              </article>
+              </div>
+            </article>
             );
           })}
         </div>
       </section>
 
       {/* Reviews */}
-      <section className="border-t border-white/8 bg-[#0c0c0e] px-[4.5%] py-16 sm:py-20">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="mb-2 text-[10px] font-semibold tracking-[1.5px] text-[#ff5145]">
-              / THE WORD ON THE STREET
-            </p>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white">
-              Good guitars. Better company.
-            </h2>
+      <section className="reviews-section">
+        <div className="section">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">/ THE WORD ON THE STREET</p>
+              <h2>Good guitars. Better company.</h2>
+            </div>
+
+            <a href="#reviews" className="text-link">
+              4.9 / 5 from 1,200+ reviews <ArrowRight size={14} />
+            </a>
           </div>
 
-          <a
-            href="#reviews"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-300 transition hover:text-[#ff5145]"
-          >
-            4.9 / 5 from 1,200+ reviews <ArrowRight size={14} />
-          </a>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3" id="reviews">
-          {reviews.map((review) => (
-            <article
-              key={review.name}
-              className="flex flex-col justify-between rounded-2xl border border-white/8 bg-[#131317] p-6"
-            >
-              <div>
-                <div className="mb-4 flex items-center justify-between text-amber-400">
-                  <span>★★★★★</span>
-                  <ShieldCheck size={15} className="text-emerald-400" />
+          <div className="review-grid" id="reviews">
+            {reviews.map((review) => (
+              <article className="review-card" key={review.name}>
+                <div className="review-top">
+                  <span className="review-stars">★★★★★</span>
+                  <ShieldCheck size={15} />
                 </div>
 
-                <p className="text-sm leading-relaxed text-zinc-300">
-                  "{review.text}"
-                </p>
-              </div>
+                <p className="review-text">"{review.text}"</p>
 
-              <div className="mt-6 flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#ff5145]/15 text-sm font-bold text-[#ff5145]">
-                  {review.name.charAt(0)}
-                </span>
+                <div className="review-author">
+                  <span className="review-avatar">
+                    {review.name.charAt(0)}
+                  </span>
 
-                <div>
-                  <strong className="block text-sm text-white">
-                    {review.name}
-                  </strong>
-                  <small className="text-xs text-zinc-400">{review.role}</small>
+                  <div>
+                    <strong>{review.name}</strong>
+                    <small>{review.role}</small>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Guitar Journal */}
-      <section className="px-[4.5%] py-16 sm:py-20">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+      <section className="section journal-section">
+        <div className="section-heading">
           <div>
-            <p className="mb-2 text-[10px] font-semibold tracking-[1.5px] text-[#ff5145]">
+            <p className="eyebrow">
               / A LITTLE INSPIRATION GOES A LONG WAY
             </p>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white">
-              Stay in tune.
-            </h2>
+            <h2>Stay in tune.</h2>
           </div>
 
-          <a
-            href="#journal"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-300 transition hover:text-[#ff5145]"
-          >
+          <a href="#journal" className="text-link">
             Explore the journal <ArrowRight size={14} />
           </a>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3" id="journal">
+        <div className="journal-grid" id="journal">
           {articles.map((article) => (
-            <article key={article.title} className="group">
-              <a
-                href="#journal"
-                className="block h-56 overflow-hidden rounded-2xl border border-white/8 bg-[#121215]"
-              >
-                <img
-                  src={article.image}
-                  alt={article.title}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                />
+            <article className="journal-card" key={article.title}>
+              <a href="#journal" className="journal-image">
+                <img src={article.image} alt={article.title} />
               </a>
 
-              <div className="mt-4 flex items-center justify-between text-[11px] font-semibold tracking-wider text-zinc-400">
-                <span className="text-[#ff5145]">{article.category}</span>
+              <div className="journal-meta">
+                <span>{article.category}</span>
                 <small>5 MIN READ</small>
               </div>
 
-              <a
-                href="#journal"
-                className="mt-2 flex items-center justify-between gap-3 text-white transition group-hover:text-[#ff5145]"
-              >
-                <h3 className="text-base font-bold leading-snug">
-                  {article.title}
-                </h3>
-                <ArrowRight size={16} className="shrink-0" />
+              <a href="#journal" className="journal-title">
+                <h3>{article.title}</h3>
+                <ArrowRight size={16} />
               </a>
             </article>
           ))}
@@ -616,139 +490,117 @@ function Home() {
       </section>
 
       {/* Newsletter */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 items-center gap-8 border-y border-white/8 bg-[#121216] px-[4.5%] py-14">
+      <section className="newsletter">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white">
-            Your inbox. With better tone.
-          </h2>
-          <p className="mt-2 text-sm text-zinc-400">
+          <h2>Your inbox. With better tone.</h2>
+          <p>
             Fresh guitars, good reads, and exclusive offers.
             No noise. Just the good stuff.
           </p>
         </div>
 
-        <form
-          onSubmit={handleNewsletter}
-          className="flex flex-col gap-3"
-        >
-          <div className="flex flex-col sm:flex-row gap-3">
-            <input
-              type="email"
-              placeholder="Enter your email address"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-              className="flex-1 rounded-full border border-white/15 bg-[#080808] px-5 py-3 text-sm text-white placeholder-zinc-500 outline-none focus:border-[#ff5145]"
-            />
+        <form className="newsletter-form" onSubmit={handleNewsletter}>
+          <input
+            type="email"
+            placeholder="Enter your email address"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+          />
 
-            <button
-              type="submit"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#ff5145] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#e94338] cursor-pointer"
-            >
-              Stay in tune <ArrowRight size={15} />
-            </button>
-          </div>
+          <button type="submit">
+            Stay in tune <ArrowRight size={15} />
+          </button>
 
-          <small className="text-xs text-zinc-500">
+          <small>
             By subscribing, you agree to our Privacy Policy.
           </small>
         </form>
       </section>
 
       {/* Footer */}
-      <footer className="bg-[#080808] px-[4.5%] pt-14 pb-8" id="contact">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4 pb-12 border-b border-white/8">
-          <div className="space-y-3">
-            <a href="/" className="inline-flex items-center gap-2.5 text-white">
-              <span className="text-3xl font-extrabold tracking-tighter text-[#f32d27]">
-                R<span className="text-base">Ⅱ</span>
+      <footer className="rhythm-footer" id="contact">
+        <div className="footer-main">
+          <div className="footer-about">
+            <a href="/" className="footer-logo">
+              <span className="logo-symbol">
+                R<span>Ⅱ</span>
               </span>
-              <strong className="text-xl">RhyThm</strong>
+              <strong>RhyThm</strong>
             </a>
 
-            <p className="text-xs leading-relaxed text-zinc-400">
+            <p>
               For the first-timers. The late-night players.
               The ones who can't put it down. Find your
               perfect guitar at RhyThm.
             </p>
 
-            <a
-              href="mailto:hello@rhythm.music"
-              className="block text-sm font-medium text-[#ff5145] hover:underline"
-            >
+            <a href="mailto:hello@rhythm.music">
               hello@rhythm.music
             </a>
 
-            <small className="block text-xs text-zinc-500">
+            <small>
               Talk guitars with us · Mon-Sat, 10am-7pm
             </small>
 
-            <div className="flex items-center gap-2.5 pt-2">
-              <a
-                href="#instagram"
-                aria-label="Instagram"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-xs font-bold text-zinc-300 hover:border-[#ff5145] hover:text-[#ff5145]"
-              >
-                IG
-              </a>
+            
+<div className="social-links">
+  <a href="#instagram" aria-label="Instagram">
+    IG
+  </a>
 
-              <a
-                href="#youtube"
-                aria-label="YouTube"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-xs font-bold text-zinc-300 hover:border-[#ff5145] hover:text-[#ff5145]"
-              >
-                YT
-              </a>
+  <a href="#youtube" aria-label="YouTube">
+    YT
+  </a>
 
-              <a
-                href="#facebook"
-                aria-label="Facebook"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-xs font-bold text-zinc-300 hover:border-[#ff5145] hover:text-[#ff5145]"
-              >
-                FB
-              </a>
-            </div>
+  <a href="#facebook" aria-label="Facebook">
+    FB
+  </a>
+</div>
+
           </div>
 
-          <div className="flex flex-col gap-2.5 text-xs text-zinc-400">
-            <h4 className="mb-1 text-sm font-bold text-white">Shop guitars</h4>
-            <a href="#categories" className="hover:text-[#ff5145]">Electric guitars</a>
-            <a href="#categories" className="hover:text-[#ff5145]">Acoustic guitars</a>
-            <a href="#categories" className="hover:text-[#ff5145]">Bass guitars</a>
-            <a href="#products" className="hover:text-[#ff5145]">Best sellers</a>
-            <a href="#products" className="hover:text-[#ff5145]">New arrivals</a>
-            <a href="#products" className="hover:text-[#ff5145]">Guitar accessories</a>
+          <div className="footer-column">
+            <h4>Shop guitars</h4>
+            <a href="#categories">Electric guitars</a>
+            <a href="#categories">Acoustic guitars</a>
+            <a href="#categories">Bass guitars</a>
+            <a href="#products">Best sellers</a>
+            <a href="#products">New arrivals</a>
+            <a href="#products">Guitar accessories</a>
           </div>
 
-          <div className="flex flex-col gap-2.5 text-xs text-zinc-400">
-            <h4 className="mb-1 text-sm font-bold text-white">We're here to help</h4>
-            <a href="#contact" className="hover:text-[#ff5145]">Contact us</a>
-            <a href="#shipping" className="hover:text-[#ff5145]">Shipping & delivery</a>
-            <a href="#returns" className="hover:text-[#ff5145]">Returns & exchanges</a>
-            <a href="#tracking" className="hover:text-[#ff5145]">Track your order</a>
-            <a href="#warranty" className="hover:text-[#ff5145]">Warranty & repairs</a>
-            <a href="#faq" className="hover:text-[#ff5145]">FAQs</a>
+          <div className="footer-column">
+            <h4>We're here to help</h4>
+            <a href="#contact">Contact us</a>
+            <a href="#shipping">Shipping & delivery</a>
+            <a href="#returns">Returns & exchanges</a>
+            <a href="#tracking">Track your order</a>
+            <a href="#warranty">Warranty & repairs</a>
+            <a href="#faq">FAQs</a>
           </div>
 
-          <div className="flex flex-col gap-2.5 text-xs text-zinc-400">
-            <h4 className="mb-1 text-sm font-bold text-white">Inside RhyThm</h4>
-            <a href="#story" className="hover:text-[#ff5145]">Our story</a>
-            <a href="#stores" className="hover:text-[#ff5145]">Visit the store</a>
-            <a href="#journal" className="hover:text-[#ff5145]">The journal</a>
-            <a href="#brands" className="hover:text-[#ff5145]">Our brands</a>
-            <a href="#giftcards" className="hover:text-[#ff5145]">Gift cards</a>
-            <Link to="/admin-login" className="hover:text-[#ff5145]">Admin</Link>
+          <div className="footer-column">
+            <h4>Inside RhyThm</h4>
+            <a href="#story">Our story</a>
+            <a href="#stores">Visit the store</a>
+            <a href="#journal">The journal</a>
+            <a href="#brands">Our brands</a>
+            <a href="#giftcards">Gift cards</a>
+            <a href="/admin-login">Admin</a>
+            
+
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-zinc-500">
+        <div className="footer-bottom">
           <small>
             © 2026 RhyThm. All rights reserved. Made for guitar players.
           </small>
 
-          <div className="flex items-center gap-5">
-            <a href="#privacy" className="hover:text-white">Privacy policy</a>
-            <a href="#terms" className="hover:text-white">Terms of service</a>
+          <div>
+            <a href="#privacy">Privacy policy</a>
+            <a href="#terms">Terms of service</a>
           </div>
 
           <small>VISA · Mastercard · PayPal · UPI</small>

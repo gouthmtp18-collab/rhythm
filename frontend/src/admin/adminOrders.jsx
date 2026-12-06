@@ -12,6 +12,8 @@ import {
   CreditCard,
 } from "lucide-react";
 
+import "../style/admincss/adminOrders.css";
+
 const API_URL = "http://localhost:5000/api/orders";
 
 const statuses = [
@@ -194,29 +196,16 @@ function AdminOrders() {
   const getPaymentMethod = (order) =>
     order.paymentMethod || "N/A";
 
-  const getStatusBadgeClass = (status) => {
-    switch ((status || "").toLowerCase()) {
-      case "delivered":
-        return "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
-      case "cancelled":
-        return "bg-red-500/15 text-red-400 border-red-500/30";
-      case "shipped":
-      case "out for delivery":
-        return "bg-sky-500/15 text-sky-400 border-sky-500/30";
-      case "confirmed":
-        return "bg-amber-500/15 text-amber-300 border-amber-500/30";
-      default:
-        return "bg-zinc-500/15 text-zinc-300 border-zinc-500/30";
-    }
-  };
+  const getStatusClass = (status) =>
+    status.toLowerCase().replaceAll(" ", "-");
 
   // LOADING
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0d0d0f] p-6 sm:p-8 text-zinc-100">
-        <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-zinc-400">
-          <RefreshCw className="animate-spin text-[#ff5145]" size={30} />
+      <div className="admin-orders-page">
+        <div className="admin-orders-loading">
+          <RefreshCw className="admin-orders-spinner" size={30} />
           <p>Loading orders...</p>
         </div>
       </div>
@@ -226,26 +215,25 @@ function AdminOrders() {
   // PAGE
 
   return (
-    <div className="min-h-screen bg-[#0d0d0f] p-4 sm:p-7 lg:p-9 text-zinc-100">
+    <div className="admin-orders-page">
+
       {/* HEADER */}
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+      <div className="admin-orders-header">
         <div>
-          <p className="text-xs font-semibold tracking-[2px] text-[#ff5145] uppercase">
+          <p className="admin-orders-breadcrumb">
             Admin / Orders
           </p>
 
-          <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-white">
-            Orders Management
-          </h1>
+          <h1>Orders Management</h1>
 
-          <p className="mt-1 text-sm text-zinc-400">
+          <p className="admin-orders-subtitle">
             Manage customer orders and track deliveries.
           </p>
         </div>
 
         <button
+          className="admin-orders-refresh"
           onClick={fetchOrders}
-          className="inline-flex items-center gap-2 rounded-lg border border-[#34343c] bg-[#1a1a1f] px-4 py-2.5 text-sm font-medium text-white transition hover:border-[#ff5145] cursor-pointer"
         >
           <RefreshCw size={17} />
           Refresh
@@ -253,77 +241,83 @@ function AdminOrders() {
       </div>
 
       {/* SUMMARY CARDS */}
-      <div className="mb-7 grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="rounded-xl border border-[#29292f] bg-[#17171a] p-5">
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#ff5145]/12 text-[#ff5145]">
+      <div className="admin-orders-stats">
+
+        <div className="admin-orders-stat-card">
+          <div className="admin-orders-stat-icon">
             <ShoppingBag size={22} />
           </div>
 
-          <p className="text-sm text-zinc-400">Total Orders</p>
-          <h2 className="mt-1 text-2xl font-bold text-white">
-            {orders.length}
-          </h2>
+          <p>Total Orders</p>
+          <h2>{orders.length}</h2>
         </div>
 
-        <div className="rounded-xl border border-[#29292f] bg-[#17171a] p-5">
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#ff5145]/12 text-[#ff5145]">
+        <div className="admin-orders-stat-card">
+          <div className="admin-orders-stat-icon">
             <Package size={22} />
           </div>
 
-          <p className="text-sm text-zinc-400">Pending Orders</p>
+          <p>Pending Orders</p>
 
-          <h2 className="mt-1 text-2xl font-bold text-white">
-            {orders.filter((order) => getStatus(order) === "Pending").length}
+          <h2>
+            {orders.filter(
+              (order) => getStatus(order) === "Pending"
+            ).length}
           </h2>
         </div>
 
-        <div className="rounded-xl border border-[#29292f] bg-[#17171a] p-5">
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#ff5145]/12 text-[#ff5145]">
+        <div className="admin-orders-stat-card">
+          <div className="admin-orders-stat-icon">
             <CreditCard size={22} />
           </div>
 
-          <p className="text-sm text-zinc-400">Delivered Orders</p>
+          <p>Delivered Orders</p>
 
-          <h2 className="mt-1 text-2xl font-bold text-white">
-            {orders.filter((order) => getStatus(order) === "Delivered").length}
+          <h2>
+            {orders.filter(
+              (order) => getStatus(order) === "Delivered"
+            ).length}
           </h2>
         </div>
+
       </div>
 
       {/* ERROR */}
       {error && (
-        <div className="mb-5 rounded-lg border border-[#713333] bg-[#3d2020] p-4 text-sm text-[#ff9999]">
+        <div className="admin-orders-error">
           {error}
         </div>
       )}
 
       {/* ORDER TABLE CARD */}
-      <div className="rounded-2xl border border-[#2a2a30] bg-[#17171a] p-5 sm:p-6">
-        <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div className="admin-orders-card">
+
+        <div className="admin-orders-toolbar">
           <div>
-            <h2 className="text-lg font-bold text-white">All Orders</h2>
-            <p className="text-xs text-zinc-400">
-              {filteredOrders.length} orders found
-            </p>
+            <h2>All Orders</h2>
+            <p>{filteredOrders.length} orders found</p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex flex-1 sm:flex-initial items-center gap-2.5 rounded-lg border border-[#34343c] bg-[#101013] px-3 py-2 text-zinc-400 focus-within:border-[#ff5145]">
-              <Search size={18} className="shrink-0" />
+          <div className="admin-orders-controls">
+
+            <div className="admin-orders-search">
+              <Search size={18} />
 
               <input
                 type="text"
                 placeholder="Search order or customer..."
                 value={searchTerm}
-                onChange={(event) => setSearchTerm(event.target.value)}
-                className="w-full sm:w-52 bg-transparent text-sm text-white placeholder-zinc-500 outline-none"
+                onChange={(event) =>
+                  setSearchTerm(event.target.value)
+                }
               />
             </div>
 
             <select
               value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value)}
-              className="rounded-lg border border-[#34343c] bg-[#101013] px-3 py-2 text-sm text-white outline-none focus:border-[#ff5145] cursor-pointer"
+              onChange={(event) =>
+                setStatusFilter(event.target.value)
+              }
             >
               <option value="All">All Status</option>
 
@@ -333,28 +327,30 @@ function AdminOrders() {
                 </option>
               ))}
             </select>
+
           </div>
         </div>
 
         {/* TABLE */}
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+        <div className="admin-orders-table-wrapper">
+          <table className="admin-orders-table">
+
             <thead>
-              <tr className="border-b border-[#2e2e35] text-xs uppercase text-zinc-400">
-                <th className="py-3.5 px-3">Order ID</th>
-                <th className="py-3.5 px-3">Customer</th>
-                <th className="py-3.5 px-3">Date</th>
-                <th className="py-3.5 px-3">Payment</th>
-                <th className="py-3.5 px-3">Total</th>
-                <th className="py-3.5 px-3">Status</th>
-                <th className="py-3.5 px-3">Action</th>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Payment</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Action</th>
               </tr>
             </thead>
 
             <tbody>
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="py-11 text-center text-zinc-500">
+                  <td colSpan="7" className="admin-orders-empty">
                     No orders found.
                   </td>
                 </tr>
@@ -363,41 +359,36 @@ function AdminOrders() {
                   const status = getStatus(order);
 
                   return (
-                    <tr
-                      key={order._id}
-                      className="border-b border-[#26262c] last:border-b-0 transition hover:bg-[#1f1f24]"
-                    >
-                      <td className="py-3.5 px-3 font-mono text-xs text-zinc-300">
+                    <tr key={order._id}>
+                      <td className="admin-orders-id">
                         {order.orderId || order._id}
                       </td>
 
-                      <td className="py-3.5 px-3">
-                        <div className="flex items-center gap-2.5">
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#ff5145]/15 text-xs font-bold text-[#ff5145]">
-                            {getCustomerName(order).charAt(0).toUpperCase()}
+                      <td>
+                        <div className="admin-orders-customer">
+                          <span className="admin-orders-avatar">
+                            {getCustomerName(order)
+                              .charAt(0)
+                              .toUpperCase()}
                           </span>
 
-                          <span className="text-white">
-                            {getCustomerName(order)}
-                          </span>
+                          {getCustomerName(order)}
                         </div>
                       </td>
 
-                      <td className="py-3.5 px-3 text-zinc-400">
-                        {getOrderDate(order)}
-                      </td>
+                      <td>{getOrderDate(order)}</td>
 
-                      <td className="py-3.5 px-3 text-zinc-300">
+                      <td>
                         {getPaymentMethod(order)}
                       </td>
 
-                      <td className="py-3.5 px-3 font-semibold text-white">
+                      <td className="admin-orders-amount">
                         ₹{getOrderTotal(order).toLocaleString("en-IN")}
                       </td>
 
-                      <td className="py-3.5 px-3">
+                      <td>
                         <span
-                          className={`inline-block rounded-full border px-3 py-1 text-xs font-semibold ${getStatusBadgeClass(
+                          className={`admin-orders-status ${getStatusClass(
                             status
                           )}`}
                         >
@@ -405,11 +396,11 @@ function AdminOrders() {
                         </span>
                       </td>
 
-                      <td className="py-3.5 px-3">
+                      <td>
                         <button
+                          className="admin-orders-view"
                           onClick={() => setSelectedOrder(order)}
                           title="View order"
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#34343c] bg-[#222227] text-zinc-200 transition hover:border-[#ff5145] hover:text-[#ff5145] cursor-pointer"
                         >
                           <Eye size={17} />
                         </button>
@@ -419,6 +410,7 @@ function AdminOrders() {
                 })
               )}
             </tbody>
+
           </table>
         </div>
       </div>
@@ -426,70 +418,68 @@ function AdminOrders() {
       {/* ORDER DETAILS MODAL */}
       {selectedOrder && (
         <div
+          className="admin-orders-modal-overlay"
           onClick={() => setSelectedOrder(null)}
-          className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/80 p-5"
         >
           <div
+            className="admin-orders-modal"
             onClick={(event) => event.stopPropagation()}
-            className="max-h-[90vh] w-full max-w-[650px] overflow-y-auto rounded-[14px] border border-[#343438] bg-[#171719] p-6"
           >
-            <div className="mb-6 flex items-center justify-between gap-4">
-              <div>
-                <p className="mb-2 text-xs tracking-[2px] text-[#ff6258]">
-                  ORDER DETAILS
-                </p>
 
-                <h2 className="text-xl font-bold text-white break-all">
-                  {selectedOrder.orderId || selectedOrder._id}
+            <div className="admin-orders-modal-header">
+              <div>
+                <p>ORDER DETAILS</p>
+
+                <h2>
+                  {selectedOrder.orderId ||
+  selectedOrder._id}
                 </h2>
               </div>
 
               <button
                 onClick={() => setSelectedOrder(null)}
-                className="text-zinc-400 hover:text-white cursor-pointer"
-                aria-label="Close modal"
               >
                 <X size={22} />
               </button>
             </div>
 
             {/* CUSTOMER */}
-            <div className="border-t border-[#303034] py-5">
-              <h3 className="mb-3.5 flex items-center gap-2 text-base font-semibold text-white">
-                <User size={18} className="text-[#ff5145]" />
+            <div className="admin-orders-modal-section">
+              <h3>
+                <User size={18} />
                 Customer Details
               </h3>
 
-              <p className="my-2 text-sm text-zinc-400">
-                <strong className="text-white">Name:</strong>{" "}
+              <p>
+                <strong>Name:</strong>{" "}
                 {getCustomerName(selectedOrder)}
               </p>
 
-              <p className="my-2 text-sm text-zinc-400 break-words">
-                <strong className="text-white">Email:</strong>{" "}
+              <p>
+                <strong>Email:</strong>{" "}
                 {selectedOrder.user?.email ||
                   selectedOrder.customer?.email ||
                   "N/A"}
               </p>
 
-              <p className="my-2 text-sm text-zinc-400">
-                <strong className="text-white">Phone:</strong>{" "}
+              <p>
+                <strong>Phone:</strong>{" "}
                 {selectedOrder.shippingAddress?.phone || "N/A"}
               </p>
             </div>
 
             {/* ADDRESS */}
-            <div className="border-t border-[#303034] py-5">
-              <h3 className="mb-3.5 flex items-center gap-2 text-base font-semibold text-white">
-                <MapPin size={18} className="text-[#ff5145]" />
+            <div className="admin-orders-modal-section">
+              <h3>
+                <MapPin size={18} />
                 Delivery Address
               </h3>
 
-              <p className="my-2 text-sm text-zinc-400">
+              <p>
                 {selectedOrder.shippingAddress?.address || ""}
               </p>
 
-              <p className="my-2 text-sm text-zinc-400">
+              <p>
                 {selectedOrder.shippingAddress?.city || ""},{" "}
                 {selectedOrder.shippingAddress?.state || ""} -{" "}
                 {selectedOrder.shippingAddress?.pincode || ""}
@@ -497,9 +487,9 @@ function AdminOrders() {
             </div>
 
             {/* PRODUCTS */}
-            <div className="border-t border-[#303034] py-5">
-              <h3 className="mb-3.5 flex items-center gap-2 text-base font-semibold text-white">
-                <Package size={18} className="text-[#ff5145]" />
+            <div className="admin-orders-modal-section">
+              <h3>
+                <Package size={18} />
                 Ordered Products
               </h3>
 
@@ -508,20 +498,20 @@ function AdminOrders() {
 
                 return (
                   <div
+                    className="admin-orders-modal-product"
                     key={item._id || index}
-                    className="flex justify-between gap-4 border-b border-[#303034] py-3"
                   >
                     <div>
-                      <strong className="text-sm text-white">
+                      <strong>
                         {product?.name || item.name || "Product"}
                       </strong>
 
-                      <p className="mt-1 text-[13px] text-zinc-400">
+                      <p>
                         Quantity: {item.quantity || 1}
                       </p>
                     </div>
 
-                    <strong className="text-sm text-white">
+                    <strong>
                       ₹
                       {Number(
                         item.price || product?.price || 0
@@ -531,38 +521,36 @@ function AdminOrders() {
                 );
               })}
 
-              <div className="flex justify-between pt-4 text-[17px] text-white">
+              <div className="admin-orders-modal-total">
                 <span>Total Amount</span>
 
-                <strong className="text-[#ff6258]">
+                <strong>
                   ₹{getOrderTotal(selectedOrder).toLocaleString("en-IN")}
                 </strong>
               </div>
             </div>
 
             {/* PAYMENT */}
-            <div className="border-t border-[#303034] py-5">
-              <h3 className="mb-3.5 flex items-center gap-2 text-base font-semibold text-white">
-                <CreditCard size={18} className="text-[#ff5145]" />
+            <div className="admin-orders-modal-section">
+              <h3>
+                <CreditCard size={18} />
                 Payment Information
               </h3>
 
-              <p className="my-2 text-sm text-zinc-400">
-                <strong className="text-white">Method:</strong>{" "}
+              <p>
+                <strong>Method:</strong>{" "}
                 {getPaymentMethod(selectedOrder)}
               </p>
 
-              <p className="my-2 text-sm text-zinc-400">
-                <strong className="text-white">Payment Status:</strong>{" "}
+              <p>
+                <strong>Payment Status:</strong>{" "}
                 {selectedOrder.paymentStatus || "Pending"}
               </p>
             </div>
 
             {/* UPDATE STATUS */}
-            <div className="border-t border-[#303034] pt-5">
-              <h3 className="mb-3.5 text-base font-semibold text-white">
-                Update Order Status
-              </h3>
+            <div className="admin-orders-modal-section">
+              <h3>Update Order Status</h3>
 
               <select
                 value={getStatus(selectedOrder)}
@@ -573,7 +561,6 @@ function AdminOrders() {
                     event.target.value
                   )
                 }
-                className="w-full rounded-lg border border-[#34343c] bg-[#101013] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#ff5145] cursor-pointer"
               >
                 {statuses.map((status) => (
                   <option key={status} value={status}>
@@ -583,14 +570,14 @@ function AdminOrders() {
               </select>
 
               {updatingId === selectedOrder._id && (
-                <p className="mt-2 text-xs text-zinc-400">
-                  Updating status...
-                </p>
+                <p>Updating status...</p>
               )}
             </div>
+
           </div>
         </div>
       )}
+
     </div>
   );
 }
