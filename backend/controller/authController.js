@@ -31,7 +31,7 @@ const signup = async (req, res) => {
     const { name, email, phone, password } = req.body;
 
     //VALIDATE NAME
-       if(name)
+      
 
     // Validate required fields
     if (
