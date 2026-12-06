@@ -13,8 +13,6 @@ import {
   Music2,
 } from "lucide-react";
 
-import "../style/pagescss/trackOrders.css";
-
 const API_URL = "http://localhost:5000/api";
 
 const trackingSteps = [
@@ -137,9 +135,9 @@ function TrackOrders() {
 
     if (status.toLowerCase() === "cancelled") {
       return (
-        <div className="tracking-cancelled">
-          <h3>Order Cancelled</h3>
-          <p>
+        <div className="p-[25px] bg-[#fff4f3] border border-[#ffd7d3] rounded-[14px]">
+          <h3 className="text-[#d9433b] text-[19px] mt-0 mx-0 mb-[8px]">Order Cancelled</h3>
+          <p className="text-[#76514e] m-0 leading-[1.6]">
             {order.cancellationReason ||
               "This order has been cancelled."}
           </p>
@@ -148,14 +146,14 @@ function TrackOrders() {
     }
 
     return (
-      <div className="tracking-progress-card">
-        <h2>Delivery Progress</h2>
+      <div className="p-[30px] max-[600px]:p-[20px] border border-[#eeeeee] rounded-[18px] max-[600px]:rounded-[14px] bg-[#ffffff] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+        <h2 className="font-['Manrope',sans-serif] text-[22px] font-extrabold text-[#171717] mt-0 mx-0 mb-[8px]">Delivery Progress</h2>
 
-        <p className="tracking-subtitle">
+        <p className="text-[14px] text-[#777777] m-0 leading-[1.6]">
           Track the journey of your musical instrument.
         </p>
 
-        <div className="tracking-timeline">
+        <div className="flex max-[600px]:flex-col justify-between items-start relative mt-[42px] max-[900px]:mt-[35px] max-[600px]:mt-[28px] gap-[8px] max-[600px]:gap-0">
           {trackingSteps.map((step, index) => {
             const Icon = step.icon;
             const completed = index <= currentStep;
@@ -163,21 +161,27 @@ function TrackOrders() {
 
             return (
               <div
-                className={`timeline-step ${
-                  completed ? "completed" : ""
-                } ${active ? "active" : ""}`}
+                className="flex-1 min-w-0 max-[600px]:w-full max-[600px]:min-h-[105px] relative flex max-[600px]:flex-row flex-col items-center max-[600px]:items-start text-center max-[600px]:text-left max-[600px]:gap-[15px]"
                 key={step.status}
               >
-                <div className="timeline-icon">
+                <div
+                  className={`w-[52px] h-[52px] max-[900px]:w-[45px] max-[900px]:h-[45px] max-[600px]:w-[43px] max-[600px]:h-[43px] max-[600px]:shrink-0 rounded-full flex items-center justify-center border-2 relative z-[2] transition-all duration-300 ${
+                    active
+                      ? "bg-[#ff5148] text-[#ffffff] border-[#ff5148] shadow-[0_0_0_6px_rgba(255,81,72,0.12)]"
+                      : completed
+                      ? "bg-[#fff0ef] border-[#ff5148] text-[#ff5148]"
+                      : "bg-[#f5f5f5] text-[#a2a2a2] border-[#e8e8e8]"
+                  }`}
+                >
                   <Icon size={21} />
                 </div>
 
-                <div className="timeline-content">
-                  <h3>{step.title}</h3>
-                  <p>{step.description}</p>
+                <div className="mt-[17px] max-[600px]:mt-[3px] max-w-[160px] max-[600px]:max-w-none">
+                  <h3 className="text-[14px] font-extrabold text-[#171717] mt-0 mx-0 mb-[7px]">{step.title}</h3>
+                  <p className="text-[12px] max-[900px]:text-[11px] max-[600px]:text-[12px] text-[#777777] leading-[1.5] m-0">{step.description}</p>
 
                   {active && (
-                    <span className="timeline-current">
+                    <span className="inline-block mt-[10px] py-[5px] px-[9px] rounded-[5px] bg-[#fff0ef] text-[#e9433b] text-[9px] font-extrabold tracking-[0.6px]">
                       CURRENT STATUS
                     </span>
                   )}
@@ -185,8 +189,8 @@ function TrackOrders() {
 
                 {index !== trackingSteps.length - 1 && (
                   <div
-                    className={`timeline-line ${
-                      index < currentStep ? "filled" : ""
+                    className={`absolute h-[3px] w-[calc(100%-55px)] top-[25px] max-[900px]:top-[22px] left-[calc(50%+28px)] max-[600px]:w-[3px] max-[600px]:h-[65px] max-[600px]:top-[45px] max-[600px]:left-[20px] z-[1] ${
+                      index < currentStep ? "bg-[#ff5148]" : "bg-[#e9e9e9]"
                     }`}
                   />
                 )}
@@ -199,27 +203,27 @@ function TrackOrders() {
   };
 
   return (
-    <div className="track-orders-page">
-      <div className="track-orders-container">
+    <div className="w-full min-h-screen bg-[#ffffff] text-[#292929] font-['DM_Sans',sans-serif] py-[65px] px-[7%] max-[900px]:py-[45px] max-[900px]:px-[5%] max-[600px]:pt-[30px] max-[600px]:px-[16px] max-[600px]:pb-[50px] box-border">
+      <div className="w-full max-w-[1450px] mx-auto">
 
         {/* HEADER */}
 
         <button
-          className="track-back-btn"
+          className="inline-flex items-center justify-center gap-[12px] py-[17px] px-[25px] max-[600px]:py-[13px] max-[600px]:px-[18px] bg-[#171717] text-[#ffffff] border-0 rounded-[12px] text-[16px] max-[600px]:text-[14px] font-bold cursor-pointer transition-all duration-300 mb-[30px] max-[600px]:mb-[25px] hover:bg-[#ff5148] hover:-translate-y-[2px] hover:shadow-[0_8px_20px_rgba(255,81,72,0.2)]"
           onClick={() => navigate("/profile")}
         >
           <ArrowLeft size={19} />
           Back to Profile
         </button>
 
-        <div className="track-header">
-          <div className="track-logo">
+        <div className="mb-[35px]">
+          <div className="w-[46px] h-[46px] flex items-center justify-center text-[#ff5148] mb-[12px]">
             <Music2 size={29} />
           </div>
 
-          <h1>Track Your Orders</h1>
+          <h1 className="font-['Manrope',sans-serif] text-[clamp(32px,4vw,45px)] max-[600px]:text-[29px] max-[380px]:text-[25px] font-extrabold tracking-[-1.5px] max-[600px]:tracking-[-0.8px] text-[#171717] mt-0 mx-0 mb-[10px]">Track Your Orders</h1>
 
-          <p>
+          <p className="text-[17px] max-[600px]:text-[14px] text-[#777777] m-0 leading-[1.6]">
             Follow all your Rhythm purchases every step of the way.
           </p>
         </div>
@@ -227,16 +231,16 @@ function TrackOrders() {
         {/* LOADING */}
 
         {loading && (
-          <div className="track-loading">
-            <div className="track-spinner"></div>
-            <p>Loading your orders...</p>
+          <div className="min-h-[220px] flex flex-col justify-center items-center gap-[18px] text-[#777777]">
+            <div className="w-[42px] h-[42px] border-4 border-[#ffe2df] border-t-[#ff5148] rounded-full animate-spin"></div>
+            <p className="text-[15px] font-semibold">Loading your orders...</p>
           </div>
         )}
 
         {/* ERROR */}
 
         {!loading && error && (
-          <div className="track-error">
+          <div className="p-[22px] bg-[#fff3f2] text-[#d9433b] border border-[#ffd4d0] rounded-[12px] text-center font-semibold">
             {error}
           </div>
         )}
@@ -244,15 +248,18 @@ function TrackOrders() {
         {/* EMPTY ORDERS */}
 
         {!loading && !error && orders.length === 0 && (
-          <div className="tracking-empty">
-            <Package size={48} />
-            <h2>No Orders Yet</h2>
-            <p>
+          <div className="py-[65px] px-[25px] text-center bg-[#ffffff] border border-[#eeeeee] rounded-[18px] shadow-[0_5px_25px_rgba(0,0,0,0.04)]">
+            <Package size={48} className="text-[#ff5148] mb-[18px] mx-auto" />
+            <h2 className="text-[#171717] text-[25px] mt-0 mx-0 mb-[10px]">No Orders Yet</h2>
+            <p className="text-[#777777] text-[15px] leading-[1.7] mt-0 mx-auto mb-[25px] max-w-[430px]">
               You haven't placed any orders yet.
               Your purchases will appear here.
             </p>
 
-            <button onClick={() => navigate("/products")}>
+            <button
+              onClick={() => navigate("/products")}
+              className="py-[14px] px-[25px] border-0 rounded-[9px] bg-[#ff5148] text-white text-[14px] font-bold cursor-pointer transition-all duration-300 hover:bg-[#e9433b] hover:-translate-y-[2px]"
+            >
               Explore Instruments
             </button>
           </div>
@@ -273,10 +280,10 @@ function TrackOrders() {
             displayedOrders.length > 0 ? displayedOrders : orders;
 
           return (
-          <div className="tracking-result">
+          <div className="w-full">
 
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
-              <h2 className="tracking-orders-count">
+              <h2 className="font-['Manrope',sans-serif] text-[27px] max-[600px]:text-[23px] font-extrabold text-[#171717] mt-0 mx-0 mb-[25px]">
                 {targetOrderId && displayedOrders.length > 0
                   ? `Order #${targetOrderId}`
                   : `Your Orders (${ordersToRender.length})`}
@@ -285,7 +292,7 @@ function TrackOrders() {
               {targetOrderId && (
                 <button
                   type="button"
-                  className="track-back-btn"
+                  className="inline-flex items-center justify-center gap-[12px] py-[17px] px-[25px] max-[600px]:py-[13px] max-[600px]:px-[18px] bg-[#171717] text-[#ffffff] border-0 rounded-[12px] text-[16px] max-[600px]:text-[14px] font-bold cursor-pointer transition-all duration-300 mb-[30px] max-[600px]:mb-[25px] hover:bg-[#ff5148] hover:-translate-y-[2px] hover:shadow-[0_8px_20px_rgba(255,81,72,0.2)]"
                   onClick={() => setSearchParams({})}
                 >
                   View All Orders
@@ -300,54 +307,56 @@ function TrackOrders() {
 
               return (
                 <div
-                  className="tracking-order-wrapper"
+                  className="w-full flex flex-col gap-[24px] mb-[45px]"
                   key={order._id}
                 >
 
                   {/* ORDER SUMMARY */}
 
-                  <div className="tracking-order-card">
-                    <div className="tracking-order-header">
+                  <div className="w-full p-[30px] max-[600px]:p-[20px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] max-[600px]:rounded-[14px] shadow-[0_5px_25px_rgba(0,0,0,0.045)] box-border">
+                    <div className="flex max-[380px]:flex-col justify-between items-center max-[380px]:items-start gap-[20px] flex-wrap">
                       <div>
-                        <span>ORDER ID</span>
-                        <h2>
+                        <span className="block text-[#777777] text-[11px] font-extrabold tracking-[1.5px] mb-[9px]">ORDER ID</span>
+                        <h2 className="font-['Manrope',sans-serif] text-[21px] max-[600px]:text-[16px] font-extrabold text-[#171717] m-0 break-all">
                           #{order.orderId || order._id}
                         </h2>
                       </div>
 
                       <span
-                        className={`tracking-status ${
-                          isCancelled ? "cancelled" : ""
+                        className={`inline-flex items-center justify-center py-[10px] px-[18px] rounded-[30px] text-[13px] font-extrabold whitespace-nowrap ${
+                          isCancelled
+                            ? "bg-[#fff0ef] text-[#d9433b]"
+                            : "bg-[#eaf8f0] text-[#188653]"
                         }`}
                       >
                         {status}
                       </span>
                     </div>
 
-                    <div className="tracking-divider"></div>
+                    <div className="h-[1px] bg-[#eeeeee] my-[25px] mx-0"></div>
 
-                    <div className="tracking-info-grid">
-                      <div>
-                        <CalendarDays size={19} />
+                    <div className="grid grid-cols-3 max-[900px]:grid-cols-2 max-[600px]:grid-cols-1 gap-[25px] max-[600px]:gap-[20px]">
+                      <div className="flex items-start gap-[13px] min-w-0">
+                        <CalendarDays size={19} className="shrink-0 text-[#ff5148] mt-[3px]" />
                         <div>
-                          <span>Order Date</span>
-                          <p>{formatDate(order.createdAt)}</p>
+                          <span className="block text-[13px] text-[#777777] mb-[7px]">Order Date</span>
+                          <p className="text-[15px] font-bold text-[#171717] m-0 break-all">{formatDate(order.createdAt)}</p>
                         </div>
                       </div>
 
-                      <div>
-                        <CreditCard size={19} />
+                      <div className="flex items-start gap-[13px] min-w-0">
+                        <CreditCard size={19} className="shrink-0 text-[#ff5148] mt-[3px]" />
                         <div>
-                          <span>Payment Status</span>
-                          <p>{order.paymentStatus || "Pending"}</p>
+                          <span className="block text-[13px] text-[#777777] mb-[7px]">Payment Status</span>
+                          <p className="text-[15px] font-bold text-[#171717] m-0 break-all">{order.paymentStatus || "Pending"}</p>
                         </div>
                       </div>
 
-                      <div>
-                        <Package size={19} />
+                      <div className="flex items-start gap-[13px] min-w-0">
+                        <Package size={19} className="shrink-0 text-[#ff5148] mt-[3px]" />
                         <div>
-                          <span>Payment Method</span>
-                          <p>{order.paymentMethod || "Not available"}</p>
+                          <span className="block text-[13px] text-[#777777] mb-[7px]">Payment Method</span>
+                          <p className="text-[15px] font-bold text-[#171717] m-0 break-all">{order.paymentMethod || "Not available"}</p>
                         </div>
                       </div>
                     </div>
@@ -359,40 +368,41 @@ function TrackOrders() {
 
                   {/* ORDERED PRODUCTS */}
 
-                  <div className="tracking-products-card">
-                    <h2>Ordered Products</h2>
+                  <div className="p-[30px] max-[600px]:p-[20px] bg-[#ffffff] border border-[#eeeeee] rounded-[18px] max-[600px]:rounded-[14px] shadow-[0_5px_25px_rgba(0,0,0,0.035)]">
+                    <h2 className="font-['Manrope',sans-serif] text-[22px] font-extrabold text-[#171717] mt-0 mx-0 mb-[22px]">Ordered Products</h2>
 
                     {(order.items || []).map((item, index) => (
                       <div
-                        className="tracking-product"
+                        className="flex items-center max-[600px]:flex-wrap gap-[20px] max-[600px]:gap-[12px] py-[20px] px-0 border-b border-[#eeeeee]"
                         key={item._id || index}
                       >
-                        <div className="tracking-product-image">
+                        <div className="w-[95px] h-[95px] max-[600px]:w-[72px] max-[600px]:h-[72px] max-[380px]:w-[62px] max-[380px]:h-[62px] shrink-0 rounded-[12px] bg-[#f8f8f8] flex items-center justify-center text-[#ff5148] overflow-hidden">
                           {item.image ? (
                             <img
                               src={item.image}
                               alt={item.name || "Product"}
+                              className="w-full h-full object-contain p-[8px] box-border"
                             />
                           ) : (
                             <Package size={30} />
                           )}
                         </div>
 
-                        <div className="tracking-product-info">
-                          <h3>
+                        <div className="flex-1 min-w-0">
+                          <h3 className="text-[#171717] text-[16px] max-[600px]:text-[14px] font-extrabold mt-0 mx-0 mb-[9px]">
                             {item.name || "Musical Instrument"}
                           </h3>
 
-                          <p>
+                          <p className="text-[#777777] text-[13px] my-[5px] mx-0">
                             Quantity: {item.quantity || 1}
                           </p>
 
-                          <p>
+                          <p className="text-[#777777] text-[13px] my-[5px] mx-0">
                             Price: {formatPrice(item.price)}
                           </p>
                         </div>
 
-                        <strong>
+                        <strong className="text-[#171717] text-[16px] max-[600px]:text-[14px] max-[600px]:ml-auto font-extrabold whitespace-nowrap">
                           {formatPrice(
                             item.itemTotal ??
                               (item.price || 0) * (item.quantity || 1)
@@ -401,9 +411,9 @@ function TrackOrders() {
                       </div>
                     ))}
 
-                    <div className="tracking-total">
-                      <span>Total Amount</span>
-                      <strong>
+                    <div className="flex justify-between items-center gap-[15px] pt-[24px]">
+                      <span className="text-[#777777] text-[15px] font-semibold">Total Amount</span>
+                      <strong className="font-['Manrope',sans-serif] text-[25px] max-[600px]:text-[21px] text-[#ff5148] font-extrabold">
                         {formatPrice(order.totalAmount)}
                       </strong>
                     </div>
@@ -412,15 +422,15 @@ function TrackOrders() {
                   {/* DELIVERY ADDRESS */}
 
                   {order.shippingAddress && (
-                    <div className="tracking-address-card">
-                      <div className="address-icon">
+                    <div className="flex items-start gap-[17px] py-[25px] px-[30px] max-[600px]:p-[20px] bg-[#fff8f7] border border-[#ffe5e2] rounded-[16px]">
+                      <div className="w-[46px] h-[46px] shrink-0 rounded-[12px] bg-[#ffe5e2] text-[#ff5148] flex items-center justify-center">
                         <MapPin size={23} />
                       </div>
 
                       <div>
-                        <h3>Delivery Address</h3>
+                        <h3 className="text-[16px] text-[#171717] font-extrabold mt-0 mx-0 mb-[8px]">Delivery Address</h3>
 
-                        <p>
+                        <p className="text-[14px] max-[600px]:text-[13px] text-[#777777] leading-[1.8] m-0">
                           {[
                             order.shippingAddress.name,
                             order.shippingAddress.address,

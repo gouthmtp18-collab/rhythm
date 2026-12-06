@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 
 import { useCart } from "../context/cartContext";
-import "../style/pagescss/wishlist.css";
 
 function Wishlist() {
   const navigate = useNavigate();
@@ -194,8 +193,8 @@ function Wishlist() {
   // Loading screen
   if (loading) {
     return (
-      <div className="wishlist-loading">
-        <Loader2 className="wishlist-loader" size={40} />
+      <div className="min-h-[70vh] flex flex-col items-center justify-center gap-[18px] bg-[#0d0d0f] text-[#88888f]">
+        <Loader2 className="text-[#ff5145] animate-spin" size={40} />
         <p>Loading your wishlist...</p>
       </div>
     );
@@ -204,13 +203,16 @@ function Wishlist() {
   // Error screen
   if (error) {
     return (
-      <div className="wishlist-error">
-        <Heart size={50} />
+      <div className="min-h-[70vh] flex flex-col items-center justify-center gap-[15px] p-[30px] bg-[#0d0d0f] text-[#88888f] text-center">
+        <Heart size={50} className="text-[#ff5145]" />
 
-        <h2>Unable to load wishlist</h2>
-        <p>{error}</p>
+        <h2 className="m-0 text-[#ffffff]">Unable to load wishlist</h2>
+        <p className="m-0 text-[14px]">{error}</p>
 
-        <button onClick={fetchWishlist}>
+        <button
+          onClick={fetchWishlist}
+          className="mt-[15px] py-[12px] px-[25px] bg-[#ff5145] border-0 rounded-[8px] text-[#ffffff] font-bold cursor-pointer"
+        >
           Try Again
         </button>
       </div>
@@ -218,36 +220,42 @@ function Wishlist() {
   }
 
   return (
-    <div className="wishlist-page">
+    <div
+      className="min-h-screen py-[40px] px-[7%] max-[1024px]:py-[35px] max-[1024px]:px-[5%] max-[600px]:py-[25px] max-[600px]:px-[18px] text-[#ffffff]"
+      style={{
+        background:
+          "radial-gradient(circle at top right, rgba(255, 55, 55, 0.08), transparent 35%), #0d0d0f",
+      }}
+    >
 
       {/* Header */}
-      <div className="wishlist-header">
+      <div className="flex items-center justify-between flex-wrap gap-[25px] max-[600px]:gap-[20px] mb-[45px] max-[600px]:mb-[30px] pb-[30px] max-[600px]:pb-[25px] border-b border-[#29292d]">
 
         <button
-          className="wishlist-back-btn"
+          className="flex items-center gap-[8px] max-[600px]:w-full bg-transparent border-0 text-[#99999f] text-[14px] cursor-pointer transition-colors duration-300 hover:text-[#ff5145]"
           onClick={() => navigate(-1)}
         >
           <ArrowLeft size={18} />
           Back
         </button>
 
-        <div className="wishlist-title-section">
-          <div className="wishlist-title-icon">
+        <div className="flex items-center gap-[18px] max-[600px]:gap-[12px]">
+          <div className="w-[60px] h-[60px] max-[600px]:w-[48px] max-[600px]:h-[48px] max-[380px]:w-[42px] max-[380px]:h-[42px] flex items-center justify-center bg-[rgba(255,81,69,0.12)] text-[#ff5145] rounded-[15px]">
             <Heart size={28} fill="currentColor" />
           </div>
 
           <div>
-            <h1>
-              MY <span>WISHLIST</span>
+            <h1 className="m-0 text-[32px] max-[1024px]:text-[28px] max-[600px]:text-[23px] max-[380px]:text-[19px] font-extrabold tracking-[1px]">
+              MY <span className="text-[#ff5145]">WISHLIST</span>
             </h1>
 
-            <p>
+            <p className="mt-[8px] mx-0 mb-0 text-[#88888f] text-[14px] max-[600px]:text-[12px]">
               Your favorite products, all in one place.
             </p>
           </div>
         </div>
 
-        <div className="wishlist-count">
+        <div className="py-[10px] px-[18px] max-[600px]:py-[8px] max-[600px]:px-[13px] border border-[rgba(255,81,69,0.3)] rounded-[30px] text-[#ff5145] bg-[rgba(255,81,69,0.08)] text-[12px] max-[600px]:text-[10px] font-bold tracking-[1px]">
           {wishlist.length} ITEMS
         </div>
 
@@ -256,9 +264,9 @@ function Wishlist() {
       {/* Wishlist Products */}
       {wishlist.length > 0 ? (
 
-        <div className="wishlist-content">
+        <div>
 
-          <div className="wishlist-products">
+          <div className="grid grid-cols-3 max-[1024px]:grid-cols-2 max-[600px]:grid-cols-1 gap-[25px] max-[1024px]:gap-[20px]">
 
             {wishlist.map((item) => {
               const product = getProduct(item);
@@ -266,14 +274,14 @@ function Wishlist() {
 
               return (
                 <div
-                  className="wishlist-product-card"
+                  className="group flex flex-col overflow-hidden bg-[#171719] border border-[#29292d] rounded-[18px] max-[600px]:rounded-[14px] transition-all duration-300 hover:-translate-y-[6px] hover:border-[rgba(255,81,69,0.6)] hover:shadow-[0_15px_40px_rgba(0,0,0,0.35)]"
                   key={productId || item._id}
                   onClick={() => handleProductClick(item)}
                   style={{ cursor: "pointer" }}
                 >
 
                   {/* Product Image */}
-                  <div className="wishlist-product-image">
+                  <div className="relative h-[280px] max-[1024px]:h-[250px] max-[600px]:h-[260px] max-[380px]:h-[220px] overflow-hidden bg-[#202023] cursor-pointer">
 
                     <img
                       src={
@@ -282,9 +290,10 @@ function Wishlist() {
                         "/placeholder.png"
                       }
                       alt={product.name}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.07]"
                     />
 
-                    <span className="wishlist-saved-label">
+                    <span className="absolute top-[15px] left-[15px] flex items-center gap-[6px] py-[8px] px-[12px] bg-[rgba(255,81,69,0.95)] text-[#ffffff] rounded-[30px] text-[10px] font-extrabold tracking-[0.8px]">
                       <Heart
                         size={14}
                         fill="currentColor"
@@ -295,21 +304,21 @@ function Wishlist() {
                   </div>
 
                   {/* Product Information */}
-                  <div className="wishlist-product-info">
+                  <div className="flex flex-col flex-1 p-[22px] max-[600px]:p-[18px]">
 
-                    <p className="wishlist-product-brand">
+                    <p className="mt-0 mx-0 mb-[8px] text-[#ff5145] text-[11px] font-extrabold tracking-[1.5px] uppercase">
                       {product.brand || "RHYTHM"}
                     </p>
 
-                    <h3>
+                    <h3 className="m-0 text-[#ffffff] text-[19px] max-[600px]:text-[17px] font-bold leading-[1.4] cursor-pointer transition-colors duration-300 hover:text-[#ff5145]">
                       {product.name}
                     </h3>
 
-                    <p className="wishlist-product-category">
+                    <p className="mt-[8px] mx-0 mb-0 text-[#77777e] text-[13px]">
                       {product.category}
                     </p>
 
-                    <div className="wishlist-product-price">
+                    <div className="mt-[18px] text-[#ffffff] text-[23px] max-[600px]:text-[21px] font-extrabold">
                       ₹
                       {Number(
                         product.price || 0
@@ -317,11 +326,11 @@ function Wishlist() {
                     </div>
 
                     {/* Product Actions */}
-                    <div className="wishlist-product-actions">
+                    <div className="flex items-center gap-[12px] max-[380px]:gap-[8px] mt-[22px]">
 
                       <button
                         type="button"
-                        className="wishlist-cart-btn"
+                        className="flex items-center justify-center gap-[10px] flex-1 min-h-[48px] py-[12px] px-[15px] max-[380px]:p-[10px] bg-[#ff5145] border border-[#ff5145] rounded-[10px] text-[#ffffff] text-[12px] max-[600px]:text-[11px] font-extrabold tracking-[0.5px] cursor-pointer transition-all duration-300 hover:bg-[#e63d32] hover:-translate-y-[2px]"
                         onClick={(event) => {
                           event.stopPropagation();
                           handleAddToCart(item);
@@ -333,7 +342,7 @@ function Wishlist() {
 
                       <button
                         type="button"
-                        className="wishlist-remove-btn"
+                        className="w-[48px] h-[48px] max-[380px]:w-[44px] max-[380px]:h-[44px] flex items-center justify-center shrink-0 bg-[#252528] border border-[#38383d] rounded-[10px] text-[#99999f] cursor-pointer transition-all duration-300 hover:bg-[rgba(255,81,69,0.12)] hover:border-[#ff5145] hover:text-[#ff5145] disabled:opacity-60 disabled:cursor-not-allowed"
                         onClick={(event) => {
                           event.stopPropagation();
                           handleRemove(item);
@@ -359,14 +368,14 @@ function Wishlist() {
           </div>
 
           {/* Continue Shopping */}
-          <div className="wishlist-footer">
+          <div className="flex max-[600px]:flex-col items-center max-[600px]:items-stretch justify-between flex-wrap gap-[20px] max-[600px]:text-center mt-[45px] max-[600px]:mt-[30px] py-[25px] px-0 border-t border-[#29292d]">
 
-            <p>
+            <p className="m-0 text-[#88888f] text-[14px]">
               Keep exploring and find something you love.
             </p>
 
             <button
-              className="wishlist-continue-btn"
+              className="flex items-center justify-center gap-[12px] max-[600px]:w-full py-[15px] px-[24px] bg-transparent border border-[#ff5145] rounded-[10px] text-[#ff5145] text-[12px] font-extrabold tracking-[1px] cursor-pointer transition-all duration-300 hover:bg-[#ff5145] hover:text-[#ffffff] hover:-translate-y-[2px]"
               onClick={() => navigate("/products")}
             >
               CONTINUE SHOPPING
@@ -380,23 +389,23 @@ function Wishlist() {
       ) : (
 
         /* Empty Wishlist */
-        <div className="wishlist-empty">
+        <div className="flex flex-col items-center justify-center min-h-[55vh] py-[40px] px-[20px] text-center">
 
-          <div className="wishlist-empty-icon">
+          <div className="w-[120px] h-[120px] flex items-center justify-center mb-[30px] bg-[rgba(255,81,69,0.08)] border border-[rgba(255,81,69,0.2)] rounded-full text-[#ff5145]">
             <Heart size={55} />
           </div>
 
-          <h2>
-            YOUR WISHLIST IS <span>EMPTY</span>
+          <h2 className="m-0 text-[28px] max-[600px]:text-[22px] font-extrabold tracking-[1px]">
+            YOUR WISHLIST IS <span className="text-[#ff5145]">EMPTY</span>
           </h2>
 
-          <p>
+          <p className="max-w-[420px] my-[15px] mx-0 mb-[30px] text-[#88888f] text-[15px] max-[600px]:text-[13px] leading-[1.7]">
             You haven't saved anything yet.
             Explore our collection and add your favorites.
           </p>
 
           <button
-            className="wishlist-continue-btn"
+            className="flex items-center justify-center gap-[12px] max-[600px]:w-full py-[15px] px-[24px] bg-[#ff5145] border border-[#ff5145] rounded-[10px] text-[#ffffff] text-[12px] font-extrabold tracking-[1px] cursor-pointer transition-all duration-300 hover:bg-[#e63d32] hover:-translate-y-[2px]"
             onClick={() => navigate("/products")}
           >
             EXPLORE PRODUCTS

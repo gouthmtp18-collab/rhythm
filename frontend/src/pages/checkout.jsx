@@ -16,8 +16,6 @@ import {
 
 import { useCart } from "../context/cartContext";
 
-import "../style/pagescss/checkout.css";
-
 function Checkout() {
   const navigate = useNavigate();
   const { cartItems = [], clearCart } = useCart();
@@ -225,20 +223,20 @@ function Checkout() {
 
   if (!cartItems || cartItems.length === 0) {
     return (
-      <div className="rhythm-checkout-page">
-        <div className="rhythm-checkout-empty">
-          <ShoppingBag size={48} />
+      <div className="min-h-screen bg-[#090909] text-[#ffffff] font-[Arial,Helvetica,sans-serif]">
+        <div className="min-h-[75vh] flex flex-col items-center justify-center p-[30px] text-center">
+          <ShoppingBag size={48} className="text-[#ff5145]" />
 
-          <h2>Your cart is empty</h2>
+          <h2 className="mt-[20px] mx-0 mb-[10px] text-[30px]">Your cart is empty</h2>
 
-          <p>
+          <p className="text-[#888890] text-[14px]">
             Add products to your cart before checking out.
           </p>
 
           <button
             type="button"
             onClick={() => navigate("/products")}
-            className="rhythm-checkout-button"
+            className="min-h-[48px] flex items-center justify-center gap-[10px] py-0 px-[25px] max-[600px]:px-[16px] bg-[#ff5145] border-0 rounded-[5px] text-[#ffffff] text-[13px] font-bold cursor-pointer transition-[background] duration-200 hover:bg-[#e83d32]"
           >
             Continue Shopping
             <ArrowRight size={17} />
@@ -251,60 +249,74 @@ function Checkout() {
   // CHECKOUT PAGE
 
   return (
-    <div className="rhythm-checkout-page">
+    <div className="min-h-screen bg-[#090909] text-[#ffffff] font-[Arial,Helvetica,sans-serif]">
 
       {/* Header */}
-      <header className="rhythm-checkout-header">
+      <header className="h-[70px] py-0 px-[5%] max-[600px]:px-[20px] flex items-center justify-between bg-[#0d0d0f] border-b border-[#252525]">
         <button
           type="button"
-          className="rhythm-checkout-logo"
+          className="flex items-center gap-[12px] bg-transparent border-0 text-[#ff5145] text-[25px] max-[600px]:text-[20px] font-extrabold tracking-[2px] cursor-pointer"
           onClick={() => navigate("/products")}
         >
           <ShoppingBag size={23} />
           RHYTHM
         </button>
 
-        <div className="rhythm-checkout-header-secure">
+        <div className="flex items-center gap-[8px] text-[#a4a4ad] text-[13px]">
           <ShieldCheck size={17} />
           Secure Checkout
         </div>
       </header>
 
-      <main className="rhythm-checkout-container">
+      <main className="max-w-[1180px] mx-auto pt-[45px] px-[25px] pb-[80px] max-[600px]:pt-[30px] max-[600px]:px-[15px] max-[600px]:pb-[60px]">
 
         {/* Page heading */}
-        <div className="rhythm-checkout-title">
+        <div className="flex justify-between items-end mb-[35px]">
           <div>
-            <p>YOUR PURCHASE</p>
-            <h1>Checkout</h1>
+            <p className="m-0 mb-[12px] text-[#ff5145] text-[11px] font-bold tracking-[3px]">YOUR PURCHASE</p>
+            <h1 className="m-0 text-[42px] max-[600px]:text-[34px] font-extrabold tracking-[-1.5px]">Checkout</h1>
           </div>
 
-          <span>
+          <span className="text-[#a5a5ad] text-[12px]">
             {cartItems.length} ITEM
             {cartItems.length !== 1 ? "S" : ""}
           </span>
         </div>
 
         {/* Checkout steps */}
-        <div className="rhythm-checkout-steps">
+        <div className="flex items-center mb-[30px] py-[20px] px-[25px] max-[600px]:py-[15px] max-[600px]:px-[10px] bg-[#141414] border border-[#292929] rounded-[8px]">
           {steps.map((item, index) => {
             const StepIcon = item.icon;
+            const isActive = step === item.number;
+            const isCompleted = step > item.number;
 
             return (
               <React.Fragment key={item.number}>
                 <button
                   type="button"
-                  className={`rhythm-checkout-step ${
-                    step === item.number ? "active" : ""
-                  } ${step > item.number ? "completed" : ""}`}
+                  className={`flex max-[600px]:flex-col items-center gap-[10px] max-[600px]:gap-[7px] shrink-0 bg-transparent border-0 text-[13px] max-[600px]:text-[10px] max-[600px]:text-center font-semibold ${
+                    isActive
+                      ? "text-[#ff5145] cursor-default"
+                      : isCompleted
+                      ? "text-[#ffffff] cursor-pointer"
+                      : "text-[#777780] cursor-default"
+                  }`}
                   onClick={() => {
                     if (item.number < step) {
                       setStep(item.number);
                     }
                   }}
                 >
-                  <span className="rhythm-checkout-step-number">
-                    {step > item.number ? (
+                  <span
+                    className={`w-[32px] h-[32px] flex items-center justify-center border rounded-full ${
+                      isActive
+                        ? "bg-[#ff5145] border-[#ff5145] text-[#ffffff]"
+                        : isCompleted
+                        ? "bg-[#1c3428] border-[#2e6545] text-[#43d98b]"
+                        : "bg-[#222225] border-[#37373b] text-[#888890]"
+                    }`}
+                  >
+                    {isCompleted ? (
                       <CheckCircle2 size={18} />
                     ) : (
                       <StepIcon size={18} />
@@ -316,8 +328,8 @@ function Checkout() {
 
                 {index < steps.length - 1 && (
                   <div
-                    className={`rhythm-checkout-step-line ${
-                      step > item.number ? "completed" : ""
+                    className={`h-[1px] flex-1 min-w-[20px] max-[600px]:min-w-[10px] my-0 mx-[20px] max-[600px]:mx-[8px] ${
+                      isCompleted ? "bg-[#ff5145]" : "bg-[#353535]"
                     }`}
                   />
                 )}
@@ -326,35 +338,35 @@ function Checkout() {
           })}
         </div>
 
-        <div className="rhythm-checkout-layout">
+        <div className="grid grid-cols-[minmax(0,1fr)_340px] max-[900px]:grid-cols-[minmax(0,1fr)] items-start gap-[25px]">
 
           {/* Main content */}
-          <div className="rhythm-checkout-main">
+          <div className="min-w-0">
 
             {/* STEP 1: ADDRESS */}
             {step === 1 && (
               <form
-                className="rhythm-checkout-card"
+                className="p-[28px] max-[600px]:p-[20px] bg-[#141414] border border-[#292929] rounded-[8px]"
                 onSubmit={handleContinue}
               >
-                <div className="rhythm-checkout-card-heading">
-                  <span className="rhythm-checkout-card-number">
+                <div className="flex items-center gap-[15px] mb-[28px]">
+                  <span className="w-[35px] h-[35px] flex items-center justify-center shrink-0 bg-[#ff5145] rounded-[4px] text-[#ffffff] text-[14px] font-bold">
                     1
                   </span>
 
                   <div>
-                    <h2>Delivery Address</h2>
-                    <p>
+                    <h2 className="m-0 text-[21px] font-bold">Delivery Address</h2>
+                    <p className="mt-[7px] mx-0 mb-0 text-[#85858d] text-[13px]">
                       Enter the address where you want your
                       instruments delivered.
                     </p>
                   </div>
                 </div>
 
-                <div className="rhythm-checkout-fields">
+                <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] max-[600px]:grid-cols-[minmax(0,1fr)] gap-[20px]">
 
-                  <div className="rhythm-checkout-field">
-                    <label>Full Name</label>
+                  <div className="flex flex-col gap-[9px] min-w-0">
+                    <label className="text-[#d7d7dc] text-[13px] font-semibold">Full Name</label>
 
                     <input
                       name="fullName"
@@ -363,11 +375,12 @@ function Checkout() {
                       value={address.fullName}
                       onChange={handleAddressChange}
                       required
+                      className="w-full box-border p-[14px] bg-[#0c0c0e] border border-[#303034] rounded-[5px] text-[#ffffff] font-inherit text-[14px] outline-none transition-[border-color] duration-200 placeholder:text-[#686870] focus:border-[#ff5145]"
                     />
                   </div>
 
-                  <div className="rhythm-checkout-field">
-                    <label>Mobile Number</label>
+                  <div className="flex flex-col gap-[9px] min-w-0">
+                    <label className="text-[#d7d7dc] text-[13px] font-semibold">Mobile Number</label>
 
                     <input
                       name="phone"
@@ -379,11 +392,12 @@ function Checkout() {
                       value={address.phone}
                       onChange={handleAddressChange}
                       required
+                      className="w-full box-border p-[14px] bg-[#0c0c0e] border border-[#303034] rounded-[5px] text-[#ffffff] font-inherit text-[14px] outline-none transition-[border-color] duration-200 placeholder:text-[#686870] focus:border-[#ff5145]"
                     />
                   </div>
 
-                  <div className="rhythm-checkout-field full-width">
-                    <label>Address</label>
+                  <div className="flex flex-col gap-[9px] min-w-0 col-span-full max-[600px]:col-auto">
+                    <label className="text-[#d7d7dc] text-[13px] font-semibold">Address</label>
 
                     <textarea
                       name="address"
@@ -392,11 +406,12 @@ function Checkout() {
                       value={address.address}
                       onChange={handleAddressChange}
                       required
+                      className="w-full box-border p-[14px] bg-[#0c0c0e] border border-[#303034] rounded-[5px] text-[#ffffff] font-inherit text-[14px] outline-none transition-[border-color] duration-200 placeholder:text-[#686870] focus:border-[#ff5145] resize-y"
                     />
                   </div>
 
-                  <div className="rhythm-checkout-field">
-                    <label>City</label>
+                  <div className="flex flex-col gap-[9px] min-w-0">
+                    <label className="text-[#d7d7dc] text-[13px] font-semibold">City</label>
 
                     <input
                       name="city"
@@ -405,11 +420,12 @@ function Checkout() {
                       value={address.city}
                       onChange={handleAddressChange}
                       required
+                      className="w-full box-border p-[14px] bg-[#0c0c0e] border border-[#303034] rounded-[5px] text-[#ffffff] font-inherit text-[14px] outline-none transition-[border-color] duration-200 placeholder:text-[#686870] focus:border-[#ff5145]"
                     />
                   </div>
 
-                  <div className="rhythm-checkout-field">
-                    <label>State</label>
+                  <div className="flex flex-col gap-[9px] min-w-0">
+                    <label className="text-[#d7d7dc] text-[13px] font-semibold">State</label>
 
                     <input
                       name="state"
@@ -418,11 +434,12 @@ function Checkout() {
                       value={address.state}
                       onChange={handleAddressChange}
                       required
+                      className="w-full box-border p-[14px] bg-[#0c0c0e] border border-[#303034] rounded-[5px] text-[#ffffff] font-inherit text-[14px] outline-none transition-[border-color] duration-200 placeholder:text-[#686870] focus:border-[#ff5145]"
                     />
                   </div>
 
-                  <div className="rhythm-checkout-field">
-                    <label>PIN Code</label>
+                  <div className="flex flex-col gap-[9px] min-w-0">
+                    <label className="text-[#d7d7dc] text-[13px] font-semibold">PIN Code</label>
 
                     <input
                       name="pincode"
@@ -434,6 +451,7 @@ function Checkout() {
                       value={address.pincode}
                       onChange={handleAddressChange}
                       required
+                      className="w-full box-border p-[14px] bg-[#0c0c0e] border border-[#303034] rounded-[5px] text-[#ffffff] font-inherit text-[14px] outline-none transition-[border-color] duration-200 placeholder:text-[#686870] focus:border-[#ff5145]"
                     />
                   </div>
 
@@ -441,7 +459,7 @@ function Checkout() {
 
                 <button
                   type="submit"
-                  className="rhythm-checkout-button"
+                  className="min-h-[48px] flex items-center justify-center gap-[10px] py-0 px-[25px] max-[600px]:px-[16px] bg-[#ff5145] border-0 rounded-[5px] text-[#ffffff] text-[13px] font-bold cursor-pointer transition-[background] duration-200 hover:bg-[#e83d32]"
                 >
                   Continue
                   <ArrowRight size={18} />
@@ -451,71 +469,73 @@ function Checkout() {
 
             {/* STEP 2: ORDER SUMMARY */}
             {step === 2 && (
-              <div className="rhythm-checkout-card">
+              <div className="p-[28px] max-[600px]:p-[20px] bg-[#141414] border border-[#292929] rounded-[8px]">
 
-                <div className="rhythm-checkout-card-heading">
-                  <span className="rhythm-checkout-card-number">
+                <div className="flex items-center gap-[15px] mb-[28px]">
+                  <span className="w-[35px] h-[35px] flex items-center justify-center shrink-0 bg-[#ff5145] rounded-[4px] text-[#ffffff] text-[14px] font-bold">
                     2
                   </span>
 
                   <div>
-                    <h2>Order Summary</h2>
-                    <p>
+                    <h2 className="m-0 text-[21px] font-bold">Order Summary</h2>
+                    <p className="mt-[7px] mx-0 mb-0 text-[#85858d] text-[13px]">
                       Check your products before continuing.
                     </p>
                   </div>
                 </div>
 
                 {/* Delivery address preview */}
-                <div className="rhythm-checkout-address-preview">
-                  <div>
-                    <MapPin size={18} />
+                <div className="relative mb-[25px] p-[20px] bg-[#0c0c0e] border border-[#303034] rounded-[6px]">
+                  <div className="flex items-center flex-wrap gap-[10px]">
+                    <MapPin size={18} className="text-[#ff5145]" />
 
-                    <strong>Deliver to:</strong>
-                    <span>{address.fullName}</span>
+                    <strong className="text-[13px]">Deliver to:</strong>
+                    <span className="text-[#b8b8c0] text-[13px]">{address.fullName}</span>
                   </div>
 
-                  <p>
+                  <p className="mt-[12px] mx-0 mb-[8px] text-[#a5a5ad] text-[13px] leading-[1.6]">
                     {address.address}, {address.city},{" "}
                     {address.state} - {address.pincode}
                   </p>
 
-                  <span>Phone: {address.phone}</span>
+                  <span className="text-[#b8b8c0] text-[13px]">Phone: {address.phone}</span>
 
                   <button
                     type="button"
                     onClick={() => setStep(1)}
+                    className="absolute top-[18px] right-[18px] bg-transparent border-0 text-[#ff5145] text-[12px] font-bold cursor-pointer"
                   >
                     Change
                   </button>
                 </div>
 
                 {/* Product list */}
-                <div className="rhythm-checkout-product-list">
+                <div className="flex flex-col gap-[20px]">
                   {cartItems.map((item) => (
                     <div
-                      className="rhythm-checkout-product"
+                      className="flex items-start gap-[20px] pb-[20px] border-b border-[#292929]"
                       key={item._id || item.id}
                     >
-                      <div className="rhythm-checkout-product-image">
+                      <div className="w-[100px] h-[100px] max-[600px]:w-[75px] max-[600px]:h-[75px] shrink-0 p-[8px] bg-[#ffffff] rounded-[5px]">
                         <img
                           src={item.image}
                           alt={item.name}
+                          className="w-full h-full object-contain"
                         />
                       </div>
 
-                      <div className="rhythm-checkout-product-info">
-                        <h3>{item.name}</h3>
+                      <div className="flex flex-col gap-[7px]">
+                        <h3 className="m-0 text-[#ffffff] text-[15px] leading-[1.5]">{item.name}</h3>
 
-                        <p>
+                        <p className="m-0 text-[#ff5145] text-[11px] font-bold uppercase">
                           {item.brand || "RHYTHM"}
                         </p>
 
-                        <span>
+                        <span className="text-[#a5a5ad] text-[12px]">
                           Quantity: {item.quantity || 1}
                         </span>
 
-                        <strong>
+                        <strong className="mt-[4px] text-[#ffffff] text-[16px]">
                           ₹
                           {(
                             Number(item.price || 0) *
@@ -527,21 +547,21 @@ function Checkout() {
                   ))}
                 </div>
 
-                <div className="rhythm-checkout-delivery">
-                  <Truck size={18} />
-                  <span>Delivery</span>
+                <div className="flex items-center gap-[10px] py-[20px] px-0 border-b border-[#292929]">
+                  <Truck size={18} className="text-[#ff5145]" />
+                  <span className="text-[#a5a5ad] text-[13px]">Delivery</span>
 
-                  <strong>
+                  <strong className="ml-auto text-[#43d98b] text-[13px]">
                     {shipping === 0
                       ? "FREE"
                       : `₹${shipping.toLocaleString("en-IN")}`}
                   </strong>
                 </div>
 
-                <div className="rhythm-checkout-actions">
+                <div className="flex justify-between items-center max-[600px]:items-stretch gap-[15px] mt-[30px]">
                   <button
                     type="button"
-                    className="rhythm-checkout-back"
+                    className="flex items-center gap-[8px] bg-transparent border-0 text-[#a5a5ad] text-[13px] cursor-pointer hover:text-[#ff5145]"
                     onClick={() => setStep(1)}
                   >
                     <ArrowLeft size={17} />
@@ -550,7 +570,7 @@ function Checkout() {
 
                   <button
                     type="button"
-                    className="rhythm-checkout-button"
+                    className="min-h-[48px] flex items-center justify-center gap-[10px] py-0 px-[25px] max-[600px]:px-[16px] bg-[#ff5145] border-0 rounded-[5px] text-[#ffffff] text-[13px] font-bold cursor-pointer transition-[background] duration-200 hover:bg-[#e83d32]"
                     onClick={() => setStep(3)}
                   >
                     Continue
@@ -563,28 +583,30 @@ function Checkout() {
             {/* STEP 3: PAYMENT */}
             {step === 3 && (
               <form
-                className="rhythm-checkout-card"
+                className="p-[28px] max-[600px]:p-[20px] bg-[#141414] border border-[#292929] rounded-[8px]"
                 onSubmit={handlePlaceOrder}
               >
 
-                <div className="rhythm-checkout-card-heading">
-                  <span className="rhythm-checkout-card-number">
+                <div className="flex items-center gap-[15px] mb-[28px]">
+                  <span className="w-[35px] h-[35px] flex items-center justify-center shrink-0 bg-[#ff5145] rounded-[4px] text-[#ffffff] text-[14px] font-bold">
                     3
                   </span>
 
                   <div>
-                    <h2>Payment Options</h2>
-                    <p>
+                    <h2 className="m-0 text-[21px] font-bold">Payment Options</h2>
+                    <p className="mt-[7px] mx-0 mb-0 text-[#85858d] text-[13px]">
                       Select your preferred payment method.
                     </p>
                   </div>
                 </div>
 
-                <div className="rhythm-checkout-payment-options">
+                <div className="flex flex-col gap-[15px]">
 
                   <label
-                    className={`rhythm-checkout-payment-option ${
-                      paymentMethod === "cod" ? "selected" : ""
+                    className={`flex items-center gap-[15px] p-[20px] border rounded-[6px] cursor-pointer transition-[border-color] duration-200 ${
+                      paymentMethod === "cod"
+                        ? "border-[#ff5145] bg-[#211312]"
+                        : "bg-[#0c0c0e] border-[#303034]"
                     }`}
                   >
                     <input
@@ -595,19 +617,22 @@ function Checkout() {
                       onChange={(event) =>
                         setPaymentMethod(event.target.value)
                       }
+                      className="accent-[#ff5145]"
                     />
 
-                    <Truck size={22} />
+                    <Truck size={22} className="text-[#ff5145]" />
 
-                    <div>
-                      <strong>Cash on Delivery</strong>
-                      <p>Pay when your order arrives.</p>
+                    <div className="flex flex-col gap-[7px]">
+                      <strong className="text-[14px]">Cash on Delivery</strong>
+                      <p className="m-0 text-[#85858d] text-[12px]">Pay when your order arrives.</p>
                     </div>
                   </label>
 
                   <label
-                    className={`rhythm-checkout-payment-option ${
-                      paymentMethod === "upi" ? "selected" : ""
+                    className={`flex items-center gap-[15px] p-[20px] border rounded-[6px] cursor-pointer transition-[border-color] duration-200 ${
+                      paymentMethod === "upi"
+                        ? "border-[#ff5145] bg-[#211312]"
+                        : "bg-[#0c0c0e] border-[#303034]"
                     }`}
                   >
                     <input
@@ -618,13 +643,14 @@ function Checkout() {
                       onChange={(event) =>
                         setPaymentMethod(event.target.value)
                       }
+                      className="accent-[#ff5145]"
                     />
 
-                    <CreditCard size={22} />
+                    <CreditCard size={22} className="text-[#ff5145]" />
 
-                    <div>
-                      <strong>UPI / Online Payment</strong>
-                      <p>
+                    <div className="flex flex-col gap-[7px]">
+                      <strong className="text-[14px]">UPI / Online Payment</strong>
+                      <p className="m-0 text-[#85858d] text-[12px]">
                         Razorpay integration required.
                       </p>
                     </div>
@@ -633,16 +659,16 @@ function Checkout() {
                 </div>
 
                 {message && (
-                  <div className="rhythm-checkout-message">
+                  <div className="mt-[20px] p-[14px] bg-[#211312] border border-[#4b2523] rounded-[6px] text-[#ffb2ac] text-[13px] leading-[1.6]">
                     {message}
                   </div>
                 )}
 
-                <div className="rhythm-checkout-actions">
+                <div className="flex justify-between items-center max-[600px]:items-stretch gap-[15px] mt-[30px]">
 
                   <button
                     type="button"
-                    className="rhythm-checkout-back"
+                    className="flex items-center gap-[8px] bg-transparent border-0 text-[#a5a5ad] text-[13px] cursor-pointer hover:text-[#ff5145]"
                     onClick={() => setStep(2)}
                     disabled={isPlacingOrder}
                   >
@@ -652,7 +678,7 @@ function Checkout() {
 
                   <button
                     type="submit"
-                    className="rhythm-checkout-button"
+                    className="min-h-[48px] flex items-center justify-center gap-[10px] py-0 px-[25px] max-[600px]:px-[16px] bg-[#ff5145] border-0 rounded-[5px] text-[#ffffff] text-[13px] font-bold cursor-pointer transition-[background] duration-200 hover:bg-[#e83d32]"
                     disabled={isPlacingOrder}
                   >
                     {isPlacingOrder
@@ -671,40 +697,40 @@ function Checkout() {
           </div>
 
           {/* Price details */}
-          <aside className="rhythm-checkout-price-card">
+          <aside className="sticky max-[900px]:static top-[25px] p-[25px] bg-[#141414] border border-[#292929] rounded-[8px]">
 
-            <h2>Price Details</h2>
+            <h2 className="mt-0 mx-0 mb-[25px] text-[#ffffff] text-[20px]">Price Details</h2>
 
-            <div className="rhythm-checkout-price-row">
-              <span>
+            <div className="flex justify-between items-center gap-[15px] mb-[20px]">
+              <span className="text-[#a5a5ad] text-[13px]">
                 Price ({cartItems.length} item
                 {cartItems.length !== 1 ? "s" : ""})
               </span>
 
-              <strong>
+              <strong className="text-[#ffffff] text-[13px]">
                 ₹{subtotal.toLocaleString("en-IN")}
               </strong>
             </div>
 
-            <div className="rhythm-checkout-price-row">
-              <span>Delivery Charges</span>
+            <div className="flex justify-between items-center gap-[15px] mb-[20px]">
+              <span className="text-[#a5a5ad] text-[13px]">Delivery Charges</span>
 
-              <strong className="rhythm-checkout-free">
+              <strong className="text-[#43d98b] text-[13px]">
                 {shipping === 0
                   ? "FREE"
                   : `₹${shipping.toLocaleString("en-IN")}`}
               </strong>
             </div>
 
-            <div className="rhythm-checkout-price-total">
-              <span>Total Amount</span>
+            <div className="flex justify-between items-center gap-[15px] mt-[25px] pt-[22px] border-t border-dashed border-[#414141]">
+              <span className="text-[#ffffff] text-[15px] font-bold">Total Amount</span>
 
-              <strong>
+              <strong className="text-[#ff5145] text-[23px] font-extrabold">
                 ₹{total.toLocaleString("en-IN")}
               </strong>
             </div>
 
-            <p className="rhythm-checkout-savings">
+            <p className="mt-[20px] mx-0 mb-0 pt-[18px] border-t border-[#292929] text-[#43d98b] text-[12px] leading-[1.5]">
               {shipping === 0
                 ? "Your total includes free delivery."
                 : "Shipping charges have been included."}

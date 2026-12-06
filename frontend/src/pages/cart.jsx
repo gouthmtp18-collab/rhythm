@@ -13,8 +13,6 @@ import {
 
 import { useCart } from "../context/cartContext";
 
-import "../style/pagescss/cart.css";
-
 function Cart() {
   const navigate = useNavigate();
 
@@ -39,37 +37,37 @@ function Cart() {
   const orderTotal = cartTotal + shipping;
 
   return (
-    <div className="cart-page">
+    <div className="min-h-screen bg-[#080808] text-[#f5f5f5] font-['Inter',sans-serif] pb-[80px]">
 
       {/* Header */}
-      <header className="cart-header">
+      <header className="w-full min-h-[85px] max-[750px]:min-h-[70px] px-[7%] max-[750px]:px-[5%] flex items-center justify-between border-b border-[#242424] bg-[#0d0d0d]">
 
-        <Link to="/" className="cart-logo">
-          <ShoppingBag size={25} />
+        <Link to="/" className="flex items-center gap-[12px] text-[24px] max-[750px]:text-[20px] font-extrabold tracking-[2px] text-[#ff5145] no-underline">
+          <ShoppingBag size={25} className="text-[#ff5145]" />
           <span>RHYTHM</span>
         </Link>
 
-        <Link to="/products" className="cart-continue-top">
+        <Link to="/products" className="text-[13px] max-[750px]:text-[12px] font-semibold text-[#b5b5b5] no-underline transition-colors duration-300 hover:text-[#ff5145]">
           Continue Shopping
         </Link>
 
       </header>
 
       {/* Main Cart */}
-      <main className="cart-container">
+      <main className="w-full max-w-[1400px] mx-auto py-[65px] px-[7%] max-[1000px]:py-[50px] max-[1000px]:px-[5%] max-[750px]:py-[40px] max-[750px]:px-[5%]">
 
         {/* Cart Heading */}
-        <div className="cart-title-section">
+        <div className="flex items-end justify-between mb-[45px] max-[750px]:mb-[30px]">
 
           <div>
-            <p className="cart-subtitle">
+            <p className="text-[#ff5145] text-[11px] font-bold tracking-[3px] mb-[12px]">
               YOUR SELECTION
             </p>
 
-            <h1>Shopping Cart</h1>
+            <h1 className="text-[clamp(32px,4vw,48px)] max-[750px]:text-[32px] max-[420px]:text-[27px] font-extrabold tracking-[-1.5px] m-0">Shopping Cart</h1>
           </div>
 
-          <span className="cart-items-count">
+          <span className="text-[#888] text-[12px] max-[420px]:text-[10px] font-semibold tracking-[1px] pb-[8px]">
             {cartItems.reduce(
               (total, item) => total + item.quantity,
               0
@@ -82,22 +80,22 @@ function Cart() {
         {/* Empty Cart */}
         {cartItems.length === 0 ? (
 
-          <div className="empty-cart">
+          <div className="min-h-[400px] flex flex-col items-center justify-center text-center py-[40px] px-[20px] bg-[#111] border border-[#252525] rounded-[14px]">
 
-            <div className="empty-cart-icon">
+            <div className="w-[100px] h-[100px] flex items-center justify-center bg-[#1b1b1b] border border-[#303030] rounded-full text-[#ff5145] mb-[25px]">
               <ShoppingBag size={45} />
             </div>
 
-            <h2>Your cart is empty</h2>
+            <h2 className="text-[25px] font-bold mt-0 mx-0 mb-[12px]">Your cart is empty</h2>
 
-            <p>
+            <p className="max-w-[400px] text-[#888] text-[14px] leading-[1.7] mt-0 mx-0 mb-[28px]">
               Looks like you haven't added any guitars
               to your cart yet.
             </p>
 
             <Link
               to="/products"
-              className="shop-now-button"
+              className="inline-flex items-center justify-center gap-[12px] py-[15px] px-[25px] bg-[#ff5145] rounded-[8px] text-[#fff] no-underline text-[13px] font-bold transition-all duration-300 hover:bg-[#e94338] hover:-translate-y-[2px]"
             >
               Explore Guitars
               <ArrowRight size={18} />
@@ -107,45 +105,46 @@ function Cart() {
 
         ) : (
 
-          <div className="cart-layout">
+          <div className="grid grid-cols-[minmax(0,1fr)_350px] max-[1000px]:grid-cols-[minmax(0,1fr)_300px] max-[750px]:grid-cols-1 gap-[45px] max-[1000px]:gap-[25px] max-[750px]:gap-[35px] items-start">
 
             {/* Cart Products */}
-            <div className="cart-products">
+            <div className="flex flex-col gap-0">
 
               {cartItems.map((item) => {
                 const itemKey = item._id || item.id;
 
                 return (
                 <div
-                  className="cart-product"
+                  className="grid grid-cols-[130px_minmax(0,1fr)_auto] max-[1000px]:grid-cols-[110px_minmax(0,1fr)_auto] max-[750px]:grid-cols-[95px_minmax(0,1fr)] max-[420px]:grid-cols-[80px_minmax(0,1fr)] gap-[25px] max-[1000px]:gap-[18px] max-[750px]:gap-[15px] max-[420px]:gap-[12px] items-center py-[25px] max-[750px]:py-[20px] px-0 border-b border-[#252525]"
                   key={itemKey}
                 >
 
                   {/* Product Image */}
-                  <div className="cart-product-image">
+                  <div className="group w-[130px] h-[145px] max-[1000px]:w-[110px] max-[1000px]:h-[125px] max-[750px]:w-[95px] max-[750px]:h-[115px] max-[420px]:w-[80px] max-[420px]:h-[100px] bg-[#151515] border border-[#252525] rounded-[12px] overflow-hidden flex items-center justify-center">
 
                     <img
                       src={item.image}
                       alt={item.name}
+                      className="w-full h-full object-contain p-[12px] transition-transform duration-400 group-hover:scale-[1.08]"
                     />
 
                   </div>
 
                   {/* Product Details */}
-                  <div className="cart-product-details">
+                  <div className="min-w-0">
 
-                    <span className="cart-product-brand">
+                    <span className="block text-[#ff5145] text-[11px] font-bold tracking-[1.5px] uppercase mb-[9px]">
                       {item.brand}
                     </span>
 
-                    <h3>{item.name}</h3>
+                    <h3 className="text-[#f5f5f5] text-[17px] max-[750px]:text-[14px] max-[420px]:text-[13px] font-bold leading-[1.5] mt-0 mx-0 mb-[8px]">{item.name}</h3>
 
-                    <p className="cart-product-category">
+                    <p className="text-[#777] text-[12px] capitalize mt-0 mx-0 mb-[18px] max-[750px]:mb-[12px]">
                       {item.category}
                     </p>
 
                     {/* Quantity */}
-                    <div className="cart-quantity-control">
+                    <div className="inline-flex items-center gap-[18px] max-[420px]:gap-[12px] py-[8px] px-[12px] max-[420px]:py-[6px] max-[420px]:px-[9px] border border-[#303030] rounded-[6px] bg-[#111]">
 
                       <button
                         type="button"
@@ -153,11 +152,12 @@ function Cart() {
                           decreaseQuantity(itemKey)
                         }
                         aria-label="Decrease quantity"
+                        className="w-[22px] h-[22px] flex items-center justify-center bg-transparent border-0 text-[#aaa] cursor-pointer transition-colors duration-200 hover:text-[#ff5145]"
                       >
                         <Minus size={15} />
                       </button>
 
-                      <span>{item.quantity}</span>
+                      <span className="min-w-[15px] text-center text-[13px] font-semibold text-[#fff]">{item.quantity}</span>
 
                       <button
                         type="button"
@@ -169,6 +169,7 @@ function Cart() {
                           item.quantity >= item.stock
                         }
                         aria-label="Increase quantity"
+                        className="w-[22px] h-[22px] flex items-center justify-center bg-transparent border-0 text-[#aaa] cursor-pointer transition-colors duration-200 hover:text-[#ff5145]"
                       >
                         <Plus size={15} />
                       </button>
@@ -178,9 +179,9 @@ function Cart() {
                   </div>
 
                   {/* Price and Remove */}
-                  <div className="cart-product-price">
+                  <div className="h-full max-[750px]:h-auto max-[750px]:col-start-2 flex flex-col max-[750px]:flex-row items-end max-[750px]:items-center justify-between gap-[25px] max-[750px]:mt-[5px]">
 
-                    <strong>
+                    <strong className="text-[#f5f5f5] text-[16px] max-[750px]:text-[15px] font-bold whitespace-nowrap">
                       {formatPrice(
                         item.price * item.quantity
                       )}
@@ -188,7 +189,7 @@ function Cart() {
 
                     <button
                       type="button"
-                      className="cart-remove-button"
+                      className="w-[38px] h-[38px] flex items-center justify-center bg-[#151515] border border-[#292929] rounded-[8px] text-[#777] cursor-pointer transition-all duration-300 hover:bg-[rgba(255,81,69,0.1)] hover:border-[#ff5145] hover:text-[#ff5145]"
                       onClick={() =>
                         removeFromCart(itemKey)
                       }
@@ -206,7 +207,7 @@ function Cart() {
               {/* Continue Shopping */}
               <Link
                 to="/products"
-                className="cart-back-link"
+                className="inline-flex items-center gap-[10px] w-fit mt-[30px] text-[#aaa] no-underline text-[13px] font-semibold transition-colors duration-300 hover:text-[#ff5145]"
               >
                 <ArrowLeft size={17} />
                 Continue Shopping
@@ -215,37 +216,37 @@ function Cart() {
             </div>
 
             {/* Order Summary */}
-            <aside className="cart-summary">
+            <aside className="sticky max-[750px]:static top-[30px] p-[30px] max-[1000px]:p-[25px] max-[420px]:p-[20px] bg-[#141414] border border-[#292929] rounded-[14px]">
 
-              <h2>Order Summary</h2>
+              <h2 className="text-[21px] font-bold mt-0 mx-0 mb-[28px]">Order Summary</h2>
 
-              <div className="cart-summary-row">
+              <div className="flex items-center justify-between gap-[15px] mb-[20px] text-[#999] text-[13px]">
 
                 <span>Subtotal</span>
 
-                <span>
+                <span className="text-[#f5f5f5] font-semibold">
                   {formatPrice(cartTotal)}
                 </span>
 
               </div>
 
-              <div className="cart-summary-row">
+              <div className="flex items-center justify-between gap-[15px] mb-[20px] text-[#999] text-[13px]">
 
                 <span>Shipping</span>
 
-                <span className="cart-free-shipping">
+                <span className="text-[#75c995] text-[12px] font-bold">
                   {shipping === 0 ? "FREE" : formatPrice(shipping)}
                 </span>
 
               </div>
 
-              <div className="cart-summary-divider"></div>
+              <div className="w-full h-[1px] bg-[#303030] my-[25px] mx-0"></div>
 
-              <div className="cart-summary-total">
+              <div className="flex items-center justify-between gap-[15px] mb-[28px]">
 
-                <span>Total</span>
+                <span className="text-[#f5f5f5] text-[15px] font-semibold">Total</span>
 
-                <strong>
+                <strong className="text-[#ff5145] text-[24px] max-[750px]:text-[22px] font-extrabold whitespace-nowrap">
                   {formatPrice(orderTotal)}
                 </strong>
 
@@ -254,14 +255,14 @@ function Cart() {
               {/* Checkout */}
               <button
                 type="button"
-                className="checkout-button"
+                className="w-full min-h-[54px] py-[15px] px-[18px] flex items-center justify-center gap-[12px] bg-[#ff5145] border-0 rounded-[8px] text-[#fff] text-[13px] font-bold cursor-pointer transition-all duration-300 hover:bg-[#e94338] hover:-translate-y-[2px] hover:shadow-[0_8px_25px_rgba(255,81,69,0.15)]"
                 onClick={() => navigate("/checkout")}
               >
                 Proceed to Checkout
                 <ArrowRight size={18} />
               </button>
 
-              <p className="cart-secure-text">
+              <p className="text-[#666] text-[10px] text-center mt-[18px] mx-0 mb-0 tracking-[0.3px]">
                 Secure checkout · Premium instruments
               </p>
 
