@@ -47,7 +47,7 @@ const signup = async (req, res) => {
       });
     }
        // Validate number
-         const ValidateNumber = number.trim();
+         const ValidateNumber = phone.trim();
        const existingNumber = await User.findOne({
         phone : ValidateNumber
        })
