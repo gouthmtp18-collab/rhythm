@@ -97,6 +97,23 @@ function Signup() {
 
       // Connect React with Node.js Backend
       const response = await fetch(
+        "http://localhost:5000/api/auth/signup",
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json"
+          },
+
+          body: JSON.stringify({
+            name: form.name.trim(),
+            email: form.email.trim(),
+            phone: form.phone.trim(),
+            password: form.password
+          })
+        }
+      );
+ const otpresponse = await fetch(
         "http://localhost:5000/api/auth/send-otp",
         {
           method: "POST",
@@ -113,7 +130,6 @@ function Signup() {
           })
         }
       );
-
       // Get backend response
       const responseText = await response.text();
 
