@@ -31,7 +31,13 @@ const signup = async (req, res) => {
     const { name, email, phone, password } = req.body;
 
     //VALIDATE NAME
-      
+      const nameRegex = /^[A-Za-z ]{3,30}$/;
+      if(!nameRegex){
+        return res.send(400).json({
+          success : false,
+          message : "Pls enter valid Name"
+        })
+      }
 
     // Validate required fields
     if (
