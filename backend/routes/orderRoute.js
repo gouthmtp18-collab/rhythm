@@ -6,9 +6,12 @@ const router = express.Router();
 const {
   createOrder,
   getMyOrders,
+  getOrderById,
   getAllOrders,
   updateOrderStatus,
   cancelMyOrder,
+  initiateCancellationRefund,
+  completeCancellationRefund,
   requestReturnOrder,
   updateReturnStatus,
 } = require("../controller/orderController");
@@ -24,10 +27,11 @@ router.post("/", authMiddleware, createOrder);
 // Get all orders of logged-in customer
 router.get("/my-orders", authMiddleware, getMyOrders);
 
-// Cancel order - customer only
+// Request / execute cancellation - customer only
+router.post("/:id/cancel-request", authMiddleware, cancelMyOrder);
 router.put("/:id/cancel", authMiddleware, cancelMyOrder);
 
-// Request return - customer only
+// Legacy single-order return endpoint (kept compatible)
 router.put("/:id/return", authMiddleware, requestReturnOrder);
 
 // ADMIN ROUTES
@@ -40,6 +44,9 @@ router.get(
   getAllOrders
 );
 
+// Get single order (owner or admin)
+router.get("/:id", authMiddleware, getOrderById);
+
 // Update order status - admin only
 router.put(
   "/:id/status",
@@ -48,7 +55,22 @@ router.put(
   updateOrderStatus
 );
 
-// Update return status - admin only
+// Cancellation refund workflow - admin only
+router.put(
+  "/:id/cancel/refund-initiate",
+  authMiddleware,
+  adminMiddleware,
+  initiateCancellationRefund
+);
+
+router.put(
+  "/:id/cancel/refund-complete",
+  authMiddleware,
+  adminMiddleware,
+  completeCancellationRefund
+);
+
+// Legacy return status endpoint - admin only
 router.put(
   "/:id/return-status",
   authMiddleware,
