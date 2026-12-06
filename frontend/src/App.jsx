@@ -32,6 +32,7 @@ import TrackOrders from "./pages/trackOrders";
 import MainLayout from "./components/MainLayout";
 import ProtectedRoute from "./components/protectedRoute";
 import GuestRoute from "./components/GuestRoute";
+import ScrollToTop from "./components/ScrollToTop";
 
 // ADMIN PAGES
 
@@ -48,6 +49,7 @@ import UserManagement from "./admin/userManagement";
 function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
 
         {/* DEFAULT ROUTE */}
