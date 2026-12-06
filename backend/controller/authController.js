@@ -32,7 +32,7 @@ const signup = async (req, res) => {
 
     //VALIDATE NAME
       const nameRegex = /^[A-Za-z ]{3,30}$/;
-      if(!nameRegex.test(name)){
+      if(!name || !nameRegex.test(name)){
         return res.send(400).json({
           success : false,
           message : "Pls enter valid Name"
