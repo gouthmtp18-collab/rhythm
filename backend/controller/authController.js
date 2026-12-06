@@ -68,6 +68,10 @@ const signup = async (req, res) => {
       });
     }
 
+    // Validate the Phone
+
+    
+
     // Validate email
     if (!EMAIL_REGEX.test(email.trim())) {
       return res.status(400).json({
