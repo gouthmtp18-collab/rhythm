@@ -10,10 +10,27 @@ import {
   CalendarDays,
   CreditCard,
   ChevronRight,
-  RefreshCw
+  RefreshCw,
+  XCircle,
+  RotateCcw,
+  X
 } from "lucide-react";
 
 const API_URL = "http://localhost:5000/api";
+
+const cancelReasons = [
+  "Ordered by mistake",
+  "Found a better price",
+  "Delivery taking too long",
+  "Change of mind",
+];
+
+const returnReasons = [
+  "Damaged or defective item",
+  "Wrong product received",
+  "Quality not as expected",
+  "No longer needed",
+];
 
 function MyOrders() {
   const navigate = useNavigate();
@@ -21,6 +38,10 @@ function MyOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [actionModal, setActionModal] = useState(null);
+  const [actionReason, setActionReason] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [submittingAction, setSubmittingAction] = useState(false);
 
   const fetchOrders = useCallback(async () => {
     const token = localStorage.getItem("rhythm-token");
@@ -92,6 +113,83 @@ function MyOrders() {
     const id = order.orderId || order._id;
 
     navigate(`/track-orders?orderId=${encodeURIComponent(id)}`);
+  };
+
+  const openActionModal = (type, order) => {
+    setActionModal({ type, order });
+    setActionReason("");
+    setActionError("");
+  };
+
+  const closeActionModal = () => {
+    if (submittingAction) return;
+    setActionModal(null);
+    setActionReason("");
+    setActionError("");
+  };
+
+  const handleConfirmAction = async (event) => {
+    event.preventDefault();
+    if (!actionModal?.order) return;
+
+    const { type, order } = actionModal;
+    const trimmedReason = actionReason.trim();
+
+    if (type === "return" && !trimmedReason) {
+      setActionError("Please enter a reason for returning this order.");
+      return;
+    }
+
+    const token = localStorage.getItem("rhythm-token");
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
+    try {
+      setSubmittingAction(true);
+      setActionError("");
+
+      const endpoint =
+        type === "cancel"
+          ? `${API_URL}/orders/${order._id}/cancel`
+          : `${API_URL}/orders/${order._id}/return`;
+
+      const response = await fetch(endpoint, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ reason: trimmedReason }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message ||
+            (type === "cancel"
+              ? "Unable to cancel order"
+              : "Unable to submit return request")
+        );
+      }
+
+      if (data.order) {
+        setOrders((previous) =>
+          previous.map((item) =>
+            item._id === order._id ? data.order : item
+          )
+        );
+      }
+
+      setActionModal(null);
+      setActionReason("");
+    } catch (err) {
+      setActionError(err.message || "Something went wrong");
+    } finally {
+      setSubmittingAction(false);
+    }
   };
 
   return (
@@ -335,16 +433,74 @@ function MyOrders() {
 
                 </div>
 
-                {/* TRACK BUTTON */}
+                {/* CANCELLATION / RETURN STATUS */}
 
-                <button
-                  className="w-full min-h-[53px] mt-[25px] py-0 px-[18px] bg-[#281b1a] border border-[#593532] rounded-[11px] text-[#ff7168] font-inherit text-[14px] font-semibold flex items-center justify-center gap-[10px] cursor-pointer transition-all duration-300 hover:bg-[#ff6258] hover:text-white hover:border-[#ff6258] hover:-translate-y-[2px]"
-                  onClick={() => handleTrackOrder(order)}
-                >
-                  <Truck size={19} />
-                  Track My Order
-                  <ChevronRight size={19} className="ml-auto" />
-                </button>
+                {statusKey === "cancelled" && order.cancellationReason && (
+                  <div className="mt-[20px] p-[14px] rounded-[11px] bg-[#261616] border border-[#522b2b] text-[13px] text-[#ff9b9b]">
+                    <strong className="text-[#ff7777]">Cancellation Reason:</strong>{" "}
+                    {order.cancellationReason}
+                  </div>
+                )}
+
+                {(order.returnRequested ||
+                  (order.returnStatus &&
+                    order.returnStatus !== "Not Requested")) && (
+                  <div
+                    className={`mt-[20px] p-[14px] rounded-[11px] border text-[13px] ${
+                      order.returnStatus === "Approved"
+                        ? "bg-[#14271d] border-[#28543b] text-[#70d6a0]"
+                        : order.returnStatus === "Rejected"
+                        ? "bg-[#301919] border-[#633333] text-[#ff7777]"
+                        : "bg-[#29201e] border-[#594035] text-[#ffb17c]"
+                    }`}
+                  >
+                    <strong>Return Status: {order.returnStatus || "Requested"}</strong>
+                    {order.returnReason ? (
+                      <p className="mt-[6px] text-[#ccc] text-[12px]">
+                        Reason: {order.returnReason}
+                      </p>
+                    ) : null}
+                  </div>
+                )}
+
+                {/* TRACK, CANCEL & RETURN ACTIONS */}
+
+                <div className="mt-[25px] flex flex-col gap-[12px]">
+                  <button
+                    className="w-full min-h-[53px] py-0 px-[18px] bg-[#281b1a] border border-[#593532] rounded-[11px] text-[#ff7168] font-inherit text-[14px] font-semibold flex items-center justify-center gap-[10px] cursor-pointer transition-all duration-300 hover:bg-[#ff6258] hover:text-white hover:border-[#ff6258] hover:-translate-y-[2px]"
+                    onClick={() => handleTrackOrder(order)}
+                  >
+                    <Truck size={19} />
+                    Track My Order
+                    <ChevronRight size={19} className="ml-auto" />
+                  </button>
+
+                  {statusKey !== "delivered" &&
+                    statusKey !== "cancelled" && (
+                      <button
+                        type="button"
+                        className="w-full min-h-[48px] py-0 px-[18px] bg-[#1e1516] border border-[#4f282a] rounded-[11px] text-[#ff7777] font-inherit text-[13px] font-semibold flex items-center justify-center gap-[9px] cursor-pointer transition-all duration-300 hover:bg-[#3d1c1e] hover:text-white hover:border-[#ff5145]"
+                        onClick={() => openActionModal("cancel", order)}
+                      >
+                        <XCircle size={18} />
+                        Cancel Order
+                      </button>
+                    )}
+
+                  {statusKey === "delivered" &&
+                    !order.returnRequested &&
+                    (!order.returnStatus ||
+                      order.returnStatus === "Not Requested") && (
+                      <button
+                        type="button"
+                        className="w-full min-h-[48px] py-0 px-[18px] bg-[#1b1b1e] border border-[#3a3a42] rounded-[11px] text-[#e2e2e8] font-inherit text-[13px] font-semibold flex items-center justify-center gap-[9px] cursor-pointer transition-all duration-300 hover:bg-[#2a2a30] hover:text-[#ff6258] hover:border-[#ff6258]"
+                        onClick={() => openActionModal("return", order)}
+                      >
+                        <RotateCcw size={18} />
+                        Return Order
+                      </button>
+                    )}
+                </div>
 
               </div>
               );
@@ -355,6 +511,113 @@ function MyOrders() {
         )}
 
       </div>
+
+      {/* CANCEL / RETURN MODAL */}
+
+      {actionModal && (
+        <div
+          className="fixed inset-0 z-[1000] bg-[rgba(0,0,0,0.78)] flex items-center justify-center p-[20px]"
+          onClick={closeActionModal}
+        >
+          <div
+            className="w-full max-w-[480px] bg-[#151515] border border-[#2f2f35] rounded-[18px] p-[26px] text-[#fff]"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-[15px] mb-[16px]">
+              <div>
+                <p className="text-[#ff6258] text-[11px] font-semibold tracking-[1.5px] uppercase">
+                  #{actionModal.order.orderId || actionModal.order._id}
+                </p>
+
+                <h2 className="text-[21px] font-bold mt-[4px]">
+                  {actionModal.type === "cancel"
+                    ? "Cancel Order"
+                    : "Request Order Return"}
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                onClick={closeActionModal}
+                disabled={submittingAction}
+                aria-label="Close modal"
+                className="w-[36px] h-[36px] flex items-center justify-center bg-[#1e1e22] border border-[#333] rounded-[9px] text-[#ccc] cursor-pointer hover:text-white hover:border-[#ff6258]"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <p className="text-[#999] text-[13px] leading-[1.6] mb-[16px]">
+              {actionModal.type === "cancel"
+                ? "Are you sure you want to cancel this order? You can select or enter a reason below."
+                : "Please tell us why you would like to return this delivered order."}
+            </p>
+
+            <form onSubmit={handleConfirmAction}>
+              <div className="flex flex-wrap gap-[8px] mb-[14px]">
+                {(actionModal.type === "cancel"
+                  ? cancelReasons
+                  : returnReasons
+                ).map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setActionReason(preset)}
+                    className={`py-[7px] px-[12px] rounded-[20px] text-[11px] border cursor-pointer transition-colors ${
+                      actionReason === preset
+                        ? "bg-[#ff6258] border-[#ff6258] text-white"
+                        : "bg-[#1d1d21] border-[#333339] text-[#ccc] hover:border-[#ff6258]"
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+
+              <textarea
+                rows={3}
+                value={actionReason}
+                onChange={(event) => setActionReason(event.target.value)}
+                placeholder={
+                  actionModal.type === "cancel"
+                    ? "Reason for cancellation (optional)"
+                    : "Reason for return (required)"
+                }
+                className="w-full p-[13px] bg-[#0e0e10] border border-[#333339] rounded-[10px] text-white text-[13px] outline-none resize-none focus:border-[#ff6258]"
+              />
+
+              {actionError && (
+                <p className="mt-[10px] text-[#ff7777] text-[12px]">
+                  {actionError}
+                </p>
+              )}
+
+              <div className="flex gap-[12px] mt-[20px]">
+                <button
+                  type="button"
+                  onClick={closeActionModal}
+                  disabled={submittingAction}
+                  className="flex-1 min-h-[46px] bg-[#1e1e22] border border-[#333339] rounded-[10px] text-[#ddd] text-[13px] font-semibold cursor-pointer hover:border-[#666]"
+                >
+                  Keep Order
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={submittingAction}
+                  className="flex-1 min-h-[46px] bg-[#ff6258] border-0 rounded-[10px] text-white text-[13px] font-semibold cursor-pointer hover:bg-[#e85046] disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {submittingAction
+                    ? "Submitting..."
+                    : actionModal.type === "cancel"
+                    ? "Confirm Cancel"
+                    : "Submit Return"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
     </div>
   );

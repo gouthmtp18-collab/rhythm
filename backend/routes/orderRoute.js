@@ -8,6 +8,9 @@ const {
   getMyOrders,
   getAllOrders,
   updateOrderStatus,
+  cancelMyOrder,
+  requestReturnOrder,
+  updateReturnStatus,
 } = require("../controller/orderController");
 
 const authMiddleware = require("../middleware/authMiddleware");
@@ -20,6 +23,12 @@ router.post("/", authMiddleware, createOrder);
 
 // Get all orders of logged-in customer
 router.get("/my-orders", authMiddleware, getMyOrders);
+
+// Cancel order - customer only
+router.put("/:id/cancel", authMiddleware, cancelMyOrder);
+
+// Request return - customer only
+router.put("/:id/return", authMiddleware, requestReturnOrder);
 
 // ADMIN ROUTES
 
@@ -37,6 +46,14 @@ router.put(
   authMiddleware,
   adminMiddleware,
   updateOrderStatus
+);
+
+// Update return status - admin only
+router.put(
+  "/:id/return-status",
+  authMiddleware,
+  adminMiddleware,
+  updateReturnStatus
 );
 
 module.exports = router;

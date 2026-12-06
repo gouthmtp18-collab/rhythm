@@ -354,9 +354,247 @@ const updateOrderStatus = async (req, res) => {
     });
   }
 };
+
+// CANCEL ORDER (CUSTOMER)
+
+const cancelMyOrder = async (req, res) => {
+  try {
+    const userId = req.user?._id || req.user?.id;
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login to cancel an order",
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order ID",
+      });
+    }
+
+    const order = await Order.findOne({
+      _id: req.params.id,
+      user: userId,
+    });
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found",
+      });
+    }
+
+    if (order.orderStatus === "Cancelled") {
+      return res.status(400).json({
+        success: false,
+        message: "Order is already cancelled",
+      });
+    }
+
+    if (order.orderStatus === "Delivered") {
+      return res.status(400).json({
+        success: false,
+        message: "Delivered orders cannot be cancelled. Please request a return instead.",
+      });
+    }
+
+    const reason =
+      typeof req.body?.reason === "string" && req.body.reason.trim()
+        ? req.body.reason.trim()
+        : "Cancelled by customer";
+
+    order.orderStatus = "Cancelled";
+    order.cancellationReason = reason;
+
+    if (
+      order.paymentStatus === "Paid" ||
+      order.paymentStatus === "Payment Success"
+    ) {
+      order.paymentStatus = "Refunded";
+    }
+
+    await order.save();
+
+    for (const item of order.items || []) {
+      if (item.product && item.quantity) {
+        await Product.updateOne(
+          { _id: item.product },
+          { $inc: { stock: item.quantity } }
+        ).catch(() => {});
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Order cancelled successfully",
+      order,
+    });
+  } catch (error) {
+    console.error("Cancel order error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to cancel order",
+    });
+  }
+};
+
+// REQUEST RETURN (CUSTOMER)
+
+const requestReturnOrder = async (req, res) => {
+  try {
+    const userId = req.user?._id || req.user?.id;
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login to request a return",
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order ID",
+      });
+    }
+
+    const order = await Order.findOne({
+      _id: req.params.id,
+      user: userId,
+    });
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found",
+      });
+    }
+
+    if (order.orderStatus !== "Delivered") {
+      return res.status(400).json({
+        success: false,
+        message: "Only delivered orders can be returned",
+      });
+    }
+
+    if (
+      order.returnRequested ||
+      (order.returnStatus && order.returnStatus !== "Not Requested")
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Return has already been requested for this order",
+      });
+    }
+
+    const reason =
+      typeof req.body?.reason === "string" && req.body.reason.trim()
+        ? req.body.reason.trim()
+        : "Customer requested a return";
+
+    order.returnRequested = true;
+    order.returnReason = reason;
+    order.returnStatus = "Requested";
+
+    await order.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Return request submitted successfully",
+      order,
+    });
+  } catch (error) {
+    console.error("Request return error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to submit return request",
+    });
+  }
+};
+
+// UPDATE RETURN STATUS (ADMIN)
+
+const updateReturnStatus = async (req, res) => {
+  try {
+    const { returnStatus } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order ID",
+      });
+    }
+
+    const allowedReturnStatuses = ["Requested", "Approved", "Rejected"];
+
+    if (!allowedReturnStatuses.includes(returnStatus)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid return status",
+      });
+    }
+
+    const order = await Order.findById(req.params.id);
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found",
+      });
+    }
+
+    const previousReturnStatus = order.returnStatus;
+    order.returnRequested = true;
+    order.returnStatus = returnStatus;
+
+    if (returnStatus === "Approved") {
+      if (
+        order.paymentStatus === "Paid" ||
+        order.paymentStatus === "Payment Success"
+      ) {
+        order.paymentStatus = "Refunded";
+      }
+
+      if (previousReturnStatus !== "Approved") {
+        for (const item of order.items || []) {
+          if (item.product && item.quantity) {
+            await Product.updateOne(
+              { _id: item.product },
+              { $inc: { stock: item.quantity } }
+            ).catch(() => {});
+          }
+        }
+      }
+    }
+
+    await order.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Return status updated successfully",
+      order,
+    });
+  } catch (error) {
+    console.error("Update return status error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update return status",
+    });
+  }
+};
+
 module.exports = {
   createOrder,
   getMyOrders,
   getAllOrders,
   updateOrderStatus,
+  cancelMyOrder,
+  requestReturnOrder,
+  updateReturnStatus,
 };

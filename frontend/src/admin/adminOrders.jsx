@@ -23,6 +23,8 @@ const statuses = [
   "Cancelled",
 ];
 
+const returnStatuses = ["Requested", "Approved", "Rejected"];
+
 function AdminOrders() {
   const [orders, setOrders] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -162,6 +164,60 @@ function AdminOrders() {
     } catch (err) {
       console.error("Update status error:", err);
       alert(err.message || "Unable to update order status");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleReturnStatusChange = async (orderId, newReturnStatus) => {
+    try {
+      setUpdatingId(orderId);
+
+      const response = await fetch(
+        `${API_URL}/${orderId}/return-status`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${getToken()}`,
+          },
+          body: JSON.stringify({
+            returnStatus: newReturnStatus,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to update return status");
+      }
+
+      if (data.order) {
+        setOrders((previous) =>
+          previous.map((order) =>
+            order._id === orderId
+              ? {
+                  ...order,
+                  ...data.order,
+                  user: order.user,
+                }
+              : order
+          )
+        );
+        setSelectedOrder((previous) =>
+          previous && previous._id === orderId
+            ? {
+                ...previous,
+                ...data.order,
+                user: previous.user,
+              }
+            : previous
+        );
+      }
+    } catch (err) {
+      console.error("Update return status error:", err);
+      alert(err.message || "Unable to update return status");
     } finally {
       setUpdatingId(null);
     }
@@ -402,13 +458,23 @@ function AdminOrders() {
                       </td>
 
                       <td className="py-[18px] px-[17px] border-t border-[#29292d] text-[14px]">
-                        <span
-                          className={`inline-block py-[7px] px-[11px] rounded-[20px] text-[12px] ${getStatusClass(
-                            status
-                          )}`}
-                        >
-                          {status}
-                        </span>
+                        <div className="flex flex-col items-start gap-[6px]">
+                          <span
+                            className={`inline-block py-[7px] px-[11px] rounded-[20px] text-[12px] ${getStatusClass(
+                              status
+                            )}`}
+                          >
+                            {status}
+                          </span>
+
+                          {(order.returnRequested ||
+                            (order.returnStatus &&
+                              order.returnStatus !== "Not Requested")) && (
+                            <span className="inline-block py-[4px] px-[9px] rounded-[20px] text-[11px] bg-[#2a221d] text-[#ffb17c]">
+                              Return: {order.returnStatus || "Requested"}
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       <td className="py-[18px] px-[17px] border-t border-[#29292d] text-[14px]">
@@ -595,6 +661,54 @@ function AdminOrders() {
                 <p className="text-[#aaa] my-[9px] leading-[1.5]">Updating status...</p>
               )}
             </div>
+
+            {selectedOrder.cancellationReason && (
+              <div className="py-[20px] border-t border-[#303034]">
+                <h3 className="flex items-center gap-[9px] mb-[10px] text-[16px] font-bold">
+                  Cancellation Reason
+                </h3>
+                <p className="text-[#ff9b9b] text-[14px]">
+                  {selectedOrder.cancellationReason}
+                </p>
+              </div>
+            )}
+
+            {(selectedOrder.returnRequested ||
+              (selectedOrder.returnStatus &&
+                selectedOrder.returnStatus !== "Not Requested")) && (
+              <div className="py-[20px] border-t border-[#303034]">
+                <h3 className="flex items-center gap-[9px] mb-[12px] text-[16px] font-bold">
+                  Return Request
+                </h3>
+
+                <p className="text-[#aaa] my-[9px] leading-[1.5]">
+                  <strong className="text-white">Reason:</strong>{" "}
+                  {selectedOrder.returnReason || "No reason provided"}
+                </p>
+
+                <select
+                  value={
+                    returnStatuses.includes(selectedOrder.returnStatus)
+                      ? selectedOrder.returnStatus
+                      : "Requested"
+                  }
+                  disabled={updatingId === selectedOrder._id}
+                  onChange={(event) =>
+                    handleReturnStatusChange(
+                      selectedOrder._id,
+                      event.target.value
+                    )
+                  }
+                  className="w-full mt-[10px] p-[12px] bg-[#0d0d0f] text-white border border-[#343438] rounded-[8px] outline-none"
+                >
+                  {returnStatuses.map((rStatus) => (
+                    <option key={rStatus} value={rStatus}>
+                      {rStatus}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
           </div>
         </div>
