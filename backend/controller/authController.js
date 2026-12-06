@@ -70,7 +70,11 @@ const signup = async (req, res) => {
 
     // Validate the Phone
 
-    
+    const phoneRegex = /^[6-9]\d{9}$/;
+
+    if (!phoneRegex){
+      
+    }
 
     // Validate email
     if (!EMAIL_REGEX.test(email.trim())) {
