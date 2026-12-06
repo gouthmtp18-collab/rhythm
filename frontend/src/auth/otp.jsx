@@ -4,8 +4,6 @@ import { useLocation, useNavigate, Link } from "react-router-dom";
 
 import { Music2, Mail, ArrowRight } from "lucide-react";
 
-import "../style/otp.css";
-
 function OTP() {
 
   const location = useLocation();
@@ -223,26 +221,28 @@ function OTP() {
 
   return (
 
-    <div className="auth-container">
+    <div className="min-h-screen w-full flex justify-center items-center py-[30px] px-[20px] max-[480px]:py-[20px] max-[480px]:px-[14px] bg-[radial-gradient(circle_at_top_left,rgba(255,81,69,0.13),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(255,81,69,0.08),transparent_35%),#0d0d0f] font-[Arial,Helvetica,sans-serif] box-border">
 
-      <div className="auth-card otp-card">
+      <div className="w-full max-w-[460px] py-[40px] px-[35px] max-[480px]:py-[32px] max-[480px]:px-[20px] bg-[#1c1c20] border border-[#303036] rounded-[18px] shadow-[0_15px_50px_rgba(0,0,0,0.4)] text-center">
 
         {/* Logo */}
 
-        <div className="auth-logo">
+        <div className="w-[65px] h-[65px] mx-auto mb-[22px] flex items-center justify-center text-[#ff5145] bg-[rgba(255,81,69,0.12)] border border-[rgba(255,81,69,0.25)] rounded-[18px]">
           <Music2 size={32} />
         </div>
 
         {/* Heading */}
 
-        <h1>Verify Your Email</h1>
+        <h1 className="m-0 mb-[12px] text-[#ffffff] text-[28px] max-[480px]:text-[24px] font-bold tracking-[-0.5px]">
+          Verify Your Email
+        </h1>
 
-        <p className="auth-subtitle">
+        <p className="m-0 mb-[12px] text-[#a5a5ad] text-[14px] leading-[1.6]">
           We have sent a verification code to
         </p>
 
-        <p className="otp-email">
-          <Mail size={17} />
+        <p className="flex items-center justify-center gap-[9px] m-0 mb-[30px] text-[#ff655b] text-[14px] max-[480px]:text-[12px] font-semibold break-all">
+          <Mail size={17} className="shrink-0" />
           {email}
         </p>
 
@@ -250,11 +250,11 @@ function OTP() {
 
         <form onSubmit={handleVerify}>
 
-          <label className="otp-label">
+          <label className="block mb-[16px] text-[#e5e5e7] text-[14px] font-semibold">
             Enter 6-Digit OTP
           </label>
 
-          <div className="otp-input-container">
+          <div className="flex justify-center gap-[12px] max-[480px]:gap-[8px] max-[350px]:gap-[6px] mb-[25px]">
 
             {otp.map((digit, index) => (
 
@@ -276,6 +276,7 @@ function OTP() {
                 onPaste={index === 0 ? handlePaste : undefined}
                 autoComplete="one-time-code"
                 aria-label={`OTP digit ${index + 1}`}
+                className="w-[52px] h-[58px] max-[480px]:w-[43px] max-[480px]:h-[52px] max-[350px]:w-[38px] max-[350px]:h-[48px] bg-[#27272d] border border-[#414149] rounded-[10px] outline-none text-[#ffffff] text-[23px] max-[480px]:text-[20px] font-bold text-center transition-all duration-200 ease-in-out hover:border-[#ff5145] focus:border-[#ff5145] focus:bg-[#30272a] focus:shadow-[0_0_0_3px_rgba(255,81,69,0.13)]"
               />
 
             ))}
@@ -285,7 +286,7 @@ function OTP() {
           {/* Error Message */}
 
           {error && (
-            <p className="error-message">
+            <p className="m-0 mb-[18px] py-[11px] px-[13px] text-[#ff7770] bg-[rgba(255,81,69,0.10)] border border-[rgba(255,81,69,0.25)] rounded-[8px] text-[13px] leading-[1.5]">
               {error}
             </p>
           )}
@@ -293,7 +294,7 @@ function OTP() {
           {/* Success Message */}
 
           {success && (
-            <p className="success-message">
+            <p className="m-0 mb-[18px] py-[11px] px-[13px] text-[#4ade80] bg-[rgba(74,222,128,0.09)] border border-[rgba(74,222,128,0.22)] rounded-[8px] text-[13px] leading-[1.5]">
               {success}
             </p>
           )}
@@ -302,7 +303,7 @@ function OTP() {
 
           <button
             type="submit"
-            className="auth-button"
+            className="w-full min-h-[50px] flex items-center justify-center gap-[10px] mt-[5px] bg-[#ff5145] border-none rounded-[9px] text-[#ffffff] text-[15px] font-bold cursor-pointer transition-all duration-250 ease-in-out hover:not-disabled:bg-[#e94338] hover:not-disabled:-translate-y-[2px] hover:not-disabled:shadow-[0_7px_20px_rgba(255,81,69,0.2)] disabled:opacity-55 disabled:cursor-not-allowed"
             disabled={loading || otp.join("").length !== 6}
           >
 
@@ -316,13 +317,15 @@ function OTP() {
 
         {/* Resend OTP */}
 
-        <div className="resend-section">
+        <div className="mt-[28px] text-center">
 
-          <p>Didn't receive the OTP?</p>
+          <p className="m-0 mb-[9px] text-[#a5a5ad] text-[13px]">
+            Didn't receive the OTP?
+          </p>
 
           {timer > 0 ? (
 
-            <p className="otp-timer">
+            <p className="m-0 mb-[9px] text-[13px] text-[#ff655b] font-semibold">
               Resend OTP in {timer}s
             </p>
 
@@ -330,7 +333,7 @@ function OTP() {
 
             <button
               type="button"
-              className="resend-button"
+              className="py-[5px] px-[10px] bg-transparent border-none text-[#ff655b] text-[14px] font-bold cursor-pointer transition-colors duration-200 ease-in-out hover:not-disabled:text-[#ff887f] hover:not-disabled:underline disabled:opacity-50 disabled:cursor-not-allowed"
               onClick={handleResend}
               disabled={resendLoading}
             >
@@ -343,11 +346,14 @@ function OTP() {
 
         {/* Login Navigation */}
 
-        <p className="auth-footer">
+        <p className="flex justify-center items-center gap-[6px] mt-[30px] mb-0 text-[#a5a5ad] text-[13px]">
 
           Already verified?
 
-          <Link to="/login">
+          <Link
+            to="/login"
+            className="text-[#ff655b] font-bold no-underline transition-colors duration-200 ease-in-out hover:text-[#ff887f] hover:underline"
+          >
             Login
           </Link>
 

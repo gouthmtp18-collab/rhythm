@@ -9,8 +9,6 @@ import {
   ArrowLeft
 } from "lucide-react";
 
-import "../style/forgotpassword.css";
-
 function ForgotPassword() {
 
   const [email, setEmail] = useState("");
@@ -60,37 +58,42 @@ function ForgotPassword() {
   };
 
   return (
-    <div className="forgot-container">
+    <div className="min-h-screen flex justify-center items-center py-[40px] px-[20px] bg-[radial-gradient(ellipse_at_50%_20%,rgba(255,77,61,0.08),transparent_55%),#0e0e10] font-[Arial,sans-serif] text-[#e5e5e8]">
 
-      <div className="forgot-card">
+      <div className="w-full max-w-[480px] p-[40px] max-[480px]:py-[30px] max-[480px]:px-[22px] rounded-[9px] bg-[#1c1c20] border border-[#252529] text-center shadow-[0_15px_45px_rgba(0,0,0,0.3)]">
 
         {/* Logo */}
-        <div className="forgot-logo">
+        <div className="flex justify-center items-center gap-[10px] mb-[35px] text-[#ff5548] text-[25px] font-bold">
           <Music2 size={32} />
           <span>Music</span>
         </div>
 
         {/* Icon */}
-        <div className="forgot-icon">
+        <div className="w-[65px] h-[65px] mx-auto mb-[22px] flex justify-center items-center rounded-full bg-[rgba(255,85,72,0.12)] text-[#ff5548]">
           <Mail size={30} />
         </div>
 
         {/* Heading */}
-        <h1>Forgot Password?</h1>
+        <h1 className="m-0 mb-[15px] text-[#e7e7eb] text-[34px] max-[480px]:text-[27px] font-bold">
+          Forgot Password?
+        </h1>
 
-        <p className="forgot-description">
+        <p className="m-0 mb-[35px] text-[#b4b4bd] text-[15px] max-[480px]:text-[13px] leading-[1.6]">
           Don't worry! Enter your registered email address
           and we'll help you reset your password.
         </p>
 
         {/* Form */}
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className="text-left">
 
-          <label htmlFor="forgot-email">
+          <label
+            htmlFor="forgot-email"
+            className="block mb-[10px] text-[#dedee3] text-[14px]"
+          >
             Email Address
           </label>
 
-          <div className="forgot-input-box">
+          <div className="h-[50px] flex items-center gap-[12px] px-[15px] bg-[#202024] border border-transparent rounded-[5px] text-[#bdbdc6] transition-all duration-300 focus-within:border-[#ff5548]">
             <Mail size={19} />
 
             <input
@@ -100,12 +103,13 @@ function ForgotPassword() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
+              className="w-full h-full border-none outline-none bg-transparent text-[#ffffff] text-[14px] placeholder:text-[#777780]"
             />
           </div>
 
           <button
             type="submit"
-            className="forgot-submit"
+            className="w-full h-[55px] mt-[25px] flex justify-center items-center gap-[10px] border-none rounded-[5px] bg-[#ff5548] text-[#160c0b] text-[17px] font-bold cursor-pointer transition-all duration-300 hover:bg-[#ed463b] hover:shadow-[0_8px_20px_rgba(255,85,72,0.2)] disabled:opacity-60 disabled:cursor-not-allowed"
             disabled={loading}
           >
             {loading ? "Sending..." : "Send Reset Link"}
@@ -116,13 +120,16 @@ function ForgotPassword() {
 
         {/* Message */}
         {message && (
-          <p className="forgot-message">
+          <p className="mt-[18px] text-[#ff776c] text-[14px]">
             {message}
           </p>
         )}
 
         {/* Back to Login */}
-        <Link to="/login" className="back-login">
+        <Link
+          to="/login"
+          className="inline-flex items-center justify-center gap-[8px] mt-[30px] text-[#d0a9a5] text-[14px] no-underline transition-all duration-300 hover:text-[#ff5548]"
+        >
           <ArrowLeft size={18} />
           Back to Login
         </Link>

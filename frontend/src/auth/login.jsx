@@ -11,8 +11,6 @@ import {
   ArrowRight
 } from "lucide-react";
 
-import "../style/login.css";
-
 function Login() {
 
   const navigate = useNavigate();
@@ -126,21 +124,23 @@ if (response.ok && data.success) {
 
   return (
 
-    <div className="auth-container">
+    <div className="min-h-screen w-full relative flex flex-col items-center justify-start pt-[145px] px-[20px] pb-[110px] max-[600px]:pt-[110px] max-[600px]:px-[16px] max-[600px]:pb-[110px] overflow-hidden font-['DM_Sans',sans-serif] bg-[radial-gradient(ellipse_at_50%_25%,rgba(115,43,39,0.18),transparent_48%),#0d0e10]">
 
-      <div className="auth-card">
+      <div className="w-full max-w-[480px] max-[600px]:max-w-[440px] p-[40px] max-[600px]:py-[32px] max-[600px]:px-[25px] max-[380px]:py-[28px] max-[380px]:px-[19px] bg-[#1d1d21] border border-[rgba(255,255,255,0.025)] rounded-[9px] shadow-[0_20px_60px_rgba(0,0,0,0.25)] relative z-[1]">
 
         {/* Logo */}
 
-        <div className="auth-logo">
+        <div className="w-[48px] h-[48px] mx-auto mb-[18px] flex items-center justify-center bg-[#29292d] text-[#ff5548] rounded-full">
           <Music2 size={32} />
         </div>
 
         {/* Heading */}
 
-        <h1>Welcome Back</h1>
+        <h1 className="text-[#f0eff2] text-[40px] max-[600px]:text-[34px] max-[380px]:text-[30px] leading-[1.15] font-bold tracking-[-1.5px] text-center mb-[10px]">
+          Welcome Back
+        </h1>
 
-        <p className="auth-subtitle">
+        <p className="max-w-[390px] mx-auto mb-[58px] max-[600px]:mb-[38px] text-[#b8b6bf] text-center text-[14px] leading-[1.7]">
           Login to your RhyThm account
         </p>
 
@@ -148,13 +148,15 @@ if (response.ok && data.success) {
 
           {/* Email */}
 
-          <div className="form-group">
+          <div className="mb-[18px]">
 
-            <label>Email Address</label>
+            <label className="block text-[#e2e0e5] text-[14px] mb-[9px] font-medium">
+              Email Address
+            </label>
 
-            <div className="input-wrapper">
+            <div className="w-full min-h-[48px] flex items-center bg-[#222226] border border-transparent rounded-[5px] overflow-hidden transition-all duration-250 focus-within:border-[#ff5548] focus-within:shadow-[0_0_0_2px_rgba(255,85,72,0.10)]">
 
-              <Mail className="input-icon" size={19} />
+              <Mail className="text-[#c3c1ca] shrink-0 mx-[13px]" size={19} />
 
               <input
                 type="email"
@@ -163,6 +165,7 @@ if (response.ok && data.success) {
                 onChange={handleChange}
                 placeholder="Enter your email"
                 required
+                className="w-full h-[48px] px-[10px] border-none outline-none bg-transparent text-[#f1f0f3] font-['DM_Sans',sans-serif] text-[14px] placeholder:text-[#77767f]"
               />
 
             </div>
@@ -171,21 +174,26 @@ if (response.ok && data.success) {
 
           {/* Password */}
 
-          <div className="form-group">
+          <div className="mb-[18px]">
 
-            <div className="password-label">
+            <div className="flex justify-between items-center mb-[9px]">
 
-              <label>Password</label>
+              <label className="block text-[#e2e0e5] text-[14px] font-medium">
+                Password
+              </label>
 
-              <Link to="/forgot-password">
+              <Link
+                to="/forgot-password"
+                className="text-[#ff5548] text-[13px] no-underline hover:text-[#ff8077] hover:underline"
+              >
                 Forgot Password?
               </Link>
 
             </div>
 
-            <div className="input-wrapper">
+            <div className="w-full min-h-[48px] flex items-center bg-[#222226] border border-transparent rounded-[5px] overflow-hidden transition-all duration-250 focus-within:border-[#ff5548] focus-within:shadow-[0_0_0_2px_rgba(255,85,72,0.10)]">
 
-              <LockKeyhole className="input-icon" size={19} />
+              <LockKeyhole className="text-[#c3c1ca] shrink-0 mx-[13px]" size={19} />
 
               <input
                 type={showPassword ? "text" : "password"}
@@ -194,11 +202,12 @@ if (response.ok && data.success) {
                 onChange={handleChange}
                 placeholder="Enter your password"
                 required
+                className="w-full h-[48px] px-[10px] border-none outline-none bg-transparent text-[#f1f0f3] font-['DM_Sans',sans-serif] text-[14px] placeholder:text-[#77767f]"
               />
 
               <button
                 type="button"
-                className="password-toggle"
+                className="min-w-[45px] h-[48px] border-none bg-transparent text-[#c3c1ca] flex items-center justify-center cursor-pointer hover:text-[#ff5548]"
                 onClick={() => setShowPassword(!showPassword)}
               >
 
@@ -216,14 +225,18 @@ if (response.ok && data.success) {
 
           {/* Remember Me */}
 
-          <div className="remember-row">
+          <div className="flex items-center gap-[10px] mt-[22px] mb-[25px]">
 
             <input
               type="checkbox"
               id="remember"
+              className="w-[16px] h-[16px] accent-[#ff5548] cursor-pointer"
             />
 
-            <label htmlFor="remember">
+            <label
+              htmlFor="remember"
+              className="text-[#c1bec7] text-[13px] cursor-pointer"
+            >
               Remember me
             </label>
 
@@ -232,7 +245,7 @@ if (response.ok && data.success) {
           {/* Error Message */}
 
           {error && (
-            <p className="error-message">
+            <p className="p-[11px] rounded-[5px] mb-[14px] text-[13px] text-[#ffaaa3] bg-[#382020] border border-[#63332e]">
               {error}
             </p>
           )}
@@ -240,7 +253,7 @@ if (response.ok && data.success) {
           {/* Success Message */}
 
           {success && (
-            <p className="success-message">
+            <p className="p-[11px] rounded-[5px] mb-[14px] text-[13px] text-[#a8e5b8] bg-[#1c3326] border border-[#315d3e]">
               {success}
             </p>
           )}
@@ -249,7 +262,7 @@ if (response.ok && data.success) {
 
           <button
             type="submit"
-            className="auth-button"
+            className="w-full min-h-[55px] border-none rounded-[5px] bg-[#ff5548] text-[#160e0d] font-['DM_Sans',sans-serif] text-[17px] font-bold flex items-center justify-center gap-[12px] cursor-pointer transition-all duration-250 ease-in-out shadow-[0_8px_20px_rgba(255,85,72,0.12)] hover:not-disabled:bg-[#ff6a5f] hover:not-disabled:-translate-y-[2px] hover:not-disabled:shadow-[0_10px_25px_rgba(255,85,72,0.22)] disabled:opacity-60 disabled:cursor-not-allowed"
             disabled={loading}
           >
 
@@ -265,11 +278,14 @@ if (response.ok && data.success) {
 
         {/* Signup Navigation */}
 
-        <p className="auth-footer">
+        <p className="text-[#b9b7c0] text-center text-[13px] mt-[33px]">
 
           Don't have an account?
 
-          <Link to="/signup">
+          <Link
+            to="/signup"
+            className="text-[#f0edf0] font-semibold no-underline ml-[5px] hover:text-[#ff5548]"
+          >
             Create Account
           </Link>
 
