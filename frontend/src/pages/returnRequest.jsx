@@ -55,6 +55,7 @@ function ReturnRequest() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [formError, setFormError] = useState("");
+  const [renderedAt] = useState(() => Date.now());
 
   const fetchOrder = useCallback(async () => {
     const token = localStorage.getItem("rhythm-token");
@@ -187,7 +188,7 @@ function ReturnRequest() {
     const deadlineMs =
       new Date(deliveredRef).getTime() + windowDays * 24 * 60 * 60 * 1000;
 
-    if (Date.now() > deadlineMs) {
+    if (renderedAt > deadlineMs) {
       return {
         ok: false,
         reason: `The ${windowDays}-day return window for this item has expired.`,
@@ -540,3 +541,4 @@ function ReturnRequest() {
 }
 
 export default ReturnRequest;
+
