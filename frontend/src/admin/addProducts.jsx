@@ -9,8 +9,6 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 
-import "../style/admincss/addProducts.css";
-
 function AddProducts() {
   const navigate = useNavigate();
 
@@ -157,26 +155,26 @@ function AddProducts() {
   };
 
   return (
-    <div className="admin-add-product-page">
+    <div className="min-h-screen p-[40px] max-[700px]:p-[20px] bg-[#0d0d0f] text-[#fff]">
 
       {/* Page Header */}
-      <div className="admin-add-product-header">
+      <div className="max-w-[1100px] mx-auto mb-[30px]">
 
         <button
           type="button"
-          className="admin-back-button"
+          className="flex items-center gap-[8px] mb-[25px] bg-transparent border-none text-[#aaa] cursor-pointer text-[14px] hover:text-[#ff5145]"
           onClick={() => navigate(-1)}
         >
           <ArrowLeft size={18} />
           Back
         </button>
 
-        <div className="admin-add-product-title">
-          <Music2 size={30} />
+        <div className="flex items-center gap-[15px]">
+          <Music2 size={30} className="text-[#ff5145]" />
 
           <div>
-            <h1>Add New Product</h1>
-            <p>
+            <h1 className="m-0 mb-[8px] text-[30px] max-[700px]:text-[24px] font-bold">Add New Product</h1>
+            <p className="m-0 text-[#999]">
               Add a new guitar or accessory to your store
             </p>
           </div>
@@ -186,15 +184,15 @@ function AddProducts() {
 
       {/* Add Product Form */}
       <form
-        className="admin-add-product-form"
+        className="max-w-[1100px] mx-auto p-[35px] max-[700px]:p-[20px] bg-[#1c1c20] border border-[#303035] rounded-[14px]"
         onSubmit={handleSubmit}
       >
 
-        <div className="admin-product-form-grid">
+        <div className="grid grid-cols-2 max-[700px]:grid-cols-1 gap-[25px] max-[700px]:gap-0">
 
           {/* Product Name */}
-          <div className="admin-product-form-group">
-            <label>Product Name</label>
+          <div className="flex flex-col gap-[10px] mb-[25px]">
+            <label className="text-[#ddd] text-[14px] font-medium">Product Name</label>
 
             <input
               type="text"
@@ -203,12 +201,13 @@ function AddProducts() {
               onChange={handleChange}
               placeholder="Enter product name"
               required
+              className="w-full box-border p-[14px] bg-[#111114] border border-[#38383e] rounded-[8px] text-[#fff] outline-none text-[14px] focus:border-[#ff5145]"
             />
           </div>
 
           {/* Brand */}
-          <div className="admin-product-form-group">
-            <label>Brand</label>
+          <div className="flex flex-col gap-[10px] mb-[25px]">
+            <label className="text-[#ddd] text-[14px] font-medium">Brand</label>
 
             <input
               type="text"
@@ -217,18 +216,20 @@ function AddProducts() {
               onChange={handleChange}
               placeholder="Enter brand name"
               required
+              className="w-full box-border p-[14px] bg-[#111114] border border-[#38383e] rounded-[8px] text-[#fff] outline-none text-[14px] focus:border-[#ff5145]"
             />
           </div>
 
           {/* Category */}
-          <div className="admin-product-form-group">
-            <label>Category</label>
+          <div className="flex flex-col gap-[10px] mb-[25px]">
+            <label className="text-[#ddd] text-[14px] font-medium">Category</label>
 
             <select
               name="category"
               value={form.category}
               onChange={handleChange}
               required
+              className="w-full box-border p-[14px] bg-[#111114] border border-[#38383e] rounded-[8px] text-[#fff] outline-none text-[14px] focus:border-[#ff5145]"
             >
               <option value="">Select category</option>
               <option value="Acoustic">Acoustic Guitar</option>
@@ -239,8 +240,8 @@ function AddProducts() {
           </div>
 
           {/* Price */}
-          <div className="admin-product-form-group">
-            <label>Price (₹)</label>
+          <div className="flex flex-col gap-[10px] mb-[25px]">
+            <label className="text-[#ddd] text-[14px] font-medium">Price (₹)</label>
 
             <input
               type="number"
@@ -250,12 +251,13 @@ function AddProducts() {
               placeholder="Enter product price"
               min="1"
               required
+              className="w-full box-border p-[14px] bg-[#111114] border border-[#38383e] rounded-[8px] text-[#fff] outline-none text-[14px] focus:border-[#ff5145]"
             />
           </div>
 
           {/* Stock */}
-          <div className="admin-product-form-group">
-            <label>Stock</label>
+          <div className="flex flex-col gap-[10px] mb-[25px]">
+            <label className="text-[#ddd] text-[14px] font-medium">Stock</label>
 
             <input
               type="number"
@@ -265,14 +267,15 @@ function AddProducts() {
               placeholder="Enter available quantity"
               min="0"
               required
+              className="w-full box-border p-[14px] bg-[#111114] border border-[#38383e] rounded-[8px] text-[#fff] outline-none text-[14px] focus:border-[#ff5145]"
             />
           </div>
 
         </div>
 
         {/* Product Image Upload */}
-        <div className="admin-product-form-group">
-          <label>Choose Product Image</label>
+        <div className="flex flex-col gap-[10px] mb-[25px]">
+          <label className="text-[#ddd] text-[14px] font-medium">Choose Product Image</label>
 
           <input
             type="file"
@@ -280,6 +283,7 @@ function AddProducts() {
             accept="image/*"
             onChange={handleImageChange}
             required
+            className="w-full box-border p-[14px] bg-[#111114] border border-[#38383e] rounded-[8px] text-[#fff] outline-none text-[14px] focus:border-[#ff5145]"
           />
 
           <small>
@@ -288,9 +292,9 @@ function AddProducts() {
         </div>
 
         {/* Image Preview */}
-        <div className="admin-product-image-preview">
+        <div className="mb-[25px]">
 
-          <label>
+          <label className="flex items-center gap-[8px] mb-[15px] text-[#ddd] text-[14px]">
             <ImageIcon size={17} />
             Image Preview
           </label>
@@ -299,9 +303,10 @@ function AddProducts() {
             <img
               src={imagePreview}
               alt="Product preview"
+              className="w-[200px] h-[200px] p-[10px] object-contain bg-[#111114] rounded-[10px]"
             />
           ) : (
-            <div className="admin-no-image">
+            <div className="flex items-center justify-center w-[220px] h-[200px] bg-[#111114] border border-dashed border-[#38383e] rounded-[10px] text-[#777] text-[13px] text-center">
               Product image will appear here
             </div>
           )}
@@ -309,8 +314,8 @@ function AddProducts() {
         </div>
 
         {/* Description */}
-        <div className="admin-product-form-group">
-          <label>Description</label>
+        <div className="flex flex-col gap-[10px] mb-[25px]">
+          <label className="text-[#ddd] text-[14px] font-medium">Description</label>
 
           <textarea
             name="description"
@@ -319,19 +324,20 @@ function AddProducts() {
             placeholder="Enter product description"
             rows="5"
             required
+            className="w-full box-border p-[14px] bg-[#111114] border border-[#38383e] rounded-[8px] text-[#fff] outline-none text-[14px] resize-y focus:border-[#ff5145]"
           />
         </div>
 
         {/* Error Message */}
         {error && (
-          <div className="admin-product-error">
+          <div className="mb-[20px] text-[#ff6b6b]">
             {error}
           </div>
         )}
 
         {/* Success Message */}
         {success && (
-          <div className="admin-product-success">
+          <div className="mb-[20px] text-[#58d68d]">
             {success}
           </div>
         )}
@@ -339,7 +345,7 @@ function AddProducts() {
         {/* Submit Button */}
         <button
           type="submit"
-          className="admin-add-product-submit"
+          className="flex items-center justify-center gap-[10px] w-full p-[15px] bg-[#ff5145] text-[#fff] border-none rounded-[8px] text-[15px] font-semibold cursor-pointer hover:bg-[#e94338] disabled:opacity-60 disabled:cursor-not-allowed"
           disabled={loading}
         >
           <Plus size={20} />
