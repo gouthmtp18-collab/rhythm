@@ -32,20 +32,15 @@ const signup = async (req, res) => {
 
     //VALIDATE NAME
       const nameRegex = /^[A-Za-z ]{3,30}$/;
-      if(!name || !nameRegex.test(name.trim())){
+      if( !(nameRegex.test(name.trim()))){
+        console.log("regex working")
         return res.status(400).json({
           success : false,
           message : "Pls enter valid Name"
         });
       }
 
-      if (!EMAIL_REGEX.test(email.trim())) {
-      return res.status(400).json({
-        success: false,
-        message: "Enter a valid Email Address"
-      });
-    }
-
+     
 
     // Validate required fields
     if (
