@@ -13,6 +13,7 @@ import {
   CreditCard,
   RotateCcw,
 } from "lucide-react";
+import { parseJsonResponse } from "../context/apiHelper";
 
 const API_URL = "http://localhost:5000/api/orders";
 
@@ -59,7 +60,7 @@ function AdminOrders() {
         },
       });
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
 
       if (!response.ok) {
         throw new Error(data.message || "Unable to load orders");
@@ -133,7 +134,7 @@ function AdminOrders() {
         }
       );
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
 
       if (!response.ok) {
         throw new Error(data.message || "Unable to update status");
@@ -192,7 +193,7 @@ function AdminOrders() {
         }
       );
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
 
       if (!response.ok) {
         throw new Error(data.message || "Unable to update return status");
@@ -241,7 +242,7 @@ function AdminOrders() {
         },
         body: JSON.stringify({}),
       });
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
       if (!response.ok) {
         throw new Error(data.message || "Unable to initiate refund");
       }
@@ -274,7 +275,7 @@ function AdminOrders() {
           confirmed: cancelRefundConfirmed,
         }),
       });
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
       if (!response.ok) {
         throw new Error(data.message || "Unable to complete refund");
       }

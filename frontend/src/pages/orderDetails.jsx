@@ -61,6 +61,7 @@ function OrderDetails() {
   const [cancelComments, setCancelComments] = useState("");
   const [cancelError, setCancelError] = useState("");
   const [cancelling, setCancelling] = useState(false);
+  const [renderedAt] = useState(() => Date.now());
 
   const fetchOrder = useCallback(async () => {
     const token = localStorage.getItem("rhythm-token");
@@ -149,7 +150,7 @@ function OrderDetails() {
       new Date(deliveredRef).getTime() + windowDays * 24 * 60 * 60 * 1000
     );
 
-    if (Date.now() > deadline.getTime()) {
+    if (renderedAt > deadline.getTime()) {
       return {
         eligible: false,
         message: `Return window (${windowDays} days) expired on ${deadline.toLocaleDateString("en-IN")}`,
@@ -158,7 +159,7 @@ function OrderDetails() {
 
     const daysLeft = Math.max(
       1,
-      Math.ceil((deadline.getTime() - Date.now()) / (24 * 60 * 60 * 1000))
+      Math.ceil((deadline.getTime() - renderedAt) / (24 * 60 * 60 * 1000))
     );
 
     return {

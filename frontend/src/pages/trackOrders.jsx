@@ -13,6 +13,7 @@ import {
   RotateCcw,
   Eye,
 } from "lucide-react";
+import { parseJsonResponse } from "../context/apiHelper";
 
 const API_URL = "http://localhost:5000/api";
 
@@ -78,7 +79,7 @@ function TrackOrders() {
           },
         });
 
-        const data = await response.json();
+        const data = await parseJsonResponse(response);
 
         if (response.status === 401 || response.status === 403) {
           localStorage.removeItem("rhythm-token");
