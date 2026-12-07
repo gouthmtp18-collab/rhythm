@@ -89,7 +89,15 @@ function Signup() {
               return;
              }
              const specialCharacters = '!@#$%^&*(),.?":{}|<>_-+=\\[]/~;';
-            
+            if(![...form.password].some((char)=> 
+              specialCharacters.includes(char)
+            )){
+              setError("Atleast a special Characters")
+              return ;
+            }
+            if(!form.password !== form.confirmPassword){
+              setError("password is not match")
+            }
        }
 
   return (
