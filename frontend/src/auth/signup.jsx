@@ -127,6 +127,7 @@ function Signup() {
       body: JSON.stringify(SignupDetails)
     }
   );
+  
 
   const data1 = await response1.json();
 
