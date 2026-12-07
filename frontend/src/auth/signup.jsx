@@ -1,21 +1,9 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { parseJsonResponse } from "../context/apiHelper";
-
-import {
-  Music2,
-  User,
-  Mail,
-  Phone,
-  LockKeyhole,
-  Eye,
-  EyeOff,
-  ArrowRight
-} from "lucide-react";
+import "../style/tailwind.css";
 
 function Signup() {
-
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -23,382 +11,360 @@ function Signup() {
     email: "",
     phone: "",
     password: "",
-    confirmPassword: "",
-    terms: false
+    confirmPassword: ""
   });
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   // Handle input changes
   const handleChange = (e) => {
-
-    const { name, value, type, checked } = e.target;
+    const { name, value } = e.target;
 
     setForm((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value
+      [name]: value
     }));
-
   };
 
-  // Handle Signup
-       const handleSubmit = async (e)=>{
-           e.preventDefault();
-           setError("");
-           // empty Validation
-           if(
-              !form.name.trim() ||
-              !form.email.trim() ||
-              !form.phone.trim() ||
-              !form.password ||
-              !form.confirmPassword
-           ) {
-            setError("Pls fill all fields");
-            return;
-           }
-           //name Validation
-           const nameRegex = /^[A-Za-z]+(?:\s+[A-Za-z]+)*$/;
-           if (!nameRegex.test(form.name.trim())){
-            setError("Enter correct name")
-            return;
+  // Form validation
+  const validateForm = () => {
+    if (
+      !form.name.trim() ||
+      !form.email.trim() ||
+      !form.phone.trim() ||
+      !form.password ||
+      !form.confirmPassword
+    ) {
+      return "Please fill all fields";
+    }
 
-           }
-           //email validation
-           const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-           if(!emailRegex.test(form.email.trim())){
-            setError("Enter the correct email")
-            return;
-           }
+    const nameRegex = /^[A-Za-z]+(?:\s+[A-Za-z]+)*$/;
 
-           // phone Validation
-           const phoneRegex = /^[6-9]\d{9}$/;
-           if (!phoneRegex.test(form.phone.trim())){
-            setError("Enter the correct number")
-            return;
-           }
+    if (!nameRegex.test(form.name.trim())) {
+      return "Name must contain only letters";
+    }
 
-           //password Validation
-             if(form.password.length <6){
-              setError("Password Must be 6 characters")
-              return;
-             }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-             if(!/[A-Z]/.test(form.password)){
-              setError("Password must be contain one Uppercase letter")
-              return;
-             }
-             const specialCharacters = '!@#$%^&*(),.?":{}|<>_-+=\\[]/~;';
-            if(![...form.password].some((char)=> 
-              specialCharacters.includes(char)
-            )){
-              setError("Atleast a special Characters")
-              return ;
-            }
-            if(form.password !== form.confirmPassword){
-              setError("password is not match")
-              return;
-            }
+    if (!emailRegex.test(form.email.trim())) {
+      return "Enter a valid email";
+    }
 
-            //term Validation
+    const phoneRegex = /^[6-9]\d{9}$/;
 
-            if(!form.terms){
-              setError("pls accept the terms and condition")
-              return ;
-            }
-            try {
-          setLoading(true);
+    if (!phoneRegex.test(form.phone.trim())) {
+      return "Enter a valid 10-digit Indian phone number";
+    }
 
-  const SignupDetails = {
-    name: form.name.trim(),
-    email: form.email.trim(),
-    phone: form.phone.trim(),
-    password: form.password
+    if (form.password.length < 8) {
+      return "Password must contain at least 8 characters";
+    }
+
+    if (!/[A-Z]/.test(form.password)) {
+      return "Password must contain an uppercase letter";
+    }
+
+    if (!/[a-z]/.test(form.password)) {
+      return "Password must contain a lowercase letter";
+    }
+
+    if (!/[0-9]/.test(form.password)) {
+      return "Password must contain a number";
+    }
+
+    if (!/[!@#$%^&*(),.?":{}|<>]/.test(form.password)) {
+      return "Password must contain a special character";
+    }
+
+    if (form.password !== form.confirmPassword) {
+      return "Passwords do not match";
+    }
+
+    return null;
   };
 
-  const response1 = await fetch(
-    "http://localhost:5000/api/auth/signup",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(SignupDetails)
+  // Handle signup
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    const validationError = validateForm();
+
+    if (validationError) {
+      setError(validationError);
+      return;
     }
-  );
 
-  const data1 = await parseJsonResponse(response1);
+    try {
+      setLoading(true);
 
-  if (!response1.ok || !data1.success) {
-    throw new Error(data1.message || "Unable to send verification OTP");
-  }
+      const response = await fetch(
+        "http://localhost:5000/api/auth/signup",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            name: form.name.trim(),
+            email: form.email.trim(),
+            phone: form.phone.trim(),
+            password: form.password
+          })
+        }
+      );
 
-  const normalizedEmail = SignupDetails.email.toLowerCase();
-  sessionStorage.setItem("rhythm-otp-email", normalizedEmail);
+      const data = await response.json();
 
-  navigate("/otp", {
-    state: {
-      email: normalizedEmail
+      if (!response.ok) {
+        throw new Error(data.message || "Signup failed");
+      }
+
+      alert("Signup successful!");
+      navigate("/login");
+
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
-  });
+  };
 
-} catch (error) {
-  setError(error.message || "Something went wrong");
-
-} finally {
-  setLoading(false);
-}
-       }
   return (
+    <div className="min-h-screen bg-[#211821] text-white px-4 py-5 md:px-10">
 
-    <div className="min-h-screen flex flex-col items-center justify-center py-[40px] px-[20px] max-[500px]:py-[25px] max-[500px]:px-[15px] bg-[radial-gradient(circle_at_center,#211719_0%,#0d0d0f_65%)] font-[Arial,sans-serif] text-[#e8e8eb]">
+      {/* Main Container */}
+      <div className="max-w-7xl mx-auto min-h-[calc(100vh-40px)]">
 
-      <div className="w-full max-w-[520px] p-[40px] max-[500px]:py-[25px] max-[500px]:px-[20px] bg-[#1c1c20] rounded-[9px] text-center">
+        {/* Navbar */}
+        <nav className="flex items-center justify-between py-5 border-b border-white/10">
 
-        {/* Logo */}
+          <Link to="/signup" className="text-xl md:text-2xl font-extrabold tracking-wide">
+            MUSIC <span className="text-[#F04444]">STORE.</span>
+          </Link>
 
-        <div className="text-[#ff5145] mb-[20px] flex justify-center">
-          <Music2 size={32} />
-        </div>
-
-        {/* Heading */}
-
-        <h1 className="text-[40px] max-[500px]:text-[30px] font-bold text-[#eeeeef] mb-[12px]">
-          Create Account
-        </h1>
-
-        <p className="text-[#b8b8c0] text-[15px] leading-[1.6] mb-[35px]">
-          Join RhyThm and discover your musical world
-        </p>
-
-        <form onSubmit={handleSubmit}>
-
-          {/* Full Name */}
-
-          <div className="text-left mb-[18px]">
-
-            <label className="block text-[14px] mb-[8px] text-[#dedee2]">
-              Full Name
-            </label>
-
-            <div className="flex items-center h-[48px] px-[15px] gap-[12px] bg-[#222226] rounded-[5px] border border-transparent focus-within:border-[#ff5145]">
-
-              <User className="text-[#b8b8c0] shrink-0" size={19} />
-
-              <input
-                type="text"
-                name="name"
-                value={form.name}
-                onChange={handleChange}
-                placeholder="Enter your full name"
-                required
-                className="w-full bg-transparent border-none outline-none text-white text-[15px] placeholder:text-[#888892]"
-              />
-
-            </div>
-
+          <div className="hidden md:flex items-center gap-10 text-sm text-gray-300">
+            <Link to="/" className="hover:text-[#F04444] transition">
+              Home
+            </Link>
+            <a href="#about" className="hover:text-[#F04444] transition">
+              About
+            </a>
+            <a href="#contact" className="hover:text-[#F04444] transition">
+              Contact
+            </a>
           </div>
-
-          {/* Email */}
-
-          <div className="text-left mb-[18px]">
-
-            <label className="block text-[14px] mb-[8px] text-[#dedee2]">
-              Email Address
-            </label>
-
-            <div className="flex items-center h-[48px] px-[15px] gap-[12px] bg-[#222226] rounded-[5px] border border-transparent focus-within:border-[#ff5145]">
-
-              <Mail className="text-[#b8b8c0] shrink-0" size={19} />
-
-              <input
-                type="email"
-                name="email"
-                value={form.email}
-                onChange={handleChange}
-                placeholder="Enter your email"
-                required
-                className="w-full bg-transparent border-none outline-none text-white text-[15px] placeholder:text-[#888892]"
-              />
-
-            </div>
-
-          </div>
-
-          {/* Phone */}
-
-          <div className="text-left mb-[18px]">
-
-            <label className="block text-[14px] mb-[8px] text-[#dedee2]">
-              Phone Number
-            </label>
-
-            <div className="flex items-center h-[48px] px-[15px] gap-[12px] bg-[#222226] rounded-[5px] border border-transparent focus-within:border-[#ff5145]">
-
-              <Phone className="text-[#b8b8c0] shrink-0" size={19} />
-
-              <input
-                type="tel"
-                name="phone"
-                value={form.phone}
-                onChange={handleChange}
-                placeholder="Enter your phone number"
-                required
-                className="w-full bg-transparent border-none outline-none text-white text-[15px] placeholder:text-[#888892]"
-              />
-
-            </div>
-
-          </div>
-
-          {/* Password */}
-
-          <div className="text-left mb-[18px]">
-
-            <label className="block text-[14px] mb-[8px] text-[#dedee2]">
-              Password
-            </label>
-
-            <div className="flex items-center h-[48px] px-[15px] gap-[12px] bg-[#222226] rounded-[5px] border border-transparent focus-within:border-[#ff5145]">
-
-              <LockKeyhole className="text-[#b8b8c0] shrink-0" size={19} />
-
-              <input
-                type={showPassword ? "text" : "password"}
-                name="password"
-                value={form.password}
-                onChange={handleChange}
-                placeholder="Create a password"
-                required
-                className="w-full bg-transparent border-none outline-none text-white text-[15px] placeholder:text-[#888892]"
-              />
-
-              <button
-                type="button"
-                className="flex items-center bg-transparent border-none text-[#b8b8c0] cursor-pointer transition-colors duration-200 ease-in-out hover:text-[#ffffff]"
-                onClick={() => setShowPassword(!showPassword)}
-              >
-
-                {showPassword ? (
-                  <EyeOff size={19} />
-                ) : (
-                  <Eye size={19} />
-                )}
-
-              </button>
-
-            </div>
-
-          </div>
-
-          {/* Confirm Password */}
-
-          <div className="text-left mb-[18px]">
-
-            <label className="block text-[14px] mb-[8px] text-[#dedee2]">
-              Confirm Password
-            </label>
-
-            <div className="flex items-center h-[48px] px-[15px] gap-[12px] bg-[#222226] rounded-[5px] border border-transparent focus-within:border-[#ff5145]">
-
-              <LockKeyhole className="text-[#b8b8c0] shrink-0" size={19} />
-
-              <input
-                type={showConfirmPassword ? "text" : "password"}
-                name="confirmPassword"
-                value={form.confirmPassword}
-                onChange={handleChange}
-                placeholder="Confirm your password"
-                required
-                className="w-full bg-transparent border-none outline-none text-white text-[15px] placeholder:text-[#888892]"
-              />
-
-              <button
-                type="button"
-                className="flex items-center bg-transparent border-none text-[#b8b8c0] cursor-pointer transition-colors duration-200 ease-in-out hover:text-[#ffffff]"
-                onClick={() =>
-                  setShowConfirmPassword(!showConfirmPassword)
-                }
-              >
-
-                {showConfirmPassword ? (
-                  <EyeOff size={19} />
-                ) : (
-                  <Eye size={19} />
-                )}
-
-              </button>
-
-            </div>
-
-          </div>
-
-          {/* Terms and Conditions */}
-
-          <div className="flex items-center gap-[10px] my-[20px] text-[13px] text-[#b8b8c0]">
-
-            <input
-              type="checkbox"
-              name="terms"
-              id="terms"
-              checked={form.terms}
-              onChange={handleChange}
-              className="w-[16px] h-[16px] accent-[#ff5145] cursor-pointer"
-            />
-
-            <label htmlFor="terms" className="cursor-pointer">
-              I agree to the Terms and Conditions
-            </label>
-
-          </div>
-
-          {/* Error Message */}
-
-          {error && (
-            <p className="text-[#ff5145] text-[13px] mb-[15px]">
-              {error}
-            </p>
-          )}
-
-          {/* Signup Button */}
-
-          <button
-            type="submit"
-            className="w-full h-[55px] flex justify-center items-center gap-[10px] bg-[#ff5145] text-[#111] border-none rounded-[5px] text-[18px] font-bold cursor-pointer transition-all duration-300 hover:bg-[#ff695e] hover:-translate-y-[2px] disabled:opacity-60 disabled:cursor-not-allowed"
-            disabled={loading}
-          >
-
-            {loading ? "Sending OTP..." : "Create Account"}
-
-            {!loading && <ArrowRight size={19} />}
-
-          </button>
-
-        </form>
-
-        {/* Login Navigation */}
-
-        <p className="mt-[28px] text-[13px] text-[#b8b8c0]">
-
-          Already have an account?
 
           <Link
             to="/login"
-            className="text-[#ffffff] no-underline ml-[8px] font-bold hover:text-[#ff5145]"
+            className="bg-[#E83D3D] hover:bg-[#C92D2D] px-6 py-2 rounded-full text-sm font-semibold shadow-[0_0_15px_#E83D3D55] transition"
           >
             Login
           </Link>
 
-        </p>
+        </nav>
+
+        {/* Main Content */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center py-12 lg:py-16">
+
+          {/* Left Section */}
+          <section className="relative flex flex-col justify-center min-h-[400px]">
+
+            {/* Background glow */}
+            <div className="absolute top-10 left-10 w-64 h-64 bg-red-600/10 blur-[100px] rounded-full" />
+
+            <div className="relative z-10">
+
+              <p className="text-[#F04444] uppercase tracking-[0.35em] text-xs font-bold mb-6">
+                Welcome to Music Store
+              </p>
+
+              <h1 className="text-5xl md:text-7xl font-black leading-tight tracking-tight">
+                YOUR MUSIC.
+                <br />
+                YOUR <span className="text-[#F04444]">WORLD.</span>
+              </h1>
+
+              <p className="text-gray-400 mt-7 max-w-md leading-7">
+                Discover your sound. Explore premium instruments,
+                professional equipment and accessories.
+                Create your account and start your musical journey.
+              </p>
+
+              {/* Neon Banner */}
+              <div className="mt-12 inline-flex items-center gap-5 border border-[#F04444] rounded-xl px-7 py-5 shadow-[0_0_20px_#F0444440,inset_0_0_15px_#F0444415]">
+                <span className="text-4xl text-[#F04444]">♫</span>
+                <div>
+                  <p className="text-[#F04444] font-bold tracking-[0.2em]">
+                    ROCK ON
+                  </p>
+                  <p className="text-xs text-gray-400 mt-1">
+                    UNLEASH YOUR SOUND
+                  </p>
+                </div>
+              </div>
+
+              {/* Feature cards */}
+              <div className="grid grid-cols-3 gap-3 mt-12 max-w-lg">
+
+
+              </div>
+
+            </div>
+          </section>
+
+          {/* Right Signup Form */}
+          <section className="w-full max-w-lg mx-auto">
+
+            <div className="bg-[#2B202B] border border-white/10 rounded-2xl p-6 md:p-9 shadow-2xl">
+
+              {/* Form Heading */}
+              <div className="mb-8">
+                <p className="text-[#F04444] text-xs font-bold tracking-[0.25em] mb-3">
+                  JOIN THE COMMUNITY
+                </p>
+
+                <h2 className="text-3xl md:text-4xl font-extrabold">
+                  Create Account
+                </h2>
+
+                <p className="text-gray-400 text-sm mt-2">
+                  Sign up and discover your musical world.
+                </p>
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-5">
+
+                {/* Name */}
+                <div>
+                  <label className="block text-xs text-gray-300 mb-2 tracking-wider">
+                    FULL NAME
+                  </label>
+                  <input
+                    type="text"
+                    name="name"
+                    placeholder="Enter your name"
+                    value={form.name}
+                    onChange={handleChange}
+                    className="w-full bg-[#211821] border border-white/10 rounded-lg px-4 py-3 text-white text-sm outline-none focus:border-[#F04444] focus:ring-2 focus:ring-[#F04444]/20 transition"
+                  />
+                </div>
+
+                {/* Email */}
+                <div>
+                  <label className="block text-xs text-gray-300 mb-2 tracking-wider">
+                    EMAIL ADDRESS
+                  </label>
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    value={form.email}
+                    onChange={handleChange}
+                    className="w-full bg-[#211821] border border-white/10 rounded-lg px-4 py-3 text-white text-sm outline-none focus:border-[#F04444] focus:ring-2 focus:ring-[#F04444]/20 transition"
+                  />
+                </div>
+
+                {/* Phone */}
+                <div>
+                  <label className="block text-xs text-gray-300 mb-2 tracking-wider">
+                    PHONE NUMBER
+                  </label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    placeholder="Enter your phone number"
+                    value={form.phone}
+                    onChange={handleChange}
+                    className="w-full bg-[#211821] border border-white/10 rounded-lg px-4 py-3 text-white text-sm outline-none focus:border-[#F04444] focus:ring-2 focus:ring-[#F04444]/20 transition"
+                  />
+                </div>
+
+                {/* Password */}
+                <div>
+                  <label className="block text-xs text-gray-300 mb-2 tracking-wider">
+                    PASSWORD
+                  </label>
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    placeholder="Enter your password"
+                    value={form.password}
+                    onChange={handleChange}
+                    className="w-full bg-[#211821] border border-white/10 rounded-lg px-4 py-3 text-white text-sm outline-none focus:border-[#F04444] focus:ring-2 focus:ring-[#F04444]/20 transition"
+                  />
+                </div>
+
+                {/* Confirm Password */}
+                <div>
+                  <label className="block text-xs text-gray-300 mb-2 tracking-wider">
+                    CONFIRM PASSWORD
+                  </label>
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name="confirmPassword"
+                    placeholder="Confirm your password"
+                    value={form.confirmPassword}
+                    onChange={handleChange}
+                    className="w-full bg-[#211821] border border-white/10 rounded-lg px-4 py-3 text-white text-sm outline-none focus:border-[#F04444] focus:ring-2 focus:ring-[#F04444]/20 transition"
+                  />
+                </div>
+
+                {/* Show Password */}
+                <label className="flex items-center gap-2 text-sm text-gray-400 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showPassword}
+                    onChange={(e) => setShowPassword(e.target.checked)}
+                    className="accent-[#F04444] w-4 h-4"
+                  />
+                  Show Password
+                </label>
+
+                {/* Error */}
+                {error && (
+                  <p className="text-sm text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg p-3">
+                    {error}
+                  </p>
+                )}
+
+                {/* Submit */}
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-[#E83D3D] hover:bg-[#C92D2D] text-white font-bold tracking-widest py-4 rounded-full shadow-[0_0_18px_#E83D3D40] hover:shadow-[0_0_25px_#E83D3D70] transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {loading ? "CREATING ACCOUNT..." : "CREATE ACCOUNT"}
+                </button>
+
+              </form>
+
+              {/* Login */}
+              <p className="text-center text-sm text-gray-400 mt-7">
+                Already have an account?{" "}
+                <Link
+                  to="/login"
+                  className="text-[#F04444] font-semibold hover:text-red-300 transition"
+                >
+                  Login
+                </Link>
+              </p>
+
+            </div>
+          </section>
+
+        </div>
+
+        {/* Footer */}
+        <footer className="border-t border-white/10 py-6 text-center text-xs text-gray-500">
+          © 2026 MUSIC STORE. ALL RIGHTS RESERVED.
+        </footer>
 
       </div>
-
     </div>
-
   );
-
 }
 
 export default Signup;
