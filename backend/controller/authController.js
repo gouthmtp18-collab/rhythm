@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const transporter = require("../config/email");
+const { sendOtp } = require("./otpController");
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -24,125 +25,28 @@ const validatePassword = (password) => {
   return null;
 };
 
-// SIGNUP API
+// SIGNUP API (initiates OTP verification; user is persisted only after OTP verification succeeds)
 
 const signup = async (req, res) => {
-  try {
-    const { name, email, phone, password } = req.body;
+  const { name, email, phone, password } = req.body || {};
 
-    // Validate required fields
-    if (
-      typeof name !== "string" ||
-      typeof email !== "string" ||
-      typeof phone !== "string" ||
-      typeof password !== "string" ||
-      !name.trim() ||
-      !email.trim() ||
-      !phone.trim() ||
-      !password
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Please fill all fields"
-      });
-    }
-       // Validate number
-         const ValidateNumber = phone.trim();
-       const existingNumber = await User.findOne({
-        phone : ValidateNumber
-       })
-
-       if(existingNumber){
-        return res.status(400).json({
-          success : false,
-          message : "Number is already registered"
-        })
-       };
-
-    // Validate name format
-    const nameRegex = /^[A-Za-z\s]+$/;;
-    if (!nameRegex.test(name.trim())) {
-      return res.status(400).json({
-        success: false,
-        message: "Pls enter valid Name"
-      });
-    }
-
-    // Validate the Phone
-
-    const phoneRegex = /^[6-9]\d{9}$/;
-
-    if (!phoneRegex.test(phone.trim())){
-          return res.status(400).json({
-            success : false,
-            message : "Enter valid phone Number" 
-          })
-    }
-
-    // Validate email
-    if (!EMAIL_REGEX.test(email.trim())) {
-      return res.status(400).json({
-        success: false,
-        message: "Enter a valid Email Address"
-      });
-    }
-
-    // Validate password
-    const passwordError = validatePassword(password);
-    if (passwordError) {
-      return res.status(400).json({
-        success: false,
-        message: passwordError
-      });
-    }
-
-    const normalizedEmail = email.trim().toLowerCase();
-
-    // Check existing user
-    const existingUser = await User.findOne({
-      email: normalizedEmail
-    });
-
-    if (existingUser) {
-      return res.status(409).json({
-        success: false,
-        message: "Email already registered"
-      });
-    }
-
-    // Hash password
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    // Create new user
-    const newUser = new User({
-      name: name.trim(),
-      email: normalizedEmail,
-      phone: phone.trim(),
-      password: hashedPassword
-    });
-
-    await newUser.save();
-
-    return res.status(201).json({
-      success: true,
-      message: "Account created successfully"
-    });
-
-  } catch (error) {
-    console.log("Signup Error:", error);
-
-    if (error.code === 11000) {
-      return res.status(409).json({
-        success: false,
-        message: "Email already registered"
-      });
-    }
-
-    return res.status(500).json({
+  if (
+    typeof name !== "string" ||
+    typeof email !== "string" ||
+    typeof phone !== "string" ||
+    typeof password !== "string" ||
+    !name.trim() ||
+    !email.trim() ||
+    !phone.trim() ||
+    !password
+  ) {
+    return res.status(400).json({
       success: false,
-      message: "Server error during signup"
+      message: "Please fill all fields"
     });
   }
+
+  return sendOtp(req, res);
 };
 
 
