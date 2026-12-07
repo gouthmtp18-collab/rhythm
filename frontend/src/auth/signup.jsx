@@ -95,9 +95,9 @@ function Signup() {
 
       setLoading(true);
 
-      // Connect React with Node.js Backend
+      // Send signup details to OTP endpoint (User is created only after OTP verification)
       const response = await fetch(
-        "http://localhost:5000/api/auth/signup",
+        "http://localhost:5000/api/auth/send-otp",
         {
           method: "POST",
 
@@ -113,6 +113,7 @@ function Signup() {
           })
         }
       );
+
       // Get backend response
       const responseText = await response.text();
 
@@ -130,44 +131,12 @@ function Signup() {
         throw new Error(data.message || "Signup failed");
       }
 
-      const otpResponse = await fetch(
-        "http://localhost:5000/api/auth/send-otp",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            name: form.name.trim(),
-            email: form.email.trim(),
-            phone: form.phone.trim(),
-            password: form.password
-          })
+      // Navigate to OTP verification page
+      navigate("/otp", {
+        state: {
+          email: form.email.trim().toLowerCase()
         }
-      );
-
-      if (!otpResponse.ok) {
-        const otpText = await otpResponse.text();
-        let otpData = {};
-        try {
-          otpData = otpText ? JSON.parse(otpText) : {};
-        } catch {
-          otpData = {};
-        }
-        throw new Error(otpData.message || "Account created, but failed to send OTP");
-      }
-
-      
-
-      // Navigate to Login
-    alert(data.message);
-
-// Navigate to OTP verification page
-navigate("/otp", {
-  state: {
-    email: form.email.trim().toLowerCase()
-  }
-});
+      });
 
     } catch (error) {
 

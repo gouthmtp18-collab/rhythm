@@ -4,6 +4,7 @@ const jwt = require("jsonwebtoken");
 
 const User = require("../models/User");
 const Otp = require("../models/Otp");
+const Order = require("../models/Order");
 const transporter = require("../config/email");
 
 const {
@@ -41,6 +42,9 @@ const validatePassword = (password) => {
 // SEND / RESEND OTP
 
 const sendOtp = async (req, res) => {
+    let createdOrUpdatedOtpEmail = null;
+    let isResendOnly = false;
+
     try {
         const { name, email, phone, password } = req.body;
 
@@ -60,19 +64,28 @@ const sendOtp = async (req, res) => {
             });
         }
 
-        // Check existing user
+        // Check existing user (clean up orphaned unverified account from failed pre-fix signups if no orders exist)
         const existingUser = await User.findOne({
             email: normalizedEmail
         });
 
         if (existingUser) {
-            return res.status(409).json({
-                success: false,
-                message: "Email is already registered"
-            });
+            const hasOrders = await Order.exists({ user: existingUser._id });
+            if (
+                existingUser.isVerified === false &&
+                existingUser.role === "user" &&
+                !hasOrders
+            ) {
+                await User.deleteOne({ _id: existingUser._id });
+            } else {
+                return res.status(409).json({
+                    success: false,
+                    message: "Email is already registered"
+                });
+            }
         }
 
-        const isResendOnly =
+        isResendOnly =
             name === undefined &&
             phone === undefined &&
             password === undefined;
@@ -107,8 +120,42 @@ const sendOtp = async (req, res) => {
             ) {
                 return res.status(400).json({
                     success: false,
-                    message: "Fill all fields"
+                    message: "Please fill all fields"
                 });
+            }
+
+            const nameRegex = /^[A-Za-z\s]+$/;
+            if (!nameRegex.test(name.trim())) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Pls enter valid Name"
+                });
+            }
+
+            const trimmedPhone = phone.trim();
+            const phoneRegex = /^[6-9]\d{9}$/;
+            if (!phoneRegex.test(trimmedPhone)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Enter valid phone Number"
+                });
+            }
+
+            const existingNumber = await User.findOne({ phone: trimmedPhone });
+            if (existingNumber) {
+                const hasOrders = await Order.exists({ user: existingNumber._id });
+                if (
+                    existingNumber.isVerified === false &&
+                    existingNumber.role === "user" &&
+                    !hasOrders
+                ) {
+                    await User.deleteOne({ _id: existingNumber._id });
+                } else {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Number is already registered"
+                    });
+                }
             }
 
             const passwordError = validatePassword(password);
@@ -128,7 +175,7 @@ const sendOtp = async (req, res) => {
                 {
                     name: name.trim(),
                     email: normalizedEmail,
-                    phone: phone.trim(),
+                    phone: trimmedPhone,
                     password: hashedPassword,
                     otp: hashedOTP,
                     expiresAt: expiresAt,
@@ -140,6 +187,7 @@ const sendOtp = async (req, res) => {
                     runValidators: true
                 }
             );
+            createdOrUpdatedOtpEmail = normalizedEmail;
         }
 
         // SEND OTP EMAIL
@@ -166,6 +214,9 @@ const sendOtp = async (req, res) => {
         });
 
     } catch (error) {
+        if (createdOrUpdatedOtpEmail && !isResendOnly) {
+            await Otp.deleteOne({ email: createdOrUpdatedOtpEmail }).catch(() => {});
+        }
         console.error("Send OTP Error:", error);
 
         return res.status(500).json({
