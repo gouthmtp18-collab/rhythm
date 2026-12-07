@@ -48,7 +48,15 @@ function Signup() {
            e.preventDefault();
            setError("");
            // empty Validation
-           
+           if(
+              !form.name.trim() ||
+              !form.email.trim() ||
+              !form.phone.trim() ||
+              !form.password ||
+              !form.confirmPassword
+           ) {
+            setError("Pls fill all fields")
+           }
        }
 
   return (
