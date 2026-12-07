@@ -13,6 +13,7 @@ import {
   X,
   ShieldCheck,
 } from "lucide-react";
+import "../"
 
 function Signup() {
   const navigate = useNavigate();
