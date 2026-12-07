@@ -107,7 +107,13 @@ function Signup() {
             body : JSON.stringify(form)
           }
 
-      )
+      );
+
+      const data1 = await response.json();
+      if(!response.ok){
+        setError(data.message);
+        return
+      }
 
       // Send signup details to OTP endpoint (User is created only after OTP verification)
       const response = await fetch(
