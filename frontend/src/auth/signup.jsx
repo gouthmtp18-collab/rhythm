@@ -13,7 +13,7 @@ import {
   X,
   ShieldCheck,
 } from "lucide-react";
-import "../"
+import "../components/modal"
 
 function Signup() {
   const navigate = useNavigate();
