@@ -89,6 +89,7 @@ function Signup() {
               return;
              }
              const specialCharacters = '!@#$%^&*(),.?":{}|<>_-+=\\[]/~;';
+            
        }
 
   return (
