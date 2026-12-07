@@ -109,7 +109,7 @@ function Signup() {
               return ;
             }
             try {
-  setLoading(true);
+          setLoading(true);
 
   const SignupDetails = {
     name: form.name.trim(),
