@@ -10,7 +10,10 @@ function OTP() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const email = location.state?.email;
+  const email =
+    location.state?.email ||
+    sessionStorage.getItem("rhythm-otp-email") ||
+    "";
 
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [error, setError] = useState("");
@@ -146,6 +149,8 @@ function OTP() {
       if (data.user) {
         localStorage.setItem("rhythm-user", JSON.stringify(data.user));
       }
+
+      sessionStorage.removeItem("rhythm-otp-email");
 
       setSuccess(data.message || "Email verified successfully!");
 

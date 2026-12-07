@@ -88,6 +88,8 @@ function App() {
 
         <Route path="/otp" element={<OTP />} />
 
+        <Route path="/verify-otp" element={<OTP />} />
+
         {/* ADMIN LOGIN */}
 
         <Route

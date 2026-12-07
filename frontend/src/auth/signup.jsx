@@ -135,9 +135,12 @@ function Signup() {
     throw new Error(data1.message || "Unable to send verification OTP");
   }
 
-  navigate("/verify-otp", {
+  const normalizedEmail = SignupDetails.email.toLowerCase();
+  sessionStorage.setItem("rhythm-otp-email", normalizedEmail);
+
+  navigate("/otp", {
     state: {
-      email: SignupDetails.email.toLowerCase()
+      email: normalizedEmail
     }
   });
 
@@ -367,7 +370,7 @@ function Signup() {
             disabled={loading}
           >
 
-            {loading ? "Creating Account..." : "Create Account"}
+            {loading ? "Sending OTP..." : "Create Account"}
 
             {!loading && <ArrowRight size={19} />}
 
