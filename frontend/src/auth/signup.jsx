@@ -109,7 +109,7 @@ function Signup() {
 
       );
 
-      const data1 = await response.json();
+      const data1 = await response1.json();
       if(!response1.ok){
         setError(data1.message);
         return
