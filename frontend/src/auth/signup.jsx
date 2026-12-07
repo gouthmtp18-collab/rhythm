@@ -82,6 +82,7 @@ function Signup() {
            //password Validation
              if(form.password.length <6){
               setError("Password Must be 6 characters")
+              return;
              }
 
              if(!/[A-Z]/.test(form.password)){
@@ -95,11 +96,54 @@ function Signup() {
               setError("Atleast a special Characters")
               return ;
             }
-            if(!form.password !== form.confirmPassword){
+            if(form.password !== form.confirmPassword){
               setError("password is not match")
+              return;
             }
-       }
 
+            //term Validation
+
+            if(!form.terms){
+              setError("pls accept the terms and condition")
+              return ;
+            }
+            try {
+  setLoading(true);
+
+  const SignupDetails = {
+    name: form.name.trim(),
+    email: form.email.trim(),
+    phone: form.phone.trim(),
+    password: form.password
+  };
+
+  const response1 = await fetch(
+    "http://localhost:5000/api/auth/signup",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(SignupDetails)
+    }
+  );
+
+  const data1 = await response1.json();
+
+  if (!response1.ok) {
+    throw new Error(data1.message || "Signup Validation failed");
+  }
+
+  console.log("Signup successful:", data1);
+  navigate("/verify-otp");
+
+} catch (error) {
+  setError(error.message || "Something went wrong");
+
+} finally {
+  setLoading(false);
+}
+       }
   return (
 
     <div className="min-h-screen flex flex-col items-center justify-center py-[40px] px-[20px] max-[500px]:py-[25px] max-[500px]:px-[15px] bg-[radial-gradient(circle_at_center,#211719_0%,#0d0d0f_65%)] font-[Arial,sans-serif] text-[#e8e8eb]">
