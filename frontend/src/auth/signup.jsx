@@ -95,6 +95,19 @@ function Signup() {
 
       setLoading(true);
 
+
+      const response1 = await fetch(
+        "http://localhost:5000/api/auth/signup",
+          {
+            method : "POST",
+
+            headers : {
+              "Content-Type" : "application/json"
+            }
+          }
+
+      )
+
       // Send signup details to OTP endpoint (User is created only after OTP verification)
       const response = await fetch(
         "http://localhost:5000/api/auth/send-otp",
