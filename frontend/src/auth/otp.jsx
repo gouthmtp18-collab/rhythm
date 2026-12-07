@@ -1,6 +1,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
+import { parseJsonResponse } from "../context/apiHelper";
 
 import { Music2, Mail, ArrowRight } from "lucide-react";
 
@@ -132,7 +133,7 @@ function OTP() {
         }
       );
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
 
       if (!response.ok) {
         throw new Error(data.message || "OTP verification failed.");
@@ -190,7 +191,7 @@ function OTP() {
         }
       );
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
 
       if (!response.ok) {
         throw new Error(data.message || "Unable to resend OTP.");

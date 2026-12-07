@@ -141,14 +141,14 @@ export function CartProvider({ children }) {
 
   // Calculate total quantity
   const cartCount = cartItems.reduce(
-    (total, item) => total + item.quantity,
+    (total, item) => total + Number(item.quantity || 0),
     0
   );
 
   // Calculate total price
   const cartTotal = cartItems.reduce(
     (total, item) =>
-      total + item.price * item.quantity,
+      total + Number(item.price || 0) * Number(item.quantity || 0),
     0
   );
 

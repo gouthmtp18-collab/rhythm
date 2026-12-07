@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Cropper from "react-easy-crop";
+import { parseJsonResponse } from "../context/apiHelper";
 
 import {
   UserRound,
@@ -135,7 +136,7 @@ function UserProfile() {
           }
         );
 
-        const data = await response.json();
+        const data = await parseJsonResponse(response);
 
         if (response.status === 401) {
           localStorage.removeItem("rhythm-token");
@@ -313,7 +314,14 @@ function UserProfile() {
         }
       );
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
+
+      if (response.status === 401) {
+        localStorage.removeItem("rhythm-token");
+        localStorage.removeItem("rhythm-user");
+        navigate("/login", { replace: true });
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(
@@ -368,6 +376,11 @@ function UserProfile() {
       return;
     }
 
+    if (!form.name.trim() || !form.email.trim()) {
+      alert("Name and email cannot be empty");
+      return;
+    }
+
     try {
       const response = await fetch(
         "http://localhost:5000/api/auth/profile",
@@ -378,14 +391,21 @@ function UserProfile() {
             Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({
-            name: form.name,
-            email: form.email,
-            phone: form.phone,
+            name: form.name.trim(),
+            email: form.email.trim(),
+            phone: form.phone.trim(),
           }),
         }
       );
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
+
+      if (response.status === 401) {
+        localStorage.removeItem("rhythm-token");
+        localStorage.removeItem("rhythm-user");
+        navigate("/login", { replace: true });
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(

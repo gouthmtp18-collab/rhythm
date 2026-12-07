@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { useCart } from "../context/cartContext";
+import { parseJsonResponse } from "../context/apiHelper";
 
 const categories = [
   {
@@ -188,7 +189,7 @@ function Home() {
     const fetchProducts = async () => {
       try {
         const response = await fetch("http://localhost:5000/api/products");
-        const data = await response.json();
+        const data = await parseJsonResponse(response);
         if (response.ok && data.success && Array.isArray(data.products)) {
           setStoreProducts(data.products);
         }

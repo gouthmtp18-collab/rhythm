@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { useCart } from "../context/cartContext";
+import { parseJsonResponse } from "../context/apiHelper";
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -54,11 +55,18 @@ useEffect(() => {
         }
       );
 
+      if (response.status === 401) {
+        localStorage.removeItem("rhythm-token");
+        localStorage.removeItem("rhythm-user");
+        setProfileImage("");
+        return;
+      }
+
       if (!response.ok) {
         return;
       }
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
 
       if (data.success && data.user) {
         setProfileImage(data.user.profileImage || "");

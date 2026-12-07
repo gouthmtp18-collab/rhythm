@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { useCart } from "../context/cartContext";
+import { parseJsonResponse } from "../context/apiHelper";
 
 function Wishlist() {
   const navigate = useNavigate();
@@ -77,7 +78,7 @@ function Wishlist() {
         },
       });
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
 
       if (response.status === 401) {
         localStorage.removeItem("rhythm-token");
@@ -143,7 +144,7 @@ function Wishlist() {
         }
       );
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
 
       if (response.status === 401) {
         localStorage.removeItem("rhythm-token");

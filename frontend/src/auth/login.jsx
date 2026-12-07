@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { parseJsonResponse } from "../context/apiHelper";
 
 import {
   Music2,
@@ -70,7 +71,7 @@ function Login() {
         }
       );
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
 
       // Login successful
 if (response.ok && data.success) {

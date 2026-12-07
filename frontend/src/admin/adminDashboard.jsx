@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { parseJsonResponse } from "../context/apiHelper";
 
 import {
   Music2,
@@ -117,7 +118,7 @@ function AdminDashboard() {
           }
         );
 
-        const data = await response.json();
+        const data = await parseJsonResponse(response);
 
         if (!response.ok || !data.success) {
           throw new Error(
@@ -161,7 +162,7 @@ function AdminDashboard() {
           }
         );
 
-        const data = await response.json();
+        const data = await parseJsonResponse(response);
 
         if (!response.ok || !data.success) {
           throw new Error(
@@ -209,7 +210,7 @@ function AdminDashboard() {
           }
         );
 
-        const data = await response.json();
+        const data = await parseJsonResponse(response);
 
         if (!response.ok || !data.success) {
           throw new Error(

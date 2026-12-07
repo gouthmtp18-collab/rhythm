@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { useCart } from "../context/cartContext";
+import { parseJsonResponse } from "../context/apiHelper";
 
 import ProductDiscovery from "../components/productDiscovery";
 
@@ -65,7 +66,13 @@ function Products() {
           }
         );
 
-        const data = await response.json();
+        const data = await parseJsonResponse(response);
+
+        if (response.status === 401) {
+          localStorage.removeItem("rhythm-token");
+          localStorage.removeItem("rhythm-user");
+          return;
+        }
 
         if (!response.ok || !data.success) {
           throw new Error(
@@ -104,7 +111,7 @@ function Products() {
           )}`
         );
 
-        const data = await response.json();
+        const data = await parseJsonResponse(response);
 
         if (!response.ok || !data.success) {
           throw new Error(
@@ -212,7 +219,14 @@ function Products() {
         }
       );
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
+
+      if (response.status === 401) {
+        localStorage.removeItem("rhythm-token");
+        localStorage.removeItem("rhythm-user");
+        navigate("/login");
+        return;
+      }
 
       if (!response.ok || !data.success) {
         throw new Error(

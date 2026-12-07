@@ -1,9 +1,12 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Package, RefreshCw, Pencil, Trash2, X } from "lucide-react";
+import { parseJsonResponse } from "../context/apiHelper";
 
 const API_URL = "http://localhost:5000/api/products";
 
 function AdminProducts() {
+  const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -31,7 +34,7 @@ function AdminProducts() {
       setError("");
 
       const response = await fetch(API_URL);
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
 
       if (!response.ok || !data.success) {
         throw new Error(data.message || "Failed to load products");
@@ -148,7 +151,14 @@ function AdminProducts() {
         body: formData,
       });
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
+
+      if (response.status === 401 || response.status === 403) {
+        localStorage.removeItem("adminToken");
+        localStorage.removeItem("adminData");
+        navigate("/admin-login", { replace: true });
+        return;
+      }
 
       if (!response.ok || !data.success) {
         throw new Error(data.message || "Failed to update product");
@@ -191,7 +201,14 @@ function AdminProducts() {
         },
       });
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
+
+      if (response.status === 401 || response.status === 403) {
+        localStorage.removeItem("adminToken");
+        localStorage.removeItem("adminData");
+        navigate("/admin-login", { replace: true });
+        return;
+      }
 
       if (!response.ok || !data.success) {
         throw new Error(data.message || "Failed to delete product");

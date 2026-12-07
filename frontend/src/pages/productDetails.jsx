@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { useCart } from "../context/cartContext";
+import { parseJsonResponse } from "../context/apiHelper";
 
 function ProductDetails() {
   const { id } = useParams();
@@ -25,30 +26,41 @@ const location = useLocation();
 
   const { addToCart } = useCart();
 
-  const [product, setProduct] = useState(() => location.state?.product || null);
-  const [loading, setLoading] = useState(() => !location.state?.product);
-  const [error, setError] = useState("");
+  const stateProduct = location.state?.product;
+  const matchedStateProduct =
+    stateProduct &&
+    String(stateProduct._id ?? stateProduct.id ?? "") === String(id || "")
+      ? stateProduct
+      : null;
 
-  const [quantity, setQuantity] = useState(1);
+  const [fetchedState, setFetchedState] = useState({
+    id: null,
+    product: null,
+    error: "",
+  });
+
+  const [quantityState, setQuantityState] = useState({ id, qty: 1 });
   const [activeTab, setActiveTab] = useState("description");
 
+  const product = matchedStateProduct || (fetchedState.id === id ? fetchedState.product : null);
+  const error = matchedStateProduct ? "" : (fetchedState.id === id ? fetchedState.error : "");
+  const loading = !matchedStateProduct && Boolean(id) && fetchedState.id !== id;
+  const quantity = quantityState.id === id ? quantityState.qty : 1;
+
   useEffect(() => {
-    // Product passed via router state doesn't need refetching
-    if (location.state?.product) {
+    if (matchedStateProduct || !id) {
       return;
     }
 
-    // Fetch product when opened directly or refreshed
+    let cancelled = false;
+
     const fetchProduct = async () => {
       try {
-        setLoading(true);
-        setError("");
-
         const response = await fetch(
           `http://localhost:5000/api/products/${id}`
         );
 
-        const data = await response.json();
+        const data = await parseJsonResponse(response);
 
         if (!response.ok || !data.success) {
           throw new Error(
@@ -56,28 +68,40 @@ const location = useLocation();
           );
         }
 
-        setProduct(data.product);
+        if (!cancelled) {
+          setFetchedState({
+            id,
+            product: data.product,
+            error: "",
+          });
+        }
       } catch (err) {
         console.error("Product details error:", err);
-        setError(err.message || "Failed to load product");
-      } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setFetchedState({
+            id,
+            product: null,
+            error: err.message || "Failed to load product",
+          });
+        }
       }
     };
 
-    if (id) {
-      fetchProduct();
-    }
-  }, [id, location.state]);
+    fetchProduct();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, matchedStateProduct]);
 
   const increaseQuantity = () => {
     if (product && quantity < Number(product.stock)) {
-      setQuantity((prev) => prev + 1);
+      setQuantityState({ id, qty: quantity + 1 });
     }
   };
 
   const decreaseQuantity = () => {
-    setQuantity((prev) => Math.max(1, prev - 1));
+    setQuantityState({ id, qty: Math.max(1, quantity - 1) });
   };
 
   const handleAddToCart = () => {

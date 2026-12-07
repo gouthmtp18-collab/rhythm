@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { useCart } from "../context/cartContext";
+import { parseJsonResponse } from "../context/apiHelper";
 
 function Checkout() {
   const navigate = useNavigate();
@@ -154,7 +155,14 @@ function Checkout() {
         }
       );
 
-      const data = await response.json().catch(() => ({}));
+      const data = await parseJsonResponse(response);
+
+      if (response.status === 401) {
+        localStorage.removeItem("rhythm-token");
+        localStorage.removeItem("rhythm-user");
+        navigate("/login", { replace: true });
+        return;
+      }
 
       // Check backend response
       if (!response.ok || data.success === false) {

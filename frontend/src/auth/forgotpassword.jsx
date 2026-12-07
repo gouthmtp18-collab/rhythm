@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { parseJsonResponse } from "../context/apiHelper";
 
 import {
   Music2,
@@ -40,7 +41,7 @@ function ForgotPassword() {
         }
       );
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
 
       if (!response.ok) {
         setMessage(data.message || "Something went wrong");

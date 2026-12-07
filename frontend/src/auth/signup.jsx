@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { parseJsonResponse } from "../context/apiHelper";
 
 import {
   Music2,
@@ -118,7 +119,7 @@ function Signup() {
   };
 
   const response1 = await fetch(
-    "http://localhost:5000/api/auth/signup",
+    "http://localhost:5000/api/auth/send-otp",
     {
       method: "POST",
       headers: {
@@ -127,16 +128,18 @@ function Signup() {
       body: JSON.stringify(SignupDetails)
     }
   );
-  
 
-  const data1 = await response1.json();
+  const data1 = await parseJsonResponse(response1);
 
-  if (!response1.ok) {
-    throw new Error(data1.message || "Signup Validation failed");
+  if (!response1.ok || !data1.success) {
+    throw new Error(data1.message || "Unable to send verification OTP");
   }
 
-  console.log("Signup successful:", data1);
-  navigate("/verify-otp");
+  navigate("/verify-otp", {
+    state: {
+      email: SignupDetails.email.toLowerCase()
+    }
+  });
 
 } catch (error) {
   setError(error.message || "Something went wrong");

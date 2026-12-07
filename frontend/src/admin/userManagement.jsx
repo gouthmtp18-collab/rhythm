@@ -1,5 +1,7 @@
 
 import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { parseJsonResponse } from "../context/apiHelper";
 
 import {
   Search,
@@ -15,6 +17,7 @@ import {
 const API_URL = "http://localhost:5000/api/admin/users";
 
 function UserManagement() {
+  const navigate = useNavigate();
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState("");
 
@@ -59,7 +62,14 @@ function UserManagement() {
         },
       });
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
+
+      if (response.status === 401 || response.status === 403) {
+        localStorage.removeItem("adminToken");
+        localStorage.removeItem("adminData");
+        navigate("/admin-login", { replace: true });
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(
@@ -83,7 +93,7 @@ function UserManagement() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [navigate]);
 
   useEffect(() => {
     fetchUsers();
@@ -120,6 +130,11 @@ function UserManagement() {
   const handleUpdateUser = async (e) => {
     e.preventDefault();
 
+    if (!form.name.trim() || !form.email.trim()) {
+      setError("Name and email cannot be empty.");
+      return;
+    }
+
     try {
       setSaving(true);
       setError("");
@@ -148,7 +163,14 @@ function UserManagement() {
         }
       );
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
+
+      if (response.status === 401 || response.status === 403) {
+        localStorage.removeItem("adminToken");
+        localStorage.removeItem("adminData");
+        navigate("/admin-login", { replace: true });
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(
@@ -197,7 +219,14 @@ function UserManagement() {
         },
       });
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
+
+      if (response.status === 401 || response.status === 403) {
+        localStorage.removeItem("adminToken");
+        localStorage.removeItem("adminData");
+        navigate("/admin-login", { replace: true });
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(

@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { parseJsonResponse } from "../context/apiHelper";
 
 import {
   ArrowLeft,
@@ -123,7 +124,14 @@ function AddProducts() {
         }
       );
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
+
+      if (response.status === 401 || response.status === 403) {
+        localStorage.removeItem("adminToken");
+        localStorage.removeItem("adminData");
+        navigate("/admin-login", { replace: true });
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(

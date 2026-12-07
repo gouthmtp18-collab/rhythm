@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
+import { parseJsonResponse } from "../context/apiHelper";
 
 import {
   Music2,
@@ -65,7 +66,7 @@ function ResetPassword() {
         }
       );
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
 
       if (!response.ok) {
         setMessage(data.message || "Unable to reset password.");

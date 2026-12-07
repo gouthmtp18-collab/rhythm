@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Music2, Mail, LockKeyhole, Eye, EyeOff } from "lucide-react";
+import { parseJsonResponse } from "../context/apiHelper";
 
 function AdminLogin() {
   const navigate = useNavigate();
@@ -33,7 +34,7 @@ function AdminLogin() {
         }
       );
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response);
 
       if (!response.ok) {
         setError(data.message || "Invalid admin credentials");
