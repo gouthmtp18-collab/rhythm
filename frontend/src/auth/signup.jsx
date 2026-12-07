@@ -55,8 +55,34 @@ function Signup() {
               !form.password ||
               !form.confirmPassword
            ) {
-            setError("Pls fill all fields")
+            setError("Pls fill all fields");
+            return;
            }
+           //name Validation
+           const nameRegex = /^[A-Za-z]+(?:\s+[A-Za-z]+)*$/;
+           if (!nameRegex.test(form.name.trim())){
+            setError("Enter correct name")
+            return;
+
+           }
+           //email validation
+           const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+           if(!emailRegex.test(form.email.trim())){
+            setError("Enter the correct email")
+            return;
+           }
+
+           // phone Validation
+           const phoneRegex = /^[6-9]\d{9}$/;
+           if (!phoneRegex.test(form.phone.trim())){
+            setError("Enter the correct number")
+            return;
+           }
+
+           //password Validation
+             if(form.password.length <6){
+              setError("Password Must be 6 characters")
+             }
        }
 
   return (
