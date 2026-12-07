@@ -133,7 +133,7 @@ function Signup() {
   };
 
   return (
-    <div className="min-h-screen bg-[#211821] text-white px-4 py-5 md:px-10">
+    <div className="min-h-screen bg-black text-white px-4 py-5 md:px-10">
 
       {/* Main Container */}
       <div className="max-w-7xl mx-auto min-h-[calc(100vh-40px)]">
