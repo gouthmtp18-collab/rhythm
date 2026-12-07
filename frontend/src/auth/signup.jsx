@@ -142,7 +142,7 @@ function Signup() {
         <nav className="flex items-center justify-between py-5 border-b border-white/10">
 
           <Link to="/signup" className="text-xl md:text-2xl font-extrabold tracking-wide">
-            MUSIC <span className="text-[#F04444]">STORE.</span>
+            Rhy<span className="text-[#F04444]">Thm</span>
           </Link>
 
           <div className="hidden md:flex items-center gap-10 text-sm text-gray-300">
