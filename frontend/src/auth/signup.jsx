@@ -44,7 +44,12 @@ function Signup() {
   };
 
   // Handle Signup
-       
+       const handleSubmit = async (e)=>{
+           e.preventDefault();
+           setError("");
+           // empty Validation
+           
+       }
 
   return (
 
