@@ -262,7 +262,7 @@ function Signup() {
           </div>
 
           {/* Right Side - Form */}
-          <div className="p-6 sm:p-10 md:p-12 bg-[#ED0000]">
+          <div className="p-6 sm:p-10 md:p-12 bg-[#171717]">
 
             <div className="mb-8">
               <h2 className="text-3xl font-bold">
