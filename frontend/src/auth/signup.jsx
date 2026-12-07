@@ -198,7 +198,7 @@ function Signup() {
   };
 
   return (
-    <div className="min-h-screen bg-[#211820] text-white">
+    <div className="min-h-screen bg-black text-white">
 
       {/* Navbar */}
       <nav className="flex items-center justify-between px-6 md:px-16 py-5 border-b border-white/10">
