@@ -83,6 +83,12 @@ function Signup() {
              if(form.password.length <6){
               setError("Password Must be 6 characters")
              }
+
+             if(!/[A-Z]/.test(form.password)){
+              setError("Password must be contain one Uppercase letter")
+              return;
+             }
+             const specialCharacters = '!@#$%^&*(),.?":{}|<>_-+=\\[]/~;';
        }
 
   return (
