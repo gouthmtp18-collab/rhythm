@@ -228,7 +228,7 @@ function Signup() {
         <div className="w-full max-w-5xl grid md:grid-cols-2 bg-[#2b202b] rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
 
           {/* Left Side */}
-          <div className="hidden md:flex flex-col justify-center items-center p-10 bg-gradient-to-br from-[#351c2a] to-[#1d1720]">
+          <div className="hidden md:flex flex-col justify-center items-center p-10 bg-white text-black">
 
             <Music2 size={65} className="text-red-500 mb-6" />
 
@@ -262,7 +262,7 @@ function Signup() {
           </div>
 
           {/* Right Side - Form */}
-          <div className="p-6 sm:p-10 md:p-12">
+          <div className="p-6 sm:p-10 md:p-12 bg-[#ED0000]">
 
             <div className="mb-8">
               <h2 className="text-3xl font-bold">
