@@ -1,6 +1,8 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { parseJsonResponse } from "../context/apiHelper";
+
 import {
   Music2,
   User,
@@ -9,13 +11,11 @@ import {
   LockKeyhole,
   Eye,
   EyeOff,
-  ArrowRight,
-  X,
-  ShieldCheck,
+  ArrowRight
 } from "lucide-react";
-import "../components/modal"
 
 function Signup() {
+
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -24,486 +24,381 @@ function Signup() {
     phone: "",
     password: "",
     confirmPassword: "",
+    terms: false
   });
 
-  const [otp, setOtp] = useState("");
-  const [showModal, setShowModal] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Regex
-  const nameRegex = /^[\p{L}\s]+$/u;
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const phoneRegex = /^[6-9]\d{9}$/;
-
   // Handle input changes
   const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
+
+    const { name, value, type, checked } = e.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value
+    }));
+
   };
 
-  // Validate form
-  const validateForm = () => {
-    if (
-      !form.name.trim() ||
-      !form.email.trim() ||
-      !form.phone.trim() ||
-      !form.password ||
-      !form.confirmPassword
-    ) {
-      return "Please fill all fields";
-    }
+  // Handle Signup
+       const handleSubmit = async (e)=>{
+           e.preventDefault();
+           setError("");
+           // empty Validation
+           if(
+              !form.name.trim() ||
+              !form.email.trim() ||
+              !form.phone.trim() ||
+              !form.password ||
+              !form.confirmPassword
+           ) {
+            setError("Pls fill all fields");
+            return;
+           }
+           //name Validation
+           const nameRegex = /^[A-Za-z]+(?:\s+[A-Za-z]+)*$/;
+           if (!nameRegex.test(form.name.trim())){
+            setError("Enter correct name")
+            return;
 
-    if (!nameRegex.test(form.name.trim())) {
-      return "Name should contain only letters and spaces";
-    }
+           }
+           //email validation
+           const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+           if(!emailRegex.test(form.email.trim())){
+            setError("Enter the correct email")
+            return;
+           }
 
-    if (!emailRegex.test(form.email)) {
-      return "Enter a valid email address";
-    }
+           // phone Validation
+           const phoneRegex = /^[6-9]\d{9}$/;
+           if (!phoneRegex.test(form.phone.trim())){
+            setError("Enter the correct number")
+            return;
+           }
 
-    if (!phoneRegex.test(form.phone)) {
-      return "Enter a valid 10-digit Indian mobile number";
-    }
+           //password Validation
+             if(form.password.length <6){
+              setError("Password Must be 6 characters")
+              return;
+             }
 
-    if (form.password.length < 8) {
-      return "Password must contain at least 8 characters";
-    }
+             if(!/[A-Z]/.test(form.password)){
+              setError("Password must be contain one Uppercase letter")
+              return;
+             }
+             const specialCharacters = '!@#$%^&*(),.?":{}|<>_-+=\\[]/~;';
+            if(![...form.password].some((char)=> 
+              specialCharacters.includes(char)
+            )){
+              setError("Atleast a special Characters")
+              return ;
+            }
+            if(form.password !== form.confirmPassword){
+              setError("password is not match")
+              return;
+            }
 
-    if (
-      !/[A-Z]/.test(form.password) ||
-      !/[a-z]/.test(form.password) ||
-      !/[0-9]/.test(form.password) ||
-      !/[!@#$%^&*(),.?":{}|<>]/.test(form.password)
-    ) {
-      return "Password must contain uppercase, lowercase, number and special character";
-    }
+            //term Validation
 
-    if (form.password !== form.confirmPassword) {
-      return "Passwords do not match";
-    }
+            if(!form.terms){
+              setError("pls accept the terms and condition")
+              return ;
+            }
+            try {
+          setLoading(true);
 
-    return null;
+  const SignupDetails = {
+    name: form.name.trim(),
+    email: form.email.trim(),
+    phone: form.phone.trim(),
+    password: form.password
   };
 
-  // Step 1: Send OTP
-  const handleSendOtp = async (e) => {
-    e.preventDefault();
-    setError("");
-
-    const validationError = validateForm();
-
-    if (validationError) {
-      setError(validationError);
-      return;
+  const response1 = await fetch(
+    "http://localhost:5000/api/auth/signup",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(SignupDetails)
     }
+  );
 
-    try {
-      setLoading(true);
+  const data1 = await parseJsonResponse(response1);
 
-      const response = await fetch(
-        "http://localhost:5000/api/auth/send-otp",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            email: form.email,
-          }),
-        }
-      );
+  if (!response1.ok || !data1.success) {
+    throw new Error(data1.message || "Unable to send verification OTP");
+  }
 
-      const data = await response.json();
+  const normalizedEmail = SignupDetails.email.toLowerCase();
+  sessionStorage.setItem("rhythm-otp-email", normalizedEmail);
 
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to send OTP");
-      }
-
-      setShowModal(true);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
+  navigate("/otp", {
+    state: {
+      email: normalizedEmail
     }
-  };
+  });
 
-  // Step 2: Verify OTP
-  const handleVerifyOtp = async () => {
-    setError("");
+} catch (error) {
+  setError(error.message || "Something went wrong");
 
-    if (!/^\d{6}$/.test(otp)) {
-      setError("Enter a valid 6-digit OTP");
-      return;
-    }
-
-    try {
-      setLoading(true);
-
-      const response = await fetch(
-        "http://localhost:5000/api/auth/verify-otp",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            email: form.email,
-            otp: otp,
-          }),
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "OTP verification failed");
-      }
-
-      // Step 3: Create account after OTP verification
-      const signupResponse = await fetch(
-        "http://localhost:5000/api/auth/signup",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            name: form.name,
-            email: form.email,
-            phone: form.phone,
-            password: form.password,
-          }),
-        }
-      );
-
-      const signupData = await signupResponse.json();
-
-      if (!signupResponse.ok) {
-        throw new Error(signupData.message || "Signup failed");
-      }
-
-      setShowModal(false);
-      alert("Account created successfully!");
-      navigate("/login");
-
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
+} finally {
+  setLoading(false);
+}
+       }
   return (
-    <div className="min-h-screen bg-black text-white">
 
-      {/* Navbar */}
-      <nav className="flex items-center justify-between px-6 md:px-16 py-5 border-b border-white/10">
+    <div className="min-h-screen flex flex-col items-center justify-center py-[40px] px-[20px] max-[500px]:py-[25px] max-[500px]:px-[15px] bg-[radial-gradient(circle_at_center,#211719_0%,#0d0d0f_65%)] font-[Arial,sans-serif] text-[#e8e8eb]">
 
-        <Link to="/" className="flex items-center gap-2">
-          <Music2 className="text-red-500" size={28} />
-          <span className="text-xl font-bold tracking-wide">
-            MUSIC STORE
-          </span>
-        </Link>
+      <div className="w-full max-w-[520px] p-[40px] max-[500px]:py-[25px] max-[500px]:px-[20px] bg-[#1c1c20] rounded-[9px] text-center">
 
-        <Link
-          to="/login"
-          className="text-sm text-gray-300 hover:text-red-400 transition"
-        >
-          Already have an account?
-          <span className="text-red-500 ml-1 font-semibold">
-            Login
-          </span>
-        </Link>
+        {/* Logo */}
 
-      </nav>
+        <div className="text-[#ff5145] mb-[20px] flex justify-center">
+          <Music2 size={32} />
+        </div>
 
-      {/* Signup Section */}
-      <div className="flex items-center justify-center px-4 py-10 md:py-14">
+        {/* Heading */}
 
-        <div className="w-full max-w-5xl grid md:grid-cols-2 bg-[#2b202b] rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
+        <h1 className="text-[40px] max-[500px]:text-[30px] font-bold text-[#eeeeef] mb-[12px]">
+          Create Account
+        </h1>
 
-          {/* Left Side */}
-          <div className="hidden md:flex flex-col justify-center items-center p-10 bg-white text-black">
+        <p className="text-[#b8b8c0] text-[15px] leading-[1.6] mb-[35px]">
+          Join RhyThm and discover your musical world
+        </p>
 
-            <Music2 size={65} className="text-red-500 mb-6" />
+        <form onSubmit={handleSubmit}>
 
-            <h1 className="text-4xl font-extrabold text-center">
-              ROCK
-              <span className="text-red-500"> ON</span>
-            </h1>
+          {/* Full Name */}
 
-            <p className="text-gray-400 mt-4 text-center text-lg">
-              Unleash Your Sound
-            </p>
+          <div className="text-left mb-[18px]">
 
-            <div className="mt-10 text-center">
-              <h2 className="text-2xl font-bold">
-                Join Our Music Community
-              </h2>
+            <label className="block text-[14px] mb-[8px] text-[#dedee2]">
+              Full Name
+            </label>
 
-              <p className="text-gray-400 mt-3 leading-7">
-                Discover your favorite instruments,
-                explore new sounds and start your
-                musical journey with us.
-              </p>
-            </div>
+            <div className="flex items-center h-[48px] px-[15px] gap-[12px] bg-[#222226] rounded-[5px] border border-transparent focus-within:border-[#ff5145]">
 
-            <div className="mt-10 flex gap-4 text-red-400">
-              <Music2 size={25} />
-              <Music2 size={35} />
-              <Music2 size={25} />
+              <User className="text-[#b8b8c0] shrink-0" size={19} />
+
+              <input
+                type="text"
+                name="name"
+                value={form.name}
+                onChange={handleChange}
+                placeholder="Enter your full name"
+                required
+                className="w-full bg-transparent border-none outline-none text-white text-[15px] placeholder:text-[#888892]"
+              />
+
             </div>
 
           </div>
 
-          {/* Right Side - Form */}
-          <div className="p-6 sm:p-10 md:p-12 bg-[#171717]">
+          {/* Email */}
 
-            <div className="mb-8">
-              <h2 className="text-3xl font-bold">
-                Create Account
-              </h2>
+          <div className="text-left mb-[18px]">
 
-              <p className="text-gray-400 mt-2">
-                Sign up and start your musical journey.
-              </p>
+            <label className="block text-[14px] mb-[8px] text-[#dedee2]">
+              Email Address
+            </label>
+
+            <div className="flex items-center h-[48px] px-[15px] gap-[12px] bg-[#222226] rounded-[5px] border border-transparent focus-within:border-[#ff5145]">
+
+              <Mail className="text-[#b8b8c0] shrink-0" size={19} />
+
+              <input
+                type="email"
+                name="email"
+                value={form.email}
+                onChange={handleChange}
+                placeholder="Enter your email"
+                required
+                className="w-full bg-transparent border-none outline-none text-white text-[15px] placeholder:text-[#888892]"
+              />
+
             </div>
 
-            <form onSubmit={handleSendOtp} className="space-y-5">
+          </div>
 
-              {/* Name */}
-              <div>
-                <label className="block text-sm mb-2 text-gray-300">
-                  Full Name
-                </label>
+          {/* Phone */}
 
-                <div className="flex items-center bg-[#211820] border border-white/10 rounded-xl px-4 focus-within:border-red-500 transition">
-                  <User size={19} className="text-red-400" />
+          <div className="text-left mb-[18px]">
 
-                  <input
-                    type="text"
-                    name="name"
-                    placeholder="Enter your name"
-                    value={form.name}
-                    onChange={handleChange}
-                    className="w-full bg-transparent p-3 outline-none text-white placeholder-gray-500"
-                  />
-                </div>
-              </div>
+            <label className="block text-[14px] mb-[8px] text-[#dedee2]">
+              Phone Number
+            </label>
 
-              {/* Email */}
-              <div>
-                <label className="block text-sm mb-2 text-gray-300">
-                  Email Address
-                </label>
+            <div className="flex items-center h-[48px] px-[15px] gap-[12px] bg-[#222226] rounded-[5px] border border-transparent focus-within:border-[#ff5145]">
 
-                <div className="flex items-center bg-[#211820] border border-white/10 rounded-xl px-4 focus-within:border-red-500 transition">
-                  <Mail size={19} className="text-red-400" />
+              <Phone className="text-[#b8b8c0] shrink-0" size={19} />
 
-                  <input
-                    type="email"
-                    name="email"
-                    placeholder="Enter your email"
-                    value={form.email}
-                    onChange={handleChange}
-                    className="w-full bg-transparent p-3 outline-none text-white placeholder-gray-500"
-                  />
-                </div>
-              </div>
+              <input
+                type="tel"
+                name="phone"
+                value={form.phone}
+                onChange={handleChange}
+                placeholder="Enter your phone number"
+                required
+                className="w-full bg-transparent border-none outline-none text-white text-[15px] placeholder:text-[#888892]"
+              />
 
-              {/* Phone */}
-              <div>
-                <label className="block text-sm mb-2 text-gray-300">
-                  Phone Number
-                </label>
+            </div>
 
-                <div className="flex items-center bg-[#211820] border border-white/10 rounded-xl px-4 focus-within:border-red-500 transition">
-                  <Phone size={19} className="text-red-400" />
+          </div>
 
-                  <input
-                    type="tel"
-                    name="phone"
-                    placeholder="Enter 10-digit number"
-                    value={form.phone}
-                    onChange={handleChange}
-                    maxLength={10}
-                    className="w-full bg-transparent p-3 outline-none text-white placeholder-gray-500"
-                  />
-                </div>
-              </div>
+          {/* Password */}
 
-              {/* Password */}
-              <div>
-                <label className="block text-sm mb-2 text-gray-300">
-                  Password
-                </label>
+          <div className="text-left mb-[18px]">
 
-                <div className="flex items-center bg-[#211820] border border-white/10 rounded-xl px-4 focus-within:border-red-500 transition">
-                  <LockKeyhole size={19} className="text-red-400" />
+            <label className="block text-[14px] mb-[8px] text-[#dedee2]">
+              Password
+            </label>
 
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    name="password"
-                    placeholder="Create password"
-                    value={form.password}
-                    onChange={handleChange}
-                    className="w-full bg-transparent p-3 outline-none text-white placeholder-gray-500"
-                  />
+            <div className="flex items-center h-[48px] px-[15px] gap-[12px] bg-[#222226] rounded-[5px] border border-transparent focus-within:border-[#ff5145]">
 
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="text-gray-400 hover:text-red-400"
-                  >
-                    {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
-                  </button>
-                </div>
-              </div>
+              <LockKeyhole className="text-[#b8b8c0] shrink-0" size={19} />
 
-              {/* Confirm Password */}
-              <div>
-                <label className="block text-sm mb-2 text-gray-300">
-                  Confirm Password
-                </label>
+              <input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                value={form.password}
+                onChange={handleChange}
+                placeholder="Create a password"
+                required
+                className="w-full bg-transparent border-none outline-none text-white text-[15px] placeholder:text-[#888892]"
+              />
 
-                <div className="flex items-center bg-[#211820] border border-white/10 rounded-xl px-4 focus-within:border-red-500 transition">
-                  <LockKeyhole size={19} className="text-red-400" />
-
-                  <input
-                    type={showConfirmPassword ? "text" : "password"}
-                    name="confirmPassword"
-                    placeholder="Confirm your password"
-                    value={form.confirmPassword}
-                    onChange={handleChange}
-                    className="w-full bg-transparent p-3 outline-none text-white placeholder-gray-500"
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setShowConfirmPassword(!showConfirmPassword)
-                    }
-                    className="text-gray-400 hover:text-red-400"
-                  >
-                    {showConfirmPassword ? (
-                      <EyeOff size={19} />
-                    ) : (
-                      <Eye size={19} />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Error */}
-              {error && !showModal && (
-                <p className="text-red-400 text-sm">
-                  {error}
-                </p>
-              )}
-
-              {/* Submit */}
               <button
-                type="submit"
-                disabled={loading}
-                className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-red-600/20 transition duration-300"
+                type="button"
+                className="flex items-center bg-transparent border-none text-[#b8b8c0] cursor-pointer transition-colors duration-200 ease-in-out hover:text-[#ffffff]"
+                onClick={() => setShowPassword(!showPassword)}
               >
-                {loading ? "Please wait..." : "Send OTP"}
-                {!loading && <ArrowRight size={19} />}
+
+                {showPassword ? (
+                  <EyeOff size={19} />
+                ) : (
+                  <Eye size={19} />
+                )}
+
               </button>
 
-            </form>
-
-            <p className="text-center text-gray-400 text-sm mt-7">
-              Already have an account?
-              <Link
-                to="/login"
-                className="text-red-400 hover:text-red-300 ml-1 font-semibold"
-              >
-                Sign In
-              </Link>
-            </p>
-
-          </div>
-        </div>
-      </div>
-
-      {/* OTP Modal */}
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm px-4">
-
-          <div className="relative w-full max-w-md bg-[#2b202b] border border-red-500/30 rounded-2xl p-7 shadow-2xl shadow-red-500/10">
-
-            <button
-              type="button"
-              onClick={() => {
-                setShowModal(false);
-                setError("");
-              }}
-              className="absolute right-5 top-5 text-gray-400 hover:text-white"
-            >
-              <X size={22} />
-            </button>
-
-            <div className="flex justify-center mb-5">
-              <div className="p-4 rounded-full bg-red-500/10">
-                <ShieldCheck size={35} className="text-red-500" />
-              </div>
             </div>
 
-            <h2 className="text-2xl font-bold text-center">
-              Verify Your Email
-            </h2>
+          </div>
 
-            <p className="text-gray-400 text-sm text-center mt-3">
-              Enter the 6-digit OTP sent to
-              <span className="block text-red-400 mt-1">
-                {form.email}
-              </span>
-            </p>
+          {/* Confirm Password */}
 
-            <input
-              type="text"
-              maxLength={6}
-              inputMode="numeric"
-              placeholder="Enter OTP"
-              value={otp}
-              onChange={(e) =>
-                setOtp(e.target.value.replace(/\D/g, ""))
-              }
-              className="w-full mt-7 bg-[#211820] border border-white/10 focus:border-red-500 rounded-xl p-4 text-center text-2xl tracking-[12px] outline-none text-white"
-            />
+          <div className="text-left mb-[18px]">
 
-            {error && (
-              <p className="text-red-400 text-sm mt-3 text-center">
-                {error}
-              </p>
-            )}
+            <label className="block text-[14px] mb-[8px] text-[#dedee2]">
+              Confirm Password
+            </label>
 
-            <button
-              type="button"
-              onClick={handleVerifyOtp}
-              disabled={loading}
-              className="w-full mt-6 bg-red-600 hover:bg-red-700 disabled:opacity-50 py-3.5 rounded-xl font-semibold transition"
-            >
-              {loading ? "Verifying..." : "Verify & Create Account"}
-            </button>
+            <div className="flex items-center h-[48px] px-[15px] gap-[12px] bg-[#222226] rounded-[5px] border border-transparent focus-within:border-[#ff5145]">
 
-            <p className="text-center text-gray-500 text-xs mt-5">
-              Please check your email for the verification code.
-            </p>
+              <LockKeyhole className="text-[#b8b8c0] shrink-0" size={19} />
+
+              <input
+                type={showConfirmPassword ? "text" : "password"}
+                name="confirmPassword"
+                value={form.confirmPassword}
+                onChange={handleChange}
+                placeholder="Confirm your password"
+                required
+                className="w-full bg-transparent border-none outline-none text-white text-[15px] placeholder:text-[#888892]"
+              />
+
+              <button
+                type="button"
+                className="flex items-center bg-transparent border-none text-[#b8b8c0] cursor-pointer transition-colors duration-200 ease-in-out hover:text-[#ffffff]"
+                onClick={() =>
+                  setShowConfirmPassword(!showConfirmPassword)
+                }
+              >
+
+                {showConfirmPassword ? (
+                  <EyeOff size={19} />
+                ) : (
+                  <Eye size={19} />
+                )}
+
+              </button>
+
+            </div>
 
           </div>
-        </div>
-      )}
+
+          {/* Terms and Conditions */}
+
+          <div className="flex items-center gap-[10px] my-[20px] text-[13px] text-[#b8b8c0]">
+
+            <input
+              type="checkbox"
+              name="terms"
+              id="terms"
+              checked={form.terms}
+              onChange={handleChange}
+              className="w-[16px] h-[16px] accent-[#ff5145] cursor-pointer"
+            />
+
+            <label htmlFor="terms" className="cursor-pointer">
+              I agree to the Terms and Conditions
+            </label>
+
+          </div>
+
+          {/* Error Message */}
+
+          {error && (
+            <p className="text-[#ff5145] text-[13px] mb-[15px]">
+              {error}
+            </p>
+          )}
+
+          {/* Signup Button */}
+
+          <button
+            type="submit"
+            className="w-full h-[55px] flex justify-center items-center gap-[10px] bg-[#ff5145] text-[#111] border-none rounded-[5px] text-[18px] font-bold cursor-pointer transition-all duration-300 hover:bg-[#ff695e] hover:-translate-y-[2px] disabled:opacity-60 disabled:cursor-not-allowed"
+            disabled={loading}
+          >
+
+            {loading ? "Sending OTP..." : "Create Account"}
+
+            {!loading && <ArrowRight size={19} />}
+
+          </button>
+
+        </form>
+
+        {/* Login Navigation */}
+
+        <p className="mt-[28px] text-[13px] text-[#b8b8c0]">
+
+          Already have an account?
+
+          <Link
+            to="/login"
+            className="text-[#ffffff] no-underline ml-[8px] font-bold hover:text-[#ff5145]"
+          >
+            Login
+          </Link>
+
+        </p>
+
+      </div>
 
     </div>
+
   );
+
 }
 
 export default Signup;
