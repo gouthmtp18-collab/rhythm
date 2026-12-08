@@ -108,6 +108,13 @@ const orderSchema = new mongoose.Schema(
       default: 0,
     },
 
+    couponCode: {
+      type: String,
+      default: "",
+      trim: true,
+      uppercase: true,
+    },
+
     totalAmount: {
       type: Number,
       required: true,
@@ -159,6 +166,11 @@ const orderSchema = new mongoose.Schema(
     },
 
     razorpayPaymentId: {
+      type: String,
+      default: null,
+    },
+
+    razorpaySignature: {
       type: String,
       default: null,
     },
