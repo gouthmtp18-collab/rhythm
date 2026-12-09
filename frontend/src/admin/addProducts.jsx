@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { parseJsonResponse } from "../context/apiHelper";
+import { useToast } from "../context/toastContext";
 
 import {
   ArrowLeft,
@@ -12,6 +13,7 @@ import {
 
 function AddProducts() {
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   const [form, setForm] = useState({
     name: "",
@@ -140,6 +142,11 @@ function AddProducts() {
       }
 
       setSuccess("Product added successfully!");
+      showToast({
+        type: "success",
+        title: "Product Added",
+        message: `"${form.name}" added to catalog.`,
+      });
 
       setForm({
         name: "",
@@ -157,6 +164,11 @@ function AddProducts() {
       e.target.reset();
     } catch (error) {
       setError(error.message);
+      showToast({
+        type: "error",
+        title: "Add Product Failed",
+        message: error.message || "Unable to add product",
+      });
     } finally {
       setLoading(false);
     }

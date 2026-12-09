@@ -24,6 +24,7 @@ import {
   parseJsonResponse,
 } from "../context/apiHelper";
 import { useModal } from "../context/modalContext";
+import { useToast } from "../context/toastContext";
 import { useDebounce } from "../hooks/useDebounce";
 
 const API_URL = "http://localhost:5000/api";
@@ -52,6 +53,7 @@ const ACTIVE_RETURN_STATUSES = [
 function MyOrders() {
   const navigate = useNavigate();
   const { showAlert } = useModal();
+  const { showToast } = useToast();
 
   const [orders, setOrders] = useState([]);
   const [myReturns, setMyReturns] = useState([]);
@@ -179,6 +181,11 @@ function MyOrders() {
         "user",
         navigate
       );
+      showToast({
+        type: "success",
+        title: "Invoice Downloaded",
+        message: `Downloaded invoice for #${order.orderId || targetId}.`,
+      });
     } catch (err) {
       showAlert({
         type: "error",
@@ -226,9 +233,19 @@ function MyOrders() {
       setCancelModalOrder(null);
       setCancelReason("");
       setCancelComments("");
+      showToast({
+        type: "success",
+        title: "Order Cancelled",
+        message: `Order #${cancelModalOrder.orderId || cancelModalOrder._id} has been cancelled.`,
+      });
       await fetchOrders();
     } catch (err) {
       setActionError(err.message || "Something went wrong");
+      showToast({
+        type: "error",
+        title: "Cancellation Failed",
+        message: err.message || "Unable to cancel order",
+      });
     } finally {
       setSubmittingAction(false);
     }

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { parseJsonResponse } from "../context/apiHelper";
+import { useToast } from "../context/toastContext";
 
 import {
   Music2,
@@ -13,6 +14,7 @@ import {
 
 function ResetPassword() {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const [searchParams] = useSearchParams();
 
   // Get token and email from the reset link
@@ -70,10 +72,20 @@ function ResetPassword() {
 
       if (!response.ok) {
         setMessage(data.message || "Unable to reset password.");
+        showToast({
+          type: "error",
+          title: "Reset Failed",
+          message: data.message || "Unable to reset password.",
+        });
         return;
       }
 
       setMessage("Password reset successfully!");
+      showToast({
+        type: "success",
+        title: "Password Updated",
+        message: "Password reset successfully! Redirecting to login...",
+      });
 
       setTimeout(() => {
         navigate("/login");

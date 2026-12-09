@@ -3,9 +3,11 @@ import React, { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Music2, Mail, LockKeyhole, Eye, EyeOff } from "lucide-react";
 import { parseJsonResponse } from "../context/apiHelper";
+import { useToast } from "../context/toastContext";
 
 function AdminLogin() {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const [searchParams] = useSearchParams();
   const sessionExpired = searchParams.get("expired") === "1";
 
@@ -42,11 +44,21 @@ function AdminLogin() {
 
       if (!response.ok) {
         setError(data.message || "Invalid admin credentials");
+        showToast({
+          type: "error",
+          title: "Admin Login Failed",
+          message: data.message || "Invalid admin credentials",
+        });
         return;
       }
 
       if (data.admin?.role !== "admin") {
         setError("Only administrators can access this page");
+        showToast({
+          type: "error",
+          title: "Access Denied",
+          message: "Only administrators can access this page",
+        });
         return;
       }
 
@@ -56,6 +68,11 @@ function AdminLogin() {
         JSON.stringify(data.admin)
       );
 
+      showToast({
+        type: "success",
+        title: "Admin Signed In",
+        message: `Welcome back, ${data.admin?.name || "Admin"}!`,
+      });
       navigate("/admin/dashboard");
     } catch (error) {
       console.error("Admin login error:", error);

@@ -9,12 +9,14 @@ import {
   FileDown,
 } from "lucide-react";
 import { downloadPdfBlob } from "../context/apiHelper";
+import { useToast } from "../context/toastContext";
 
 const API_URL = "http://localhost:5000/api";
 
 function OrderSuccess() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const [downloading, setDownloading] = useState(false);
   const [invoiceError, setInvoiceError] = useState("");
 
@@ -45,8 +47,18 @@ function OrderSuccess() {
         "user",
         navigate
       );
+      showToast({
+        type: "success",
+        title: "Invoice Downloaded",
+        message: `Downloaded invoice-${orderId}.pdf`,
+      });
     } catch (err) {
       setInvoiceError(err.message || "Unable to download invoice");
+      showToast({
+        type: "error",
+        title: "Invoice Error",
+        message: err.message || "Unable to download invoice",
+      });
     } finally {
       setDownloading(false);
     }

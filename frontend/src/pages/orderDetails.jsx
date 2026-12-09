@@ -23,6 +23,7 @@ import {
   parseJsonResponse,
 } from "../context/apiHelper";
 import { useModal } from "../context/modalContext";
+import { useToast } from "../context/toastContext";
 
 const API_URL = "http://localhost:5000/api";
 
@@ -58,6 +59,7 @@ function OrderDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { showAlert } = useModal();
+  const { showToast } = useToast();
 
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -182,6 +184,11 @@ function OrderDetails() {
         "user",
         navigate
       );
+      showToast({
+        type: "success",
+        title: "Invoice Downloaded",
+        message: `Downloaded invoice for #${order.orderId || order._id}.`,
+      });
     } catch (err) {
       showAlert({
         type: "error",
@@ -226,9 +233,19 @@ function OrderDetails() {
       setCancelModalOpen(false);
       setCancelReason("");
       setCancelComments("");
+      showToast({
+        type: "success",
+        title: "Order Cancelled",
+        message: `Order #${order.orderId || order._id} has been cancelled.`,
+      });
       await fetchOrder();
     } catch (err) {
       setCancelError(err.message || "Failed to cancel order");
+      showToast({
+        type: "error",
+        title: "Cancellation Failed",
+        message: err.message || "Failed to cancel order",
+      });
     } finally {
       setCancelling(false);
     }

@@ -2,7 +2,9 @@
 const bcrypt = require("bcrypt");
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
+const { OAuth2Client } = require("google-auth-library");
 const User = require("../models/User");
+const Otp = require("../models/Otp");
 const transporter = require("../config/email");
 const { sendOtp } = require("./otpController");
 
@@ -88,6 +90,13 @@ const login = async (req, res) => {
       return res.status(401).json({
         success: false,
         message: "Invalid email or password"
+      });
+    }
+
+    if (!user.password) {
+      return res.status(400).json({
+        success: false,
+        message: "This account uses Google Sign-In. Please continue with Google."
       });
     }
 
@@ -439,14 +448,24 @@ const updateProfile = async (req, res) => {
 
     // Update phone number
     if (phone !== undefined) {
-      if (typeof phone !== "string" || !phone.trim()) {
+      if (typeof phone !== "string") {
         return res.status(400).json({
           success: false,
           message: "Invalid phone number",
         });
       }
 
-      user.phone = phone.trim();
+      const trimmedPhone = phone.trim();
+      if (!trimmedPhone && user.authProvider === "google") {
+        user.phone = "";
+      } else if (!trimmedPhone) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid phone number",
+        });
+      } else {
+        user.phone = trimmedPhone;
+      }
     }
 
     // Update profile photo if provided
@@ -520,12 +539,159 @@ const updateProfile = async (req, res) => {
 };
 
 
+// GOOGLE AUTH CONFIG & SIGN-IN / SIGN-UP API
+
+const getGoogleAuthConfig = async (req, res) => {
+  const clientId =
+    process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || "";
+
+  return res.status(200).json({
+    success: true,
+    configured: Boolean(clientId),
+    clientId,
+  });
+};
+
+const googleAuth = async (req, res) => {
+  try {
+    const clientId =
+      process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || "";
+
+    if (!clientId) {
+      return res.status(503).json({
+        success: false,
+        message:
+          "Google authentication is not configured on the server (GOOGLE_CLIENT_ID missing in backend/.env).",
+      });
+    }
+
+    const { credential } = req.body || {};
+    if (typeof credential !== "string" || !credential.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Google credential token is required",
+      });
+    }
+
+    if (!process.env.JWT_SECRET) {
+      console.error("JWT_SECRET is missing from backend environment");
+      return res.status(500).json({
+        success: false,
+        message: "Server authentication configuration error",
+      });
+    }
+
+    const googleClient = new OAuth2Client(clientId);
+    let payload = null;
+    try {
+      const ticket = await googleClient.verifyIdToken({
+        idToken: credential.trim(),
+        audience: clientId,
+      });
+      payload = ticket.getPayload();
+    } catch (verifyErr) {
+      console.error("Google token verification failed:", verifyErr.message);
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired Google credential",
+      });
+    }
+
+    if (!payload || !payload.email || !payload.email_verified || !payload.sub) {
+      return res.status(400).json({
+        success: false,
+        message: "Google account email must be verified",
+      });
+    }
+
+    const normalizedEmail = payload.email.trim().toLowerCase();
+    const googleName =
+      typeof payload.name === "string" && payload.name.trim()
+        ? payload.name.trim()
+        : normalizedEmail.split("@")[0];
+    const googlePicture =
+      typeof payload.picture === "string" ? payload.picture.trim() : "";
+
+    let user = await User.findOne({
+      $or: [{ googleId: payload.sub }, { email: normalizedEmail }],
+    });
+
+    if (user) {
+      let dirty = false;
+      if (!user.googleId) {
+        user.googleId = payload.sub;
+        dirty = true;
+      }
+      if (!user.isVerified) {
+        user.isVerified = true;
+        dirty = true;
+      }
+      if (!user.profileImage && googlePicture) {
+        user.profileImage = googlePicture;
+        dirty = true;
+      }
+      if (dirty) {
+        await user.save();
+      }
+    } else {
+      user = await User.create({
+        name: googleName,
+        email: normalizedEmail,
+        phone: "",
+        password: null,
+        googleId: payload.sub,
+        authProvider: "google",
+        profileImage: googlePicture,
+        isVerified: true,
+        role: "user",
+      });
+    }
+
+    await Otp.deleteMany({ email: normalizedEmail }).catch(() => {});
+
+    const token = jwt.sign(
+      {
+        id: user._id,
+        email: user.email,
+        role: user.role,
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "1d",
+      }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Signed in with Google successfully",
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone || "",
+        role: user.role,
+        profileImage: user.profileImage || "",
+      },
+    });
+  } catch (error) {
+    console.error("Google Auth Error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Server error during Google authentication",
+    });
+  }
+};
+
+
 // EXPORT CONTROLLERS
 
 
 module.exports = {
   signup,
   login,
+  googleAuth,
+  getGoogleAuthConfig,
   forgotPassword,
   resetPassword,
   updateProfile,

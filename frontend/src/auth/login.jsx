@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { parseJsonResponse } from "../context/apiHelper";
+import { useToast } from "../context/toastContext";
+import GoogleAuthButton from "../components/GoogleAuthButton";
 
 import {
   Music2,
@@ -15,6 +17,7 @@ import {
 function Login() {
 
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const [searchParams] = useSearchParams();
   const sessionExpired = searchParams.get("expired") === "1";
 
@@ -101,8 +104,11 @@ if (response.ok && data.success) {
   }
 
   setSuccess("Login successful!");
-
-  console.log("Logged in user:", data.user);
+  showToast({
+    type: "success",
+    title: "Welcome Back",
+    message: `Signed in as ${data.user?.name || form.email.trim()}.`,
+  });
 
   // Navigate to home and replace login history
   navigate("/home", { replace: true });
@@ -110,6 +116,11 @@ if (response.ok && data.success) {
 } else {
 
   setError(data.message || "Login failed");
+  showToast({
+    type: "error",
+    title: "Login Failed",
+    message: data.message || "Login failed",
+  });
 
 }
 
@@ -280,6 +291,8 @@ if (response.ok && data.success) {
           </button>
 
         </form>
+
+        <GoogleAuthButton mode="signin" />
 
         {/* Signup Navigation */}
 

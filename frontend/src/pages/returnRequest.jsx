@@ -11,6 +11,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { parseJsonResponse } from "../context/apiHelper";
+import { useToast } from "../context/toastContext";
 
 const API_URL = "http://localhost:5000/api";
 
@@ -40,6 +41,7 @@ function ReturnRequest() {
   const { orderId } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   const initialProductId = searchParams.get("productId") || "";
 
@@ -262,9 +264,19 @@ function ReturnRequest() {
         throw new Error(data.message || "Failed to submit return request");
       }
 
+      showToast({
+        type: "success",
+        title: "Return Submitted",
+        message: `Return request ${data.returnRequest.returnId} created.`,
+      });
       navigate(`/returns/${data.returnRequest.returnId}`, { replace: true });
     } catch (err) {
       setFormError(err.message || "Unable to submit return request");
+      showToast({
+        type: "error",
+        title: "Return Error",
+        message: err.message || "Unable to submit return request",
+      });
     } finally {
       setSubmitting(false);
     }

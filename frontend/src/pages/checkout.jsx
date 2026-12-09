@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { useCart } from "../context/cartContext";
+import { useToast } from "../context/toastContext";
 import { authorizedFetch, parseJsonResponse } from "../context/apiHelper";
 
 const API_URL = "http://localhost:5000/api";
@@ -48,6 +49,7 @@ const loadRazorpayScript = () =>
 function Checkout() {
   const navigate = useNavigate();
   const { cartItems = [], clearCart } = useCart();
+  const { showToast } = useToast();
 
   const [step, setStep] = useState(1);
   const [paymentMethod, setPaymentMethod] = useState("cod");
@@ -149,15 +151,24 @@ function Checkout() {
       setCouponInput(data.coupon.code);
       setAppliedCoupon(data.coupon);
       setDiscountAmount(Number(data.discountAmount || 0));
-      setCouponMessage(
-        `${data.coupon.code} applied! You save ₹${Number(
-          data.discountAmount || 0
-        ).toLocaleString("en-IN")}.`
-      );
+      const msg = `${data.coupon.code} applied! You save ₹${Number(
+        data.discountAmount || 0
+      ).toLocaleString("en-IN")}.`;
+      setCouponMessage(msg);
+      showToast({
+        type: "success",
+        title: "Coupon Applied",
+        message: msg,
+      });
     } catch (err) {
       setAppliedCoupon(null);
       setDiscountAmount(0);
       setCouponError(err.message || "Unable to apply coupon");
+      showToast({
+        type: "error",
+        title: "Invalid Coupon",
+        message: err.message || "Unable to apply coupon",
+      });
     } finally {
       setApplyingCoupon(false);
     }
@@ -169,6 +180,11 @@ function Checkout() {
     setCouponInput("");
     setCouponMessage("");
     setCouponError("");
+    showToast({
+      type: "info",
+      title: "Coupon Removed",
+      message: "Promo coupon removed from order.",
+    });
   };
 
   // ADDRESS CHANGE
@@ -195,6 +211,11 @@ function Checkout() {
 
   const finalizeOrderSuccess = (createdOrder, methodLabel) => {
     clearCart();
+    showToast({
+      type: "success",
+      title: "Order Confirmed",
+      message: `Order #${createdOrder.orderId || ""} placed successfully!`,
+    });
     navigate("/order-success", {
       replace: true,
       state: {
@@ -394,11 +415,14 @@ function Checkout() {
       finalizeOrderSuccess(createdOrder, "COD");
     } catch (error) {
       console.error("Place order error:", error);
-
-      setMessage(
-        error.message ||
-          "Unable to place your order. Please try again."
-      );
+      const errMsg =
+        error.message || "Unable to place your order. Please try again.";
+      setMessage(errMsg);
+      showToast({
+        type: "error",
+        title: "Checkout Error",
+        message: errMsg,
+      });
     } finally {
       setIsPlacingOrder(false);
     }

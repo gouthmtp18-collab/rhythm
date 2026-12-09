@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { parseJsonResponse } from "../context/apiHelper";
 import { useModal } from "../context/modalContext";
+import { useToast } from "../context/toastContext";
 
 const API_URL = "http://localhost:5000/api";
 
@@ -40,6 +41,7 @@ function ReturnDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { showAlert, showConfirm } = useModal();
+  const { showToast } = useToast();
 
   const [returnReq, setReturnReq] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -119,6 +121,11 @@ function ReturnDetails() {
       }
 
       setReturnReq(data.returnRequest);
+      showToast({
+        type: "info",
+        title: "Return Cancelled",
+        message: `Return request ${data.returnRequest?.returnId || ""} cancelled.`,
+      });
     } catch (err) {
       showAlert({
         type: "error",

@@ -7,15 +7,18 @@ import App from "./App";
 import { CartProvider } from "./context/cartContext";
 import { WishlistProvider } from "./context/wishlistContext";
 import { ModalProvider } from "./context/modalContext";
+import { ToastProvider } from "./context/toastContext";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <ModalProvider>
-      <CartProvider>
-        <WishlistProvider>
-          <App />
-        </WishlistProvider>
-      </CartProvider>
-    </ModalProvider>
+    <ToastProvider>
+      <ModalProvider>
+        <CartProvider>
+          <WishlistProvider>
+            <App />
+          </WishlistProvider>
+        </CartProvider>
+      </ModalProvider>
+    </ToastProvider>
   </React.StrictMode>
 );

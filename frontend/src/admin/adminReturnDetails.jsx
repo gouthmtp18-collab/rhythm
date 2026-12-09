@@ -12,6 +12,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { parseJsonResponse } from "../context/apiHelper";
+import { useToast } from "../context/toastContext";
 
 const API_URL = "http://localhost:5000/api/returns";
 
@@ -30,6 +31,7 @@ const RETURN_STEPS = [
 function AdminReturnDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   const [returnReq, setReturnReq] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -130,9 +132,20 @@ function AdminReturnDetails() {
       }
 
       setReturnReq(data.returnRequest);
-      setActionMessage(data.message || successText);
+      const msg = data.message || successText;
+      setActionMessage(msg);
+      showToast({
+        type: "success",
+        title: "Return Updated",
+        message: msg,
+      });
     } catch (err) {
       setActionError(err.message || "Action failed");
+      showToast({
+        type: "error",
+        title: "Update Failed",
+        message: err.message || "Action failed",
+      });
     } finally {
       setSubmitting(false);
     }

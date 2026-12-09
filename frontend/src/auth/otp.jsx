@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import { parseJsonResponse } from "../context/apiHelper";
+import { useToast } from "../context/toastContext";
 
 import { Music2, Mail, ArrowRight } from "lucide-react";
 
@@ -9,6 +10,7 @@ function OTP() {
 
   const location = useLocation();
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   const email =
     location.state?.email ||
@@ -153,6 +155,11 @@ function OTP() {
       sessionStorage.removeItem("rhythm-otp-email");
 
       setSuccess(data.message || "Email verified successfully!");
+      showToast({
+        type: "success",
+        title: "Email Verified",
+        message: data.message || "Account created successfully!",
+      });
 
       // Navigate to Home if logged in, otherwise Login
       navigate(data.token ? "/home" : "/login", { replace: true });
@@ -162,6 +169,11 @@ function OTP() {
       console.error("OTP Verification Error:", error);
 
       setError(error.message || "Unable to verify OTP.");
+      showToast({
+        type: "error",
+        title: "Verification Failed",
+        message: error.message || "Unable to verify OTP.",
+      });
 
     } finally {
 
@@ -206,6 +218,11 @@ function OTP() {
       setTimer(60);
 
       setSuccess(data.message || "A new OTP has been sent.");
+      showToast({
+        type: "info",
+        title: "OTP Resent",
+        message: data.message || "A new verification code has been sent.",
+      });
 
       inputRefs.current[0]?.focus();
 

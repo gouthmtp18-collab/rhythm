@@ -12,6 +12,7 @@ import {
 
 import { useCart } from "../context/cartContext";
 import { useWishlist } from "../context/wishlistContext";
+import { useToast } from "../context/toastContext";
 import { parseJsonResponse } from "../context/apiHelper";
 import { useDebounce } from "../hooks/useDebounce";
 
@@ -23,6 +24,7 @@ function Products() {
   const { addToCart } = useCart();
   const { wishlistIds, mutatingIds: wishlistLoading, toggleWishlistItem } =
     useWishlist();
+  const { showToast } = useToast();
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -151,6 +153,12 @@ function Products() {
 
   const handleAddToCart = (product) => {
     addToCart(product);
+
+    showToast({
+      type: "success",
+      title: "Added to Cart",
+      message: `${product.name} added to your cart.`,
+    });
 
     setMessage(`${product.name} added to cart`);
 

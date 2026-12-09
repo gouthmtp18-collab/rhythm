@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { parseJsonResponse } from "../context/apiHelper";
+import { useToast } from "../context/toastContext";
+import GoogleAuthButton from "../components/GoogleAuthButton";
 
 import {
   Music2,
@@ -17,6 +19,7 @@ import {
 function Signup() {
 
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   const [form, setForm] = useState({
     name: "",
@@ -138,6 +141,12 @@ function Signup() {
   const normalizedEmail = SignupDetails.email.toLowerCase();
   sessionStorage.setItem("rhythm-otp-email", normalizedEmail);
 
+  showToast({
+    type: "success",
+    title: "OTP Sent",
+    message: `Verification code sent to ${normalizedEmail}.`,
+  });
+
   navigate("/otp", {
     state: {
       email: normalizedEmail
@@ -146,6 +155,11 @@ function Signup() {
 
 } catch (error) {
   setError(error.message || "Something went wrong");
+  showToast({
+    type: "error",
+    title: "Signup Error",
+    message: error.message || "Something went wrong",
+  });
 
 } finally {
   setLoading(false);
@@ -377,6 +391,8 @@ function Signup() {
           </button>
 
         </form>
+
+        <GoogleAuthButton mode="signup" />
 
         {/* Login Navigation */}
 

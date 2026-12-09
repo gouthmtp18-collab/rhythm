@@ -19,6 +19,7 @@ import {
 
 import { useCart } from "../context/cartContext";
 import { useWishlist } from "../context/wishlistContext";
+import { useToast } from "../context/toastContext";
 import { parseJsonResponse } from "../context/apiHelper";
 
 function ProductDetails() {
@@ -28,6 +29,7 @@ const location = useLocation();
 
   const { addToCart } = useCart();
   const { isInWishlist, mutatingIds, toggleWishlistItem } = useWishlist();
+  const { showToast } = useToast();
 
   const stateProduct = location.state?.product;
   const matchedStateProduct =
@@ -109,6 +111,11 @@ const location = useLocation();
 
   const handleAddToCart = () => {
     if (!product || Number(product.stock) <= 0) {
+      showToast({
+        type: "error",
+        title: "Out of Stock",
+        message: "This product is currently out of stock.",
+      });
       return;
     }
 
@@ -116,6 +123,12 @@ const location = useLocation();
     for (let i = 0; i < quantity; i++) {
       addToCart(product);
     }
+
+    showToast({
+      type: "success",
+      title: "Added to Cart",
+      message: `${quantity} × ${product.name} added to your cart.`,
+    });
 
     navigate("/cart");
   };

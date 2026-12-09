@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { authorizedFetch, parseJsonResponse } from "../context/apiHelper";
 import { useModal } from "../context/modalContext";
+import { useToast } from "../context/toastContext";
 import { useDebounce } from "../hooks/useDebounce";
 
 import {
@@ -21,6 +22,7 @@ const API_URL = "http://localhost:5000/api/admin/users";
 function UserManagement() {
   const navigate = useNavigate();
   const { showConfirm } = useModal();
+  const { showToast } = useToast();
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 350);
@@ -151,12 +153,22 @@ function UserManagement() {
 
       setShowForm(false);
       setEditingUser(null);
+      showToast({
+        type: "success",
+        title: "Customer Updated",
+        message: `Updated ${form.name.trim()}.`,
+      });
 
       await fetchUsers();
 
     } catch (err) {
       console.error("Update Customer Error:", err);
       setError(err.message);
+      showToast({
+        type: "error",
+        title: "Update Failed",
+        message: err.message || "Failed to update customer",
+      });
 
     } finally {
       setSaving(false);
@@ -195,11 +207,21 @@ function UserManagement() {
         );
       }
 
+      showToast({
+        type: "info",
+        title: "Customer Deleted",
+        message: "Customer account removed.",
+      });
       await fetchUsers();
 
     } catch (err) {
       console.error("Delete Customer Error:", err);
       setError(err.message);
+      showToast({
+        type: "error",
+        title: "Delete Failed",
+        message: err.message || "Unable to delete customer",
+      });
     }
   };
 

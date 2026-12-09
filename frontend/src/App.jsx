@@ -38,6 +38,7 @@ import GuestRoute from "./components/GuestRoute";
 import ScrollToTop from "./components/ScrollToTop";
 import WishlistModal from "./components/WishlistModal";
 import AppModal from "./components/AppModal";
+import ToastContainer from "./components/ToastContainer";
 
 // ADMIN PAGES
 
@@ -61,6 +62,7 @@ function App() {
       <ScrollToTop />
       <WishlistModal />
       <AppModal />
+      <ToastContainer />
       <Routes>
 
         {/* DEFAULT ROUTE */}

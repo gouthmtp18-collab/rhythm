@@ -20,6 +20,7 @@ import {
   parseJsonResponse,
 } from "../context/apiHelper";
 import { useModal } from "../context/modalContext";
+import { useToast } from "../context/toastContext";
 import { useDebounce } from "../hooks/useDebounce";
 
 const API_URL = "http://localhost:5000/api/orders";
@@ -38,6 +39,7 @@ const returnStatuses = ["Requested", "Approved", "Rejected"];
 function AdminOrders() {
   const navigate = useNavigate();
   const { showAlert } = useModal();
+  const { showToast } = useToast();
   const [orders, setOrders] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm, 350);
@@ -63,6 +65,11 @@ function AdminOrders() {
         "admin",
         navigate
       );
+      showToast({
+        type: "success",
+        title: "Invoice Downloaded",
+        message: `Downloaded invoice-${order.orderId || targetId}.pdf`,
+      });
     } catch (err) {
       showAlert({
         type: "error",
@@ -207,6 +214,11 @@ function AdminOrders() {
             }
           : previous
       );
+      showToast({
+        type: "success",
+        title: "Order Status Updated",
+        message: `Order updated to ${newStatus}.`,
+      });
     } catch (err) {
       console.error("Update status error:", err);
       showAlert({
@@ -341,6 +353,11 @@ function AdminOrders() {
       }
       setCancelRefundTxnId("");
       setCancelRefundConfirmed(false);
+      showToast({
+        type: "success",
+        title: "Refund Completed",
+        message: "Cancellation refund marked as completed.",
+      });
     } catch (err) {
       showAlert({
         type: "error",

@@ -6,6 +6,8 @@ const router = express.Router();
 const {
   signup,
   login,
+  googleAuth,
+  getGoogleAuthConfig,
   forgotPassword,
   resetPassword,
   updateProfile,
@@ -19,6 +21,10 @@ router.post("/signup", signup);
 
 // Login
 router.post("/login", login);
+
+// Google Authentication
+router.get("/google/config", getGoogleAuthConfig);
+router.post("/google", googleAuth);
 
 // Forgot Password
 router.post("/forgotpassword", forgotPassword);

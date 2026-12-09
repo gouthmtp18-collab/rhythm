@@ -5,10 +5,12 @@ import {
   useRef,
   useState,
 } from "react";
+import { useToast } from "./toastContext";
 
 const ModalContext = createContext();
 
 export function ModalProvider({ children }) {
+  const { showToast } = useToast();
   const [modal, setModal] = useState(null);
   const resolverRef = useRef(null);
 
@@ -22,24 +24,11 @@ export function ModalProvider({ children }) {
   }, []);
 
   const showAlert = useCallback(
-    ({ title = "Notice", message = "", type = "info", buttonText = "OK" }) => {
-      if (resolverRef.current) {
-        resolverRef.current(false);
-        resolverRef.current = null;
-      }
-
-      return new Promise((resolve) => {
-        resolverRef.current = resolve;
-        setModal({
-          mode: "alert",
-          type,
-          title,
-          message,
-          confirmText: buttonText,
-        });
-      });
+    ({ title = "Notice", message = "", type = "info", duration = 3500 }) => {
+      showToast({ title, message, type, duration });
+      return Promise.resolve(true);
     },
-    []
+    [showToast]
   );
 
   const showConfirm = useCallback(

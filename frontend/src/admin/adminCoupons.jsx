@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { authorizedFetch, parseJsonResponse } from "../context/apiHelper";
 import { useModal } from "../context/modalContext";
+import { useToast } from "../context/toastContext";
 import { useDebounce } from "../hooks/useDebounce";
 
 const API_URL = "http://localhost:5000/api/coupons";
@@ -18,6 +19,7 @@ const API_URL = "http://localhost:5000/api/coupons";
 function AdminCoupons() {
   const navigate = useNavigate();
   const { showConfirm } = useModal();
+  const { showToast } = useToast();
   const [coupons, setCoupons] = useState([]);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
@@ -114,6 +116,11 @@ function AdminCoupons() {
       }
 
       setSuccess(`Coupon "${data.coupon.code}" created successfully!`);
+      showToast({
+        type: "success",
+        title: "Coupon Created",
+        message: `Coupon "${data.coupon.code}" is now saved.`,
+      });
       setForm({
         code: "",
         description: "",
@@ -128,6 +135,11 @@ function AdminCoupons() {
       await fetchCoupons();
     } catch (err) {
       setError(err.message || "Unable to create coupon");
+      showToast({
+        type: "error",
+        title: "Coupon Error",
+        message: err.message || "Unable to create coupon",
+      });
     } finally {
       setSaving(false);
     }
@@ -161,8 +173,18 @@ function AdminCoupons() {
       setSuccess(
         `Coupon "${coupon.code}" ${data.coupon.isActive ? "activated" : "deactivated"}`
       );
+      showToast({
+        type: "success",
+        title: "Coupon Updated",
+        message: `Coupon "${coupon.code}" ${data.coupon.isActive ? "activated" : "deactivated"}.`,
+      });
     } catch (err) {
       setError(err.message || "Unable to update coupon");
+      showToast({
+        type: "error",
+        title: "Update Failed",
+        message: err.message || "Unable to update coupon",
+      });
     }
   };
 
@@ -195,8 +217,18 @@ function AdminCoupons() {
 
       setCoupons((prev) => prev.filter((c) => c._id !== coupon._id));
       setSuccess(`Coupon "${coupon.code}" deleted`);
+      showToast({
+        type: "info",
+        title: "Coupon Deleted",
+        message: `Coupon "${coupon.code}" removed.`,
+      });
     } catch (err) {
       setError(err.message || "Unable to delete coupon");
+      showToast({
+        type: "error",
+        title: "Delete Failed",
+        message: err.message || "Unable to delete coupon",
+      });
     }
   };
 

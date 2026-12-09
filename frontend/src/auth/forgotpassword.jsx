@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { parseJsonResponse } from "../context/apiHelper";
+import { useToast } from "../context/toastContext";
 
 import {
   Music2,
@@ -12,6 +13,7 @@ import {
 
 function ForgotPassword() {
 
+  const { showToast } = useToast();
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -45,10 +47,20 @@ function ForgotPassword() {
 
       if (!response.ok) {
         setMessage(data.message || "Something went wrong");
+        showToast({
+          type: "error",
+          title: "Reset Failed",
+          message: data.message || "Something went wrong",
+        });
         return;
       }
 
       setMessage(data.message);
+      showToast({
+        type: "success",
+        title: "Reset Link Sent",
+        message: data.message || "Check your email for the password reset link.",
+      });
 
     } catch (error) {
       console.error("Forgot Password Error:", error);

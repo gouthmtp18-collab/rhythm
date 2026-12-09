@@ -19,12 +19,24 @@ const UserSchema = new mongoose.Schema(
 
     phone: {
       type: String,
-      required: true,
+      default: "",
     },
 
     password: {
       type: String,
-      required: true,
+      default: null,
+    },
+
+    googleId: {
+      type: String,
+      default: null,
+      index: true,
+    },
+
+    authProvider: {
+      type: String,
+      enum: ["local", "google"],
+      default: "local",
     },
 
     // User profile photo URL

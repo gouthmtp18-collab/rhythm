@@ -3,12 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { Package, RefreshCw, Pencil, Trash2, X } from "lucide-react";
 import { parseJsonResponse } from "../context/apiHelper";
 import { useModal } from "../context/modalContext";
+import { useToast } from "../context/toastContext";
 
 const API_URL = "http://localhost:5000/api/products";
 
 function AdminProducts() {
   const navigate = useNavigate();
   const { showConfirm } = useModal();
+  const { showToast } = useToast();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -167,11 +169,21 @@ function AdminProducts() {
       }
 
       setSuccess("Product updated successfully!");
+      showToast({
+        type: "success",
+        title: "Product Updated",
+        message: `"${form.name}" has been updated.`,
+      });
       cancelEdit();
       await fetchProducts();
     } catch (err) {
       console.error("Update product error:", err);
       setError(err.message || "Failed to update product");
+      showToast({
+        type: "error",
+        title: "Update Failed",
+        message: err.message || "Failed to update product",
+      });
     } finally {
       setSaving(false);
     }
@@ -221,6 +233,11 @@ function AdminProducts() {
       }
 
       setSuccess("Product deleted successfully!");
+      showToast({
+        type: "info",
+        title: "Product Deleted",
+        message: `"${product.name}" deleted from catalog.`,
+      });
       setProducts((prev) =>
         prev.filter((item) => (item.id ?? item._id) !== targetId)
       );
@@ -230,6 +247,11 @@ function AdminProducts() {
     } catch (err) {
       console.error("Delete product error:", err);
       setError(err.message || "Failed to delete product");
+      showToast({
+        type: "error",
+        title: "Delete Failed",
+        message: err.message || "Failed to delete product",
+      });
     } finally {
       setDeletingId(null);
     }
