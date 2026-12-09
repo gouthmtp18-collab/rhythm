@@ -2,11 +2,13 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Package, RefreshCw, Pencil, Trash2, X } from "lucide-react";
 import { parseJsonResponse } from "../context/apiHelper";
+import { useModal } from "../context/modalContext";
 
 const API_URL = "http://localhost:5000/api/products";
 
 function AdminProducts() {
   const navigate = useNavigate();
+  const { showConfirm } = useModal();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -176,9 +178,13 @@ function AdminProducts() {
   };
 
   const handleDelete = async (product) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${product.name}"?`
-    );
+    const confirmed = await showConfirm({
+      title: "Delete Product",
+      message: `Are you sure you want to delete "${product.name}"?`,
+      confirmText: "Delete",
+      cancelText: "Cancel",
+      danger: true,
+    });
     if (!confirmed) return;
 
     const token = getToken();

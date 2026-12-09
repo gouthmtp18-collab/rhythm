@@ -14,6 +14,7 @@ import {
 
 import { useCart } from "../context/cartContext";
 import { useWishlist } from "../context/wishlistContext";
+import { useModal } from "../context/modalContext";
 import { parseJsonResponse } from "../context/apiHelper";
 
 const categories = [
@@ -169,6 +170,7 @@ function Home() {
   const { addToCart } = useCart();
   const { isInWishlist, mutatingIds, toggleWishlistItem, showWishlistModal } =
     useWishlist();
+  const { showAlert } = useModal();
 
   const [storeProducts, setStoreProducts] = useState([]);
   const [activeTab, setActiveTab] = useState("Bestsellers");
@@ -255,7 +257,11 @@ function Home() {
 
     if (!email.trim()) return;
 
-    alert("Thanks for subscribing to RhyThm!");
+    showAlert({
+      type: "success",
+      title: "Subscribed!",
+      message: "Thanks for subscribing to RhyThm!",
+    });
     setEmail("");
   };
 

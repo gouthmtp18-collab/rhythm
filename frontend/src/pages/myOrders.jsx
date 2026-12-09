@@ -23,6 +23,7 @@ import {
   downloadPdfBlob,
   parseJsonResponse,
 } from "../context/apiHelper";
+import { useModal } from "../context/modalContext";
 import { useDebounce } from "../hooks/useDebounce";
 
 const API_URL = "http://localhost:5000/api";
@@ -50,6 +51,7 @@ const ACTIVE_RETURN_STATUSES = [
 
 function MyOrders() {
   const navigate = useNavigate();
+  const { showAlert } = useModal();
 
   const [orders, setOrders] = useState([]);
   const [myReturns, setMyReturns] = useState([]);
@@ -178,7 +180,11 @@ function MyOrders() {
         navigate
       );
     } catch (err) {
-      alert(err.message || "Unable to download PDF invoice");
+      showAlert({
+        type: "error",
+        title: "Invoice Error",
+        message: err.message || "Unable to download PDF invoice",
+      });
     } finally {
       setDownloadingId(null);
     }

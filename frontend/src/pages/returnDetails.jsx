@@ -13,6 +13,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { parseJsonResponse } from "../context/apiHelper";
+import { useModal } from "../context/modalContext";
 
 const API_URL = "http://localhost:5000/api";
 
@@ -38,6 +39,7 @@ const CANCELLABLE_RETURN_STATES = [
 function ReturnDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { showAlert, showConfirm } = useModal();
 
   const [returnReq, setReturnReq] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -80,7 +82,14 @@ function ReturnDetails() {
 
   const handleCancelReturn = async () => {
     if (!returnReq) return;
-    if (!window.confirm("Are you sure you want to cancel this return request?")) {
+    const confirmed = await showConfirm({
+      title: "Cancel Return Request",
+      message: "Are you sure you want to cancel this return request?",
+      confirmText: "Yes, Cancel Return",
+      cancelText: "Keep Return",
+      danger: true,
+    });
+    if (!confirmed) {
       return;
     }
 
@@ -111,7 +120,11 @@ function ReturnDetails() {
 
       setReturnReq(data.returnRequest);
     } catch (err) {
-      alert(err.message || "Failed to cancel return request");
+      showAlert({
+        type: "error",
+        title: "Return Error",
+        message: err.message || "Failed to cancel return request",
+      });
     } finally {
       setCancelling(false);
     }

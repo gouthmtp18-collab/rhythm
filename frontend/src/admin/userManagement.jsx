@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { authorizedFetch, parseJsonResponse } from "../context/apiHelper";
+import { useModal } from "../context/modalContext";
 import { useDebounce } from "../hooks/useDebounce";
 
 import {
@@ -19,6 +20,7 @@ const API_URL = "http://localhost:5000/api/admin/users";
 
 function UserManagement() {
   const navigate = useNavigate();
+  const { showConfirm } = useModal();
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 350);
@@ -164,9 +166,13 @@ function UserManagement() {
   // DELETE CUSTOMER
 
   const handleDeleteUser = async (id) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this customer?"
-    );
+    const confirmed = await showConfirm({
+      title: "Delete Customer",
+      message: "Are you sure you want to delete this customer?",
+      confirmText: "Delete",
+      cancelText: "Cancel",
+      danger: true,
+    });
 
     if (!confirmed) return;
 

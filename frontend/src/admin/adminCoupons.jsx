@@ -10,12 +10,14 @@ import {
   Ban,
 } from "lucide-react";
 import { authorizedFetch, parseJsonResponse } from "../context/apiHelper";
+import { useModal } from "../context/modalContext";
 import { useDebounce } from "../hooks/useDebounce";
 
 const API_URL = "http://localhost:5000/api/coupons";
 
 function AdminCoupons() {
   const navigate = useNavigate();
+  const { showConfirm } = useModal();
   const [coupons, setCoupons] = useState([]);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 400);
@@ -165,7 +167,14 @@ function AdminCoupons() {
   };
 
   const handleDelete = async (coupon) => {
-    if (!window.confirm(`Delete coupon "${coupon.code}"?`)) return;
+    const confirmed = await showConfirm({
+      title: "Delete Coupon",
+      message: `Are you sure you want to delete coupon "${coupon.code}"?`,
+      confirmText: "Delete",
+      cancelText: "Cancel",
+      danger: true,
+    });
+    if (!confirmed) return;
 
     try {
       setError("");

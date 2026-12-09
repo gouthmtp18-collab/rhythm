@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Cropper from "react-easy-crop";
 import { parseJsonResponse } from "../context/apiHelper";
+import { useModal } from "../context/modalContext";
 
 import {
   UserRound,
@@ -19,6 +20,7 @@ import {
 
 function UserProfile() {
   const navigate = useNavigate();
+  const { showAlert } = useModal();
 
   const [cropImage, setCropImage] = useState(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
@@ -206,13 +208,21 @@ function UserProfile() {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      alert("Please select an image file");
+      showAlert({
+        type: "error",
+        title: "Invalid File",
+        message: "Please select an image file",
+      });
       e.target.value = "";
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      alert("Image must be smaller than 5 MB");
+      showAlert({
+        type: "error",
+        title: "File Too Large",
+        message: "Image must be smaller than 5 MB",
+      });
       e.target.value = "";
       return;
     }
@@ -220,7 +230,11 @@ function UserProfile() {
     const token = localStorage.getItem("rhythm-token");
 
     if (!token) {
-      alert("Please log in again");
+      showAlert({
+        type: "error",
+        title: "Session Required",
+        message: "Please log in again",
+      });
       navigate("/login");
       e.target.value = "";
       return;
@@ -240,14 +254,22 @@ function UserProfile() {
 
   const handleCropUpload = async () => {
     if (!cropImage || !croppedAreaPixels) {
-      alert("Please select the crop area");
+      showAlert({
+        type: "error",
+        title: "Crop Required",
+        message: "Please select the crop area",
+      });
       return;
     }
 
     const token = localStorage.getItem("rhythm-token");
 
     if (!token) {
-      alert("Please log in again");
+      showAlert({
+        type: "error",
+        title: "Session Required",
+        message: "Please log in again",
+      });
       navigate("/login");
       return;
     }
@@ -356,10 +378,18 @@ function UserProfile() {
       URL.revokeObjectURL(cropImage);
       setCropImage(null);
 
-      alert("Profile photo updated successfully!");
+      showAlert({
+        type: "success",
+        title: "Photo Updated",
+        message: "Profile photo updated successfully!",
+      });
     } catch (error) {
       console.error("Photo upload error:", error);
-      alert(error.message || "Image upload failed");
+      showAlert({
+        type: "error",
+        title: "Upload Failed",
+        message: error.message || "Image upload failed",
+      });
     } finally {
       setUploading(false);
     }
@@ -371,13 +401,21 @@ function UserProfile() {
     const token = localStorage.getItem("rhythm-token");
 
     if (!token) {
-      alert("Please log in again");
+      showAlert({
+        type: "error",
+        title: "Session Required",
+        message: "Please log in again",
+      });
       navigate("/login");
       return;
     }
 
     if (!form.name.trim() || !form.email.trim()) {
-      alert("Name and email cannot be empty");
+      showAlert({
+        type: "error",
+        title: "Validation Error",
+        message: "Name and email cannot be empty",
+      });
       return;
     }
 
@@ -431,10 +469,18 @@ function UserProfile() {
 
       setIsEditing(false);
 
-      alert("Profile updated successfully!");
+      showAlert({
+        type: "success",
+        title: "Profile Saved",
+        message: "Profile updated successfully!",
+      });
     } catch (error) {
       console.error("Update Profile Error:", error);
-      alert(error.message || "Failed to update profile");
+      showAlert({
+        type: "error",
+        title: "Update Failed",
+        message: error.message || "Failed to update profile",
+      });
     }
   };
 

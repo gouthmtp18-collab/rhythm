@@ -19,6 +19,7 @@ import {
   downloadPdfBlob,
   parseJsonResponse,
 } from "../context/apiHelper";
+import { useModal } from "../context/modalContext";
 import { useDebounce } from "../hooks/useDebounce";
 
 const API_URL = "http://localhost:5000/api/orders";
@@ -36,6 +37,7 @@ const returnStatuses = ["Requested", "Approved", "Rejected"];
 
 function AdminOrders() {
   const navigate = useNavigate();
+  const { showAlert } = useModal();
   const [orders, setOrders] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm, 350);
@@ -62,7 +64,11 @@ function AdminOrders() {
         navigate
       );
     } catch (err) {
-      alert(err.message || "Unable to download PDF invoice");
+      showAlert({
+        type: "error",
+        title: "Invoice Error",
+        message: err.message || "Unable to download PDF invoice",
+      });
     } finally {
       setDownloadingId(null);
     }
@@ -203,7 +209,11 @@ function AdminOrders() {
       );
     } catch (err) {
       console.error("Update status error:", err);
-      alert(err.message || "Unable to update order status");
+      showAlert({
+        type: "error",
+        title: "Status Update Failed",
+        message: err.message || "Unable to update order status",
+      });
     } finally {
       setUpdatingId(null);
     }
@@ -257,7 +267,11 @@ function AdminOrders() {
       }
     } catch (err) {
       console.error("Update return status error:", err);
-      alert(err.message || "Unable to update return status");
+      showAlert({
+        type: "error",
+        title: "Return Update Failed",
+        message: err.message || "Unable to update return status",
+      });
     } finally {
       setUpdatingId(null);
     }
@@ -289,7 +303,11 @@ function AdminOrders() {
         );
       }
     } catch (err) {
-      alert(err.message || "Unable to initiate cancellation refund");
+      showAlert({
+        type: "error",
+        title: "Refund Error",
+        message: err.message || "Unable to initiate cancellation refund",
+      });
     } finally {
       setUpdatingId(null);
     }
@@ -324,7 +342,11 @@ function AdminOrders() {
       setCancelRefundTxnId("");
       setCancelRefundConfirmed(false);
     } catch (err) {
-      alert(err.message || "Unable to complete cancellation refund");
+      showAlert({
+        type: "error",
+        title: "Refund Error",
+        message: err.message || "Unable to complete cancellation refund",
+      });
     } finally {
       setUpdatingId(null);
     }
