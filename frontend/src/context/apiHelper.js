@@ -12,20 +12,120 @@ export const parseJsonResponse = async (response) => {
   }
 };
 
+const decodeJwtPayload = (token) => {
+  const parts = String(token || "").split(".");
+  if (parts.length !== 3 || !parts[1]) return null;
+
+  const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
+  return JSON.parse(atob(padded));
+};
+
+/**
+ * Returns remaining milliseconds until JWT expiration, or 0 if invalid/expired.
+ */
+export const getTokenRemainingMs = (token) => {
+  try {
+    const payload = decodeJwtPayload(token);
+    if (!payload) return 0;
+    if (typeof payload.exp !== "number") return Infinity;
+    return Math.max(0, payload.exp * 1000 - Date.now());
+  } catch {
+    return 0;
+  }
+};
+
 /**
  * Checks whether a JWT token is missing, malformed, or past its expiration time.
  */
 export const isTokenExpired = (token) => {
-  try {
-    const parts = String(token || "").split(".");
-    if (parts.length !== 3 || !parts[1]) return true;
+  if (!token) return true;
+  return getTokenRemainingMs(token) <= 0;
+};
 
-    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
-    const payload = JSON.parse(atob(padded));
-    return typeof payload.exp === "number" && payload.exp * 1000 <= Date.now();
-  } catch {
-    return true;
+export const clearCustomerSession = () => {
+  localStorage.removeItem("rhythm-token");
+  localStorage.removeItem("rhythm-user");
+  sessionStorage.removeItem("rhythm-otp-email");
+  window.dispatchEvent(new Event("profileUpdated"));
+};
+
+export const clearAdminSession = () => {
+  localStorage.removeItem("adminToken");
+  localStorage.removeItem("adminData");
+  window.dispatchEvent(new Event("adminSessionChanged"));
+};
+
+const redirectOnExpired = (role, navigate) => {
+  const target = role === "admin" ? "/admin-login?expired=1" : "/login?expired=1";
+  if (typeof navigate === "function") {
+    navigate(target, { replace: true });
+  } else {
+    window.location.replace(target);
   }
 };
 
+/**
+ * Sends a fetch request with Bearer authentication and handles missing/expired/unauthorized sessions.
+ */
+export const authorizedFetch = async (
+  url,
+  options = {},
+  role = "user",
+  navigate = null
+) => {
+  const tokenKey = role === "admin" ? "adminToken" : "rhythm-token";
+  const token = localStorage.getItem(tokenKey);
+
+  if (!token || isTokenExpired(token)) {
+    if (role === "admin") clearAdminSession();
+    else clearCustomerSession();
+    redirectOnExpired(role, navigate);
+    return null;
+  }
+
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      ...(options.headers || {}),
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (response.status === 401 || (role === "admin" && response.status === 403)) {
+    if (role === "admin") clearAdminSession();
+    else clearCustomerSession();
+    redirectOnExpired(role, navigate);
+    return null;
+  }
+
+  return response;
+};
+
+/**
+ * Downloads an authenticated PDF endpoint and triggers a browser file download.
+ */
+export const downloadPdfBlob = async (
+  url,
+  filename,
+  role = "user",
+  navigate = null
+) => {
+  const response = await authorizedFetch(url, { method: "GET" }, role, navigate);
+  if (!response) return;
+
+  if (!response.ok) {
+    const data = await parseJsonResponse(response);
+    throw new Error(data.message || "Failed to download PDF invoice");
+  }
+
+  const blob = await response.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = objectUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+};

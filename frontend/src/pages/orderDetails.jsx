@@ -15,8 +15,13 @@ import {
   AlertCircle,
   X,
   RefreshCw,
+  FileDown,
 } from "lucide-react";
-import { parseJsonResponse } from "../context/apiHelper";
+import {
+  authorizedFetch,
+  downloadPdfBlob,
+  parseJsonResponse,
+} from "../context/apiHelper";
 
 const API_URL = "http://localhost:5000/api";
 
@@ -61,24 +66,21 @@ function OrderDetails() {
   const [cancelComments, setCancelComments] = useState("");
   const [cancelError, setCancelError] = useState("");
   const [cancelling, setCancelling] = useState(false);
+  const [downloadingInvoice, setDownloadingInvoice] = useState(false);
   const [renderedAt] = useState(() => Date.now());
 
   const fetchOrder = useCallback(async () => {
-    const token = localStorage.getItem("rhythm-token");
-    if (!token) {
-      navigate("/login");
-      return;
-    }
-
     try {
       setLoading(true);
       setError("");
 
-      const response = await fetch(`${API_URL}/orders/${id}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await authorizedFetch(
+        `${API_URL}/orders/${id}`,
+        { method: "GET" },
+        "user",
+        navigate
+      );
+      if (!response) return;
 
       const data = await parseJsonResponse(response);
       if (!response.ok) {
@@ -168,36 +170,47 @@ function OrderDetails() {
     };
   };
 
+  const handleDownloadInvoice = async () => {
+    if (!order) return;
+    try {
+      setDownloadingInvoice(true);
+      await downloadPdfBlob(
+        `${API_URL}/orders/${order._id}/invoice`,
+        `invoice-${order.orderId || order._id}.pdf`,
+        "user",
+        navigate
+      );
+    } catch (err) {
+      alert(err.message || "Unable to download PDF invoice");
+    } finally {
+      setDownloadingInvoice(false);
+    }
+  };
+
   const handleCancelOrder = async (event) => {
     event.preventDefault();
     if (!order) return;
-
-    if (!cancelReason.trim()) {
-      setCancelError("Please select or enter a cancellation reason.");
-      return;
-    }
-
-    const token = localStorage.getItem("rhythm-token");
-    if (!token) {
-      navigate("/login");
-      return;
-    }
 
     try {
       setCancelling(true);
       setCancelError("");
 
-      const response = await fetch(`${API_URL}/orders/${order._id}/cancel`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+      const response = await authorizedFetch(
+        `${API_URL}/orders/${order._id}/cancel`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            reason: cancelReason.trim(),
+            comments: cancelComments.trim(),
+          }),
         },
-        body: JSON.stringify({
-          reason: cancelReason.trim(),
-          comments: cancelComments.trim(),
-        }),
-      });
+        "user",
+        navigate
+      );
+      if (!response) return;
 
       const data = await parseJsonResponse(response);
       if (!response.ok) {
@@ -272,20 +285,32 @@ function OrderDetails() {
             Back to My Orders
           </button>
 
-          <button
-            type="button"
-            onClick={() =>
-              navigate(
-                `/track-orders?orderId=${encodeURIComponent(
-                  order.orderId || order._id
-                )}`
-              )
-            }
-            className="inline-flex items-center gap-[9px] bg-[#281b1a] border border-[#593532] rounded-[9px] py-[11px] px-[18px] text-[#ff7168] text-[13px] font-semibold cursor-pointer hover:bg-[#ff6258] hover:text-white"
-          >
-            <Truck size={17} />
-            Track Delivery
-          </button>
+          <div className="flex flex-wrap items-center gap-[10px]">
+            <button
+              type="button"
+              disabled={downloadingInvoice}
+              onClick={handleDownloadInvoice}
+              className="inline-flex items-center gap-[8px] bg-[#1a1a1f] border border-[#34343c] rounded-[9px] py-[11px] px-[16px] text-[#e2e2e8] text-[13px] font-semibold cursor-pointer hover:border-[#4ade80] hover:text-[#4ade80] disabled:opacity-60"
+            >
+              <FileDown size={17} />
+              {downloadingInvoice ? "Downloading..." : "Download Invoice (PDF)"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                navigate(
+                  `/track-orders?orderId=${encodeURIComponent(
+                    order.orderId || order._id
+                  )}`
+                )
+              }
+              className="inline-flex items-center gap-[9px] bg-[#281b1a] border border-[#593532] rounded-[9px] py-[11px] px-[18px] text-[#ff7168] text-[13px] font-semibold cursor-pointer hover:bg-[#ff6258] hover:text-white"
+            >
+              <Truck size={17} />
+              Track Delivery
+            </button>
+          </div>
         </div>
 
         {/* ORDER SUMMARY HEADER */}
@@ -581,8 +606,14 @@ function OrderDetails() {
               </span>
             </div>
             <div className="flex justify-between text-[13px] text-[#aaa] pb-[12px] border-b border-[#2a2a2e]">
-              <span>Discount</span>
-              <span className="text-white">{formatPrice(order.discount || 0)}</span>
+              <span>
+                Discount{order.couponCode ? ` (${order.couponCode})` : ""}
+              </span>
+              <span className={Number(order.discount || 0) > 0 ? "text-[#4ade80]" : "text-white"}>
+                {Number(order.discount || 0) > 0
+                  ? `- ${formatPrice(order.discount)}`
+                  : formatPrice(0)}
+              </span>
             </div>
             <div className="flex justify-between items-center pt-[12px]">
               <span className="text-[14px] font-semibold">Total Paid / Payable</span>
@@ -618,7 +649,7 @@ function OrderDetails() {
 
             <form onSubmit={handleCancelOrder}>
               <p className="text-[12px] text-[#999] mb-[12px]">
-                Select a cancellation reason:
+                Select or enter a cancellation reason (optional):
               </p>
 
               <div className="flex flex-wrap gap-[8px] mb-[14px]">
@@ -642,7 +673,7 @@ function OrderDetails() {
                 type="text"
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
-                placeholder="Or enter a custom reason"
+                placeholder="Custom cancellation reason (optional)"
                 className="w-full p-[12px] mb-[12px] bg-[#0e0e10] border border-[#333339] rounded-[10px] text-white text-[13px] outline-none focus:border-[#ff6258]"
               />
 

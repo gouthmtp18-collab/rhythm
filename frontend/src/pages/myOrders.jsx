@@ -15,8 +15,15 @@ import {
   X,
   Eye,
   AlertCircle,
+  Search,
+  FileDown,
 } from "lucide-react";
-import { parseJsonResponse } from "../context/apiHelper";
+import {
+  authorizedFetch,
+  downloadPdfBlob,
+  parseJsonResponse,
+} from "../context/apiHelper";
+import { useDebounce } from "../hooks/useDebounce";
 
 const API_URL = "http://localhost:5000/api";
 
@@ -47,8 +54,12 @@ function MyOrders() {
   const [orders, setOrders] = useState([]);
   const [myReturns, setMyReturns] = useState([]);
   const [activeView, setActiveView] = useState("orders");
+  const [searchTerm, setSearchTerm] = useState("");
+  const debouncedSearch = useDebounce(searchTerm, 400);
+  const [statusFilter, setStatusFilter] = useState("All");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [downloadingId, setDownloadingId] = useState(null);
   const [cancelModalOrder, setCancelModalOrder] = useState(null);
   const [cancelReason, setCancelReason] = useState("");
   const [cancelComments, setCancelComments] = useState("");
@@ -56,27 +67,35 @@ function MyOrders() {
   const [submittingAction, setSubmittingAction] = useState(false);
 
   const fetchOrders = useCallback(async () => {
-    const token = localStorage.getItem("rhythm-token");
-
-    if (!token) {
-      navigate("/login");
-      return;
-    }
-
     try {
       setLoading(true);
       setError("");
 
+      const params = new URLSearchParams();
+      if (debouncedSearch.trim()) {
+        params.set("search", debouncedSearch.trim());
+      }
+      if (statusFilter && statusFilter !== "All") {
+        params.set("status", statusFilter);
+      }
+      const query = params.toString();
+
       const [ordersRes, returnsRes] = await Promise.all([
-        fetch(`${API_URL}/orders/my-orders`, {
-          method: "GET",
-          headers: { Authorization: `Bearer ${token}` },
-        }),
-        fetch(`${API_URL}/returns/my-returns`, {
-          method: "GET",
-          headers: { Authorization: `Bearer ${token}` },
-        }),
+        authorizedFetch(
+          `${API_URL}/orders/my-orders${query ? `?${query}` : ""}`,
+          { method: "GET" },
+          "user",
+          navigate
+        ),
+        authorizedFetch(
+          `${API_URL}/returns/my-returns`,
+          { method: "GET" },
+          "user",
+          navigate
+        ),
       ]);
+
+      if (!ordersRes) return;
 
       const ordersData = await parseJsonResponse(ordersRes);
       if (!ordersRes.ok) {
@@ -85,7 +104,7 @@ function MyOrders() {
 
       setOrders(ordersData.orders || []);
 
-      if (returnsRes.ok) {
+      if (returnsRes && returnsRes.ok) {
         const returnsData = await parseJsonResponse(returnsRes);
         setMyReturns(returnsData.returns || []);
       }
@@ -95,7 +114,7 @@ function MyOrders() {
     } finally {
       setLoading(false);
     }
-  }, [navigate]);
+  }, [debouncedSearch, navigate, statusFilter]);
 
   useEffect(() => {
     fetchOrders();
@@ -147,40 +166,50 @@ function MyOrders() {
     setActionError("");
   };
 
+  const handleDownloadInvoice = async (order) => {
+    const targetId = order._id || order.orderId;
+    if (!targetId) return;
+    try {
+      setDownloadingId(targetId);
+      await downloadPdfBlob(
+        `${API_URL}/orders/${targetId}/invoice`,
+        `invoice-${order.orderId || targetId}.pdf`,
+        "user",
+        navigate
+      );
+    } catch (err) {
+      alert(err.message || "Unable to download PDF invoice");
+    } finally {
+      setDownloadingId(null);
+    }
+  };
+
   const handleConfirmCancel = async (event) => {
     event.preventDefault();
     if (!cancelModalOrder) return;
 
     const trimmedReason = cancelReason.trim();
-    if (!trimmedReason) {
-      setActionError("Please select or enter a cancellation reason.");
-      return;
-    }
-
-    const token = localStorage.getItem("rhythm-token");
-    if (!token) {
-      navigate("/login");
-      return;
-    }
 
     try {
       setSubmittingAction(true);
       setActionError("");
 
-      const response = await fetch(
+      const response = await authorizedFetch(
         `${API_URL}/orders/${cancelModalOrder._id}/cancel`,
         {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({
             reason: trimmedReason,
             comments: cancelComments.trim(),
           }),
-        }
+        },
+        "user",
+        navigate
       );
+      if (!response) return;
 
       const data = await parseJsonResponse(response);
 
@@ -295,6 +324,46 @@ function MyOrders() {
             Returns &amp; Refunds ({myReturns.length})
           </button>
         </div>
+
+        {/* SEARCH & STATUS FILTER BAR */}
+        {activeView === "orders" && (
+          <div className="grid grid-cols-[1fr_200px] max-[600px]:grid-cols-1 gap-[12px] mb-[22px]">
+            <div className="flex items-center gap-[10px] px-[14px] bg-[#151515] border border-[#2d2d2d] rounded-[12px] text-[#888] focus-within:border-[#ff6258]">
+              <Search size={17} />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search orders by Order ID, product name, or recipient..."
+                className="w-full py-[12px] bg-transparent border-0 outline-none text-white text-[13px] placeholder:text-[#777]"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm("")}
+                  aria-label="Clear search"
+                  className="bg-transparent border-0 text-[#888] hover:text-white cursor-pointer"
+                >
+                  <X size={15} />
+                </button>
+              )}
+            </div>
+
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="py-[12px] px-[14px] bg-[#151515] border border-[#2d2d2d] rounded-[12px] text-white text-[13px] outline-none focus:border-[#ff6258]"
+            >
+              <option value="All">All Statuses</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Pending">Pending</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Out for Delivery">Out for Delivery</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+        )}
 
         {/* ORDER COUNT */}
 
@@ -690,9 +759,9 @@ function MyOrders() {
                 {/* TRACK, DETAILS, CANCEL & RETURN ACTIONS */}
 
                 <div className="mt-[25px] flex flex-col gap-[12px]">
-                  <div className="grid grid-cols-2 max-[550px]:grid-cols-1 gap-[12px]">
+                  <div className="grid grid-cols-3 max-[650px]:grid-cols-1 gap-[12px]">
                     <button
-                      className="w-full min-h-[50px] py-0 px-[18px] bg-[#281b1a] border border-[#593532] rounded-[11px] text-[#ff7168] font-inherit text-[13px] font-semibold flex items-center justify-center gap-[10px] cursor-pointer transition-all duration-300 hover:bg-[#ff6258] hover:text-white hover:border-[#ff6258]"
+                      className="w-full min-h-[50px] py-0 px-[16px] bg-[#281b1a] border border-[#593532] rounded-[11px] text-[#ff7168] font-inherit text-[13px] font-semibold flex items-center justify-center gap-[9px] cursor-pointer transition-all duration-300 hover:bg-[#ff6258] hover:text-white hover:border-[#ff6258]"
                       onClick={() => handleTrackOrder(order)}
                     >
                       <Truck size={18} />
@@ -702,11 +771,23 @@ function MyOrders() {
 
                     <button
                       type="button"
-                      className="w-full min-h-[50px] py-0 px-[18px] bg-[#1a1a1f] border border-[#34343c] rounded-[11px] text-[#e2e2e8] font-inherit text-[13px] font-semibold flex items-center justify-center gap-[9px] cursor-pointer transition-all duration-300 hover:border-[#ff6258] hover:text-[#ff6258]"
+                      className="w-full min-h-[50px] py-0 px-[16px] bg-[#1a1a1f] border border-[#34343c] rounded-[11px] text-[#e2e2e8] font-inherit text-[13px] font-semibold flex items-center justify-center gap-[9px] cursor-pointer transition-all duration-300 hover:border-[#ff6258] hover:text-[#ff6258]"
                       onClick={() => navigate(`/orders/${order._id}`)}
                     >
                       <Eye size={18} />
                       Order Details
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={downloadingId === (order._id || order.orderId)}
+                      onClick={() => handleDownloadInvoice(order)}
+                      className="w-full min-h-[50px] py-0 px-[16px] bg-[#1a1a1f] border border-[#34343c] rounded-[11px] text-[#e2e2e8] font-inherit text-[13px] font-semibold flex items-center justify-center gap-[9px] cursor-pointer transition-all duration-300 hover:border-[#4ade80] hover:text-[#4ade80] disabled:opacity-60"
+                    >
+                      <FileDown size={18} />
+                      {downloadingId === (order._id || order.orderId)
+                        ? "Downloading..."
+                        : "Invoice PDF"}
                     </button>
                   </div>
 
@@ -777,7 +858,7 @@ function MyOrders() {
             </div>
 
             <p className="text-[#999] text-[13px] leading-[1.6] mb-[16px]">
-              Please select a reason for cancelling this order.
+              Reason is optional — choose one below or leave blank to cancel directly.
             </p>
 
             <form onSubmit={handleConfirmCancel}>
@@ -802,7 +883,7 @@ function MyOrders() {
                 type="text"
                 value={cancelReason}
                 onChange={(event) => setCancelReason(event.target.value)}
-                placeholder="Selected or custom cancellation reason"
+                placeholder="Cancellation reason (optional)"
                 className="w-full p-[12px] mb-[12px] bg-[#0e0e10] border border-[#333339] rounded-[10px] text-white text-[13px] outline-none focus:border-[#ff6258]"
               />
 

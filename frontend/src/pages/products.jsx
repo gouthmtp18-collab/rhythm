@@ -12,6 +12,7 @@ import {
 
 import { useCart } from "../context/cartContext";
 import { parseJsonResponse } from "../context/apiHelper";
+import { useDebounce } from "../hooks/useDebounce";
 
 import ProductDiscovery from "../components/productDiscovery";
 
@@ -28,6 +29,7 @@ function Products() {
   const [error, setError] = useState("");
 
   const [search, setSearch] = useState(() => searchParams.get("search") || "");
+  const debouncedSearch = useDebounce(search, 400);
   const [activeCategory, setActiveCategory] = useState(
     () => (searchParams.get("category") || "all").toLowerCase()
   );
@@ -107,7 +109,7 @@ function Products() {
 
         const response = await fetch(
           `http://localhost:5000/api/products?search=${encodeURIComponent(
-            search
+            debouncedSearch
           )}`
         );
 
@@ -132,7 +134,7 @@ function Products() {
     };
 
     fetchProducts();
-  }, [search]);
+  }, [debouncedSearch]);
 
   // PRODUCT CATEGORIES
 

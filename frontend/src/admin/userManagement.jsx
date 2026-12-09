@@ -1,7 +1,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { parseJsonResponse } from "../context/apiHelper";
+import { authorizedFetch, parseJsonResponse } from "../context/apiHelper";
+import { useDebounce } from "../hooks/useDebounce";
 
 import {
   Search,
@@ -20,6 +21,7 @@ function UserManagement() {
   const navigate = useNavigate();
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 350);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -34,12 +36,6 @@ function UserManagement() {
     phone: "",
   });
 
-  // GET ADMIN JWT TOKEN
-
-  const getToken = () => {
-    return localStorage.getItem("adminToken");
-  };
-
   // FETCH ALL REGISTERED CUSTOMERS
 
   const fetchUsers = useCallback(async () => {
@@ -47,29 +43,15 @@ function UserManagement() {
       setLoading(true);
       setError("");
 
-      const token = getToken();
-
-      if (!token) {
-        throw new Error(
-          "Admin token not found. Please login again."
-        );
-      }
-
-      const response = await fetch(API_URL, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await authorizedFetch(
+        API_URL,
+        { method: "GET" },
+        "admin",
+        navigate
+      );
+      if (!response) return;
 
       const data = await parseJsonResponse(response);
-
-      if (response.status === 401 || response.status === 403) {
-        localStorage.removeItem("adminToken");
-        localStorage.removeItem("adminData");
-        navigate("/admin-login", { replace: true });
-        return;
-      }
 
       if (!response.ok) {
         throw new Error(
@@ -139,38 +121,25 @@ function UserManagement() {
       setSaving(true);
       setError("");
 
-      const token = getToken();
-
-      if (!token) {
-        throw new Error(
-          "Admin token not found. Please login again."
-        );
-      }
-
-      const response = await fetch(
+      const response = await authorizedFetch(
         `${API_URL}/${editingUser._id}`,
         {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({
             name: form.name.trim(),
             email: form.email.trim(),
             phone: form.phone.trim(),
           }),
-        }
+        },
+        "admin",
+        navigate
       );
+      if (!response) return;
 
       const data = await parseJsonResponse(response);
-
-      if (response.status === 401 || response.status === 403) {
-        localStorage.removeItem("adminToken");
-        localStorage.removeItem("adminData");
-        navigate("/admin-login", { replace: true });
-        return;
-      }
 
       if (!response.ok) {
         throw new Error(
@@ -204,29 +173,15 @@ function UserManagement() {
     try {
       setError("");
 
-      const token = getToken();
-
-      if (!token) {
-        throw new Error(
-          "Admin token not found. Please login again."
-        );
-      }
-
-      const response = await fetch(`${API_URL}/${id}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await authorizedFetch(
+        `${API_URL}/${id}`,
+        { method: "DELETE" },
+        "admin",
+        navigate
+      );
+      if (!response) return;
 
       const data = await parseJsonResponse(response);
-
-      if (response.status === 401 || response.status === 403) {
-        localStorage.removeItem("adminToken");
-        localStorage.removeItem("adminData");
-        navigate("/admin-login", { replace: true });
-        return;
-      }
 
       if (!response.ok) {
         throw new Error(
@@ -245,12 +200,12 @@ function UserManagement() {
   // SEARCH CUSTOMERS
 
   const filteredUsers = users.filter((user) => {
-    const searchValue = search.toLowerCase();
+    const searchValue = debouncedSearch.toLowerCase();
 
     return (
       user.name?.toLowerCase().includes(searchValue) ||
       user.email?.toLowerCase().includes(searchValue) ||
-      user.phone?.includes(search)
+      user.phone?.includes(debouncedSearch)
     );
   });
 

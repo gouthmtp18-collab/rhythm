@@ -12,7 +12,8 @@ import {
   CreditCard,
   ArrowLeft,
 } from "lucide-react";
-import { parseJsonResponse } from "../context/apiHelper";
+import { authorizedFetch, parseJsonResponse } from "../context/apiHelper";
+import { useDebounce } from "../hooks/useDebounce";
 
 const API_URL = "http://localhost:5000/api/returns";
 
@@ -47,30 +48,24 @@ function AdminReturns() {
   });
 
   const [searchTerm, setSearchTerm] = useState("");
+  const debouncedSearchTerm = useDebounce(searchTerm, 400);
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const getToken = () => localStorage.getItem("adminToken");
-
   const fetchReturns = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
 
-      const token = getToken();
-      if (!token) {
-        throw new Error("Admin token not found. Please login again.");
-      }
-
       const params = new URLSearchParams();
       if (statusFilter && statusFilter !== "ALL") {
         params.set("status", statusFilter);
       }
-      if (searchTerm.trim()) {
-        params.set("search", searchTerm.trim());
+      if (debouncedSearchTerm.trim()) {
+        params.set("search", debouncedSearchTerm.trim());
       }
       if (startDate) {
         params.set("startDate", startDate);
@@ -80,14 +75,13 @@ function AdminReturns() {
       }
 
       const queryString = params.toString();
-      const response = await fetch(
+      const response = await authorizedFetch(
         `${API_URL}/admin/all${queryString ? `?${queryString}` : ""}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+        { method: "GET" },
+        "admin",
+        navigate
       );
+      if (!response) return;
 
       const data = await parseJsonResponse(response);
       if (!response.ok) {
@@ -103,7 +97,7 @@ function AdminReturns() {
     } finally {
       setLoading(false);
     }
-  }, [endDate, searchTerm, startDate, statusFilter]);
+  }, [debouncedSearchTerm, endDate, navigate, startDate, statusFilter]);
 
   useEffect(() => {
     fetchReturns();

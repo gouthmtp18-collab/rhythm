@@ -14,6 +14,7 @@ const wishlistRoutes = require("./routes/wishlistRoutes");
 const orderRoutes = require("./routes/orderRoute");
 const returnRoutes = require("./routes/returnRoutes");
 const adminUserRoutes = require("./routes/adminUserRoutes");
+const couponRoutes = require("./routes/couponRoutes");
 
 const transporter = require("./config/email");
 
@@ -98,6 +99,10 @@ app.use("/api/orders", orderRoutes);
 // RETURN & REFUND ROUTES
 
 app.use("/api/returns", returnRoutes);
+
+// COUPON ROUTES
+
+app.use("/api/coupons", couponRoutes);
 
 // API 404 HANDLER (JSON)
 

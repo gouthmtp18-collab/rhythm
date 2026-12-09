@@ -12,8 +12,14 @@ import {
   MapPin,
   CreditCard,
   RotateCcw,
+  FileDown,
 } from "lucide-react";
-import { parseJsonResponse } from "../context/apiHelper";
+import {
+  authorizedFetch,
+  downloadPdfBlob,
+  parseJsonResponse,
+} from "../context/apiHelper";
+import { useDebounce } from "../hooks/useDebounce";
 
 const API_URL = "http://localhost:5000/api/orders";
 
@@ -32,15 +38,35 @@ function AdminOrders() {
   const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const debouncedSearchTerm = useDebounce(searchTerm, 350);
   const [statusFilter, setStatusFilter] = useState("All");
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [updatingId, setUpdatingId] = useState(null);
+  const [downloadingId, setDownloadingId] = useState(null);
   const [cancelRefundTxnId, setCancelRefundTxnId] = useState("");
   const [cancelRefundConfirmed, setCancelRefundConfirmed] = useState(false);
 
   const getToken = () => localStorage.getItem("adminToken");
+
+  const handleDownloadInvoice = async (order) => {
+    const targetId = order._id || order.orderId;
+    if (!targetId) return;
+    try {
+      setDownloadingId(targetId);
+      await downloadPdfBlob(
+        `${API_URL}/${targetId}/invoice`,
+        `invoice-${order.orderId || targetId}.pdf`,
+        "admin",
+        navigate
+      );
+    } catch (err) {
+      alert(err.message || "Unable to download PDF invoice");
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   // FETCH ALL ORDERS
 
@@ -49,16 +75,22 @@ function AdminOrders() {
       setLoading(true);
       setError("");
 
-      const token = getToken();
-      if (!token) {
-        throw new Error("Admin token not found. Please login again.");
+      const params = new URLSearchParams();
+      if (debouncedSearchTerm.trim()) {
+        params.set("search", debouncedSearchTerm.trim());
       }
+      if (statusFilter && statusFilter !== "All") {
+        params.set("status", statusFilter);
+      }
+      const query = params.toString();
 
-      const response = await fetch(`${API_URL}/admin`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await authorizedFetch(
+        `${API_URL}/admin${query ? `?${query}` : ""}`,
+        { method: "GET" },
+        "admin",
+        navigate
+      );
+      if (!response) return;
 
       const data = await parseJsonResponse(response);
 
@@ -79,7 +111,7 @@ function AdminOrders() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [debouncedSearchTerm, navigate, statusFilter]);
 
   useEffect(() => {
     fetchOrders();
@@ -88,6 +120,7 @@ function AdminOrders() {
   // SEARCH AND FILTER
 
   const filteredOrders = useMemo(() => {
+    const term = debouncedSearchTerm.toLowerCase();
     return orders.filter((order) => {
       const customerName =
         order.user?.name ||
@@ -98,12 +131,13 @@ function AdminOrders() {
       const orderId = order.orderId || order._id || "";
 
       const matchesSearch =
-        String(orderId)
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase()) ||
-        customerName
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase());
+        !term ||
+        String(orderId).toLowerCase().includes(term) ||
+        customerName.toLowerCase().includes(term) ||
+        String(order.user?.email || "").toLowerCase().includes(term) ||
+        (order.items || []).some((item) =>
+          String(item.name || "").toLowerCase().includes(term)
+        );
 
       const matchesStatus =
         statusFilter === "All" ||
@@ -112,7 +146,7 @@ function AdminOrders() {
 
       return matchesSearch && matchesStatus;
     });
-  }, [orders, searchTerm, statusFilter]);
+  }, [orders, debouncedSearchTerm, statusFilter]);
 
   // UPDATE ORDER STATUS
 
@@ -562,13 +596,25 @@ function AdminOrders() {
                       </td>
 
                       <td className="py-[18px] px-[17px] border-t border-[#29292d] text-[14px]">
-                        <button
-                          className="flex items-center justify-center w-[36px] h-[36px] bg-[#252528] border border-[#38383c] rounded-[8px] text-white cursor-pointer hover:text-[#ff5145] hover:border-[#ff5145]"
-                          onClick={() => setSelectedOrder(order)}
-                          title="View order"
-                        >
-                          <Eye size={17} />
-                        </button>
+                        <div className="flex items-center gap-[8px]">
+                          <button
+                            className="flex items-center justify-center w-[36px] h-[36px] bg-[#252528] border border-[#38383c] rounded-[8px] text-white cursor-pointer hover:text-[#ff5145] hover:border-[#ff5145]"
+                            onClick={() => setSelectedOrder(order)}
+                            title="View order"
+                          >
+                            <Eye size={17} />
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={downloadingId === (order._id || order.orderId)}
+                            onClick={() => handleDownloadInvoice(order)}
+                            title="Download Invoice PDF"
+                            className="flex items-center justify-center w-[36px] h-[36px] bg-[#252528] border border-[#38383c] rounded-[8px] text-white cursor-pointer hover:text-[#4ade80] hover:border-[#4ade80] disabled:opacity-60"
+                          >
+                            <FileDown size={17} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );

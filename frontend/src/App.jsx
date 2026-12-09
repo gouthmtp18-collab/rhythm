@@ -41,12 +41,14 @@ import ScrollToTop from "./components/ScrollToTop";
 
 import AdminLogin from "./admin/adminLogin";
 import AdminProtectedRoute from "./admin/adminProtectedRoute";
+import AdminLayout from "./admin/AdminLayout";
 import AdminDashboard from "./admin/adminDashboard";
 import AdminProducts from "./admin/adminProducts";
 import AddProducts from "./admin/addProducts";
 import AdminOrders from "./admin/adminOrders";
 import AdminReturns from "./admin/adminReturns";
 import AdminReturnDetails from "./admin/adminReturnDetails";
+import AdminCoupons from "./admin/adminCoupons";
 import UserManagement from "./admin/userManagement";
 
 // MAIN APP
@@ -100,48 +102,54 @@ function App() {
         {/* ADMIN PROTECTED ROUTES */}
 
         <Route element={<AdminProtectedRoute />}>
+          <Route element={<AdminLayout />}>
+            {/* ADMIN DASHBOARD */}
+            <Route
+              path="/admin/dashboard"
+              element={<AdminDashboard />}
+            />
 
-          {/* ADMIN DASHBOARD */}
-          <Route
-            path="/admin/dashboard"
-            element={<AdminDashboard />}
-          />
+            {/* MANAGE PRODUCTS */}
+            <Route
+              path="/admin/products"
+              element={<AdminProducts />}
+            />
 
-          {/* MANAGE PRODUCTS */}
-          <Route
-            path="/admin/products"
-            element={<AdminProducts />}
-          />
+            {/* ADD PRODUCTS */}
+            <Route
+              path="/admin/add-products"
+              element={<AddProducts />}
+            />
 
-          {/* ADD PRODUCTS */}
-          <Route
-            path="/admin/add-products"
-            element={<AddProducts />}
-          />
+            {/* MANAGE ORDERS */}
+            <Route
+              path="/admin/orders"
+              element={<AdminOrders />}
+            />
 
-          {/* MANAGE ORDERS */}
-          <Route
-            path="/admin/orders"
-            element={<AdminOrders />}
-          />
+            {/* MANAGE RETURNS */}
+            <Route
+              path="/admin/returns"
+              element={<AdminReturns />}
+            />
 
-          {/* MANAGE RETURNS */}
-          <Route
-            path="/admin/returns"
-            element={<AdminReturns />}
-          />
+            <Route
+              path="/admin/returns/:id"
+              element={<AdminReturnDetails />}
+            />
 
-          <Route
-            path="/admin/returns/:id"
-            element={<AdminReturnDetails />}
-          />
+            {/* MANAGE COUPONS */}
+            <Route
+              path="/admin/coupons"
+              element={<AdminCoupons />}
+            />
 
-          {/* MANAGE CUSTOMERS */}
-          <Route
-            path="/admin/users"
-            element={<UserManagement />}
-          />
-
+            {/* MANAGE CUSTOMERS */}
+            <Route
+              path="/admin/users"
+              element={<UserManagement />}
+            />
+          </Route>
         </Route>
 
         {/* MAIN WEBSITE LAYOUT */}

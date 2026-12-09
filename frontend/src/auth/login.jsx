@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { parseJsonResponse } from "../context/apiHelper";
 
 import {
@@ -15,6 +15,8 @@ import {
 function Login() {
 
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const sessionExpired = searchParams.get("expired") === "1";
 
   const [form, setForm] = useState({
     email: "",
@@ -22,7 +24,9 @@ function Login() {
   });
 
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() =>
+    sessionExpired ? "Your session has expired. Please log in again." : ""
+  );
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 

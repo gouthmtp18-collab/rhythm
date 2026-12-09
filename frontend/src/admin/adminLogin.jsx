@@ -1,16 +1,20 @@
 
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Music2, Mail, LockKeyhole, Eye, EyeOff } from "lucide-react";
 import { parseJsonResponse } from "../context/apiHelper";
 
 function AdminLogin() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const sessionExpired = searchParams.get("expired") === "1";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() =>
+    sessionExpired ? "Admin session expired. Please sign in again." : ""
+  );
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e) => {

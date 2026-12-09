@@ -5,6 +5,9 @@ const router = express.Router();
 
 const {
   createOrder,
+  getRazorpayKey,
+  createRazorpayOrder,
+  verifyRazorpayPayment,
   getMyOrders,
   getOrderById,
   getAllOrders,
@@ -14,6 +17,7 @@ const {
   completeCancellationRefund,
   requestReturnOrder,
   updateReturnStatus,
+  downloadInvoice,
 } = require("../controller/orderController");
 
 const authMiddleware = require("../middleware/authMiddleware");
@@ -24,12 +28,20 @@ const adminMiddleware = require("../middleware/adminMiddleware");
 // Create order - logged-in users
 router.post("/", authMiddleware, createOrder);
 
+// Razorpay online payment routes
+router.get("/razorpay/key", authMiddleware, getRazorpayKey);
+router.post("/razorpay/create-order", authMiddleware, createRazorpayOrder);
+router.post("/razorpay/verify", authMiddleware, verifyRazorpayPayment);
+
 // Get all orders of logged-in customer
 router.get("/my-orders", authMiddleware, getMyOrders);
 
 // Request / execute cancellation - customer only
 router.post("/:id/cancel-request", authMiddleware, cancelMyOrder);
 router.put("/:id/cancel", authMiddleware, cancelMyOrder);
+
+// Download PDF invoice (owner or admin)
+router.get("/:id/invoice", authMiddleware, downloadInvoice);
 
 // Legacy single-order return endpoint (kept compatible)
 router.put("/:id/return", authMiddleware, requestReturnOrder);

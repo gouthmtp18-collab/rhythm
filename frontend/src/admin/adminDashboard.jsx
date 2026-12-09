@@ -1,29 +1,23 @@
 
 import React, { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { parseJsonResponse } from "../context/apiHelper";
 
 import {
   Music2,
-  LayoutDashboard,
   Package,
   Plus,
   Users,
   ShoppingBag,
-  LogOut,
-  Menu,
-  X,
   ExternalLink,
   RotateCcw,
+  TicketPercent,
 } from "lucide-react";
 
 const API_URL = "http://localhost:5000/api";
 
 function AdminDashboard() {
   const navigate = useNavigate();
-  const location = useLocation();
-
-  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // ADMIN DETAILS
 
@@ -59,42 +53,12 @@ function AdminDashboard() {
 
   // NAVIGATION
 
-  const goToDashboard = () => {
-    navigate("/admin/dashboard");
-    setSidebarOpen(false);
-  };
-
-  const goToProducts = () => {
-    navigate("/admin/products");
-    setSidebarOpen(false);
-  };
-
-  const goToAddProducts = () => {
-    navigate("/admin/add-products");
-    setSidebarOpen(false);
-  };
-
-  const goToOrders = () => {
-    navigate("/admin/orders");
-    setSidebarOpen(false);
-  };
-
-  const goToReturns = () => {
-    navigate("/admin/returns");
-    setSidebarOpen(false);
-  };
-
-  const goToCustomers = () => {
-    navigate("/admin/users");
-    setSidebarOpen(false);
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem("adminToken");
-    localStorage.removeItem("adminData");
-
-    navigate("/admin-login", { replace: true });
-  };
+  const goToProducts = () => navigate("/admin/products");
+  const goToAddProducts = () => navigate("/admin/add-products");
+  const goToOrders = () => navigate("/admin/orders");
+  const goToReturns = () => navigate("/admin/returns");
+  const goToCoupons = () => navigate("/admin/coupons");
+  const goToCustomers = () => navigate("/admin/users");
 
   // FETCH TOTAL PRODUCTS
 
@@ -230,169 +194,10 @@ function AdminDashboard() {
     fetchTotalCustomers();
   }, []);
 
-  // ACTIVE PAGE
-
-  const isDashboardPage =
-    location.pathname === "/admin/dashboard";
-
-  const isProductsPage =
-    location.pathname === "/admin/products";
-
-  const isAddProductsPage =
-    location.pathname === "/admin/add-products";
-
-  const isOrdersPage =
-    location.pathname === "/admin/orders";
-
-  const isReturnsPage =
-    location.pathname.startsWith("/admin/returns");
-
-  const isCustomersPage =
-    location.pathname === "/admin/users";
-
   // PAGE
 
-  const navItemClass = (active) =>
-    `w-full flex items-center gap-[13px] py-[13px] px-[14px] mb-[7px] border-none rounded-[8px] text-[14px] text-left cursor-pointer transition-all duration-200 ${
-      active
-        ? "bg-[rgba(255,81,69,0.12)] text-[#ff6257]"
-        : "bg-transparent text-[#aaa] hover:bg-[#222225] hover:text-white"
-    }`;
-
   return (
-    <div className="flex min-h-screen bg-[#0b0b0d] text-[#f5f5f5] font-[Arial,sans-serif]">
-
-      {/* MOBILE MENU BUTTON */}
-
-      <button
-        type="button"
-        className="hidden max-[700px]:flex fixed top-[15px] left-[15px] z-[1100] w-[42px] h-[42px] items-center justify-center bg-[#222225] border border-[#333] rounded-[8px] text-white cursor-pointer"
-        onClick={() => setSidebarOpen(!sidebarOpen)}
-      >
-        {sidebarOpen ? <X size={22} /> : <Menu size={22} />}
-      </button>
-
-      {/* SIDEBAR */}
-
-      <aside
-        className={`w-[250px] max-[1000px]:w-[220px] max-[700px]:w-[250px] min-h-screen max-[700px]:h-screen py-[25px] px-[18px] box-border flex flex-col bg-[#141416] border-r border-[#29292d] max-[700px]:fixed max-[700px]:top-0 max-[700px]:z-[1000] max-[700px]:transition-[left] max-[700px]:duration-250 ${
-          sidebarOpen ? "max-[700px]:left-0" : "max-[700px]:-left-[260px]"
-        }`}
-      >
-
-        {/* BRAND */}
-
-        <div className="flex items-center gap-[12px] pt-[5px] px-[8px] pb-[30px] border-b border-[#29292d]">
-          <div className="w-[43px] h-[43px] flex items-center justify-center bg-[#ff5145] rounded-[11px]">
-            <Music2 size={25} />
-          </div>
-
-          <div>
-            <h2 className="m-0 text-[20px] tracking-[2px] font-bold">RHYTHM</h2>
-            <span className="block mt-[5px] text-[#777] text-[9px] tracking-[2px]">ADMIN PANEL</span>
-          </div>
-        </div>
-
-        {/* MENU */}
-
-        <div className="mt-[30px]">
-
-          <p className="mx-[12px] mb-[15px] mt-0 text-[#777] text-[11px] tracking-[1.5px]">MENU</p>
-
-          <button
-            type="button"
-            className={navItemClass(isDashboardPage)}
-            onClick={goToDashboard}
-          >
-            <LayoutDashboard size={19} />
-            <span>Dashboard</span>
-          </button>
-
-          <button
-            type="button"
-            className={navItemClass(isProductsPage)}
-            onClick={goToProducts}
-          >
-            <Package size={19} />
-            <span>Products</span>
-          </button>
-
-          <button
-            type="button"
-            className={navItemClass(isAddProductsPage)}
-            onClick={goToAddProducts}
-          >
-            <Plus size={19} />
-            <span>Add Product</span>
-          </button>
-
-          <button
-            type="button"
-            className={navItemClass(isOrdersPage)}
-            onClick={goToOrders}
-          >
-            <ShoppingBag size={19} />
-            <span>Orders</span>
-          </button>
-
-          <button
-            type="button"
-            className={navItemClass(isReturnsPage)}
-            onClick={goToReturns}
-          >
-            <RotateCcw size={19} />
-            <span>Returns &amp; Refunds</span>
-          </button>
-
-          <button
-            type="button"
-            className={navItemClass(isCustomersPage)}
-            onClick={goToCustomers}
-          >
-            <Users size={19} />
-            <span>Customers</span>
-          </button>
-
-        </div>
-
-        {/* SIDEBAR BOTTOM */}
-
-        <div className="mt-auto pt-[25px] border-t border-[#29292d]">
-
-          <div className="flex items-center gap-[12px] px-[5px] pb-[20px]">
-
-            <div className="w-[38px] h-[38px] flex items-center justify-center bg-[#ff5145] rounded-full font-bold">
-              {adminData?.name
-                ? adminData.name.charAt(0).toUpperCase()
-                : "A"}
-            </div>
-
-            <div>
-              <strong className="block text-[13px]">
-                {adminData?.name || "Administrator"}
-              </strong>
-
-              <span className="block mt-[5px] text-[#888] text-[11px]">Admin</span>
-            </div>
-
-          </div>
-
-          <button
-            type="button"
-            className="w-full flex items-center gap-[12px] p-[12px] bg-transparent border border-[#333] rounded-[8px] text-[#bbb] cursor-pointer hover:text-[#ff6257] hover:border-[#ff5145]"
-            onClick={handleLogout}
-          >
-            <LogOut size={18} />
-            Logout
-          </button>
-
-        </div>
-
-      </aside>
-
-      {/* MAIN CONTENT */}
-
-      <main className="flex-1 min-w-0 p-[35px] max-[1000px]:p-[25px] max-[700px]:w-full max-[700px]:pt-[75px] max-[700px]:px-[18px] max-[700px]:pb-[25px]">
+    <main className="flex-1 min-w-0 p-[35px] max-[1000px]:p-[25px] max-[700px]:w-full max-[700px]:pt-[25px] max-[700px]:px-[18px] max-[700px]:pb-[25px]">
 
         {/* TOPBAR */}
 
@@ -612,6 +417,23 @@ function AdminDashboard() {
               </div>
             </button>
 
+            {/* MANAGE COUPONS */}
+
+            <button
+              type="button"
+              className="flex items-center gap-[18px] p-[22px] bg-[#171719] border border-[#2b2b2f] rounded-[12px] text-white text-left cursor-pointer transition-all duration-200 hover:border-[#ff5145] hover:-translate-y-[2px]"
+              onClick={goToCoupons}
+            >
+              <div className="w-[48px] h-[48px] shrink-0 flex items-center justify-center bg-[#292022] rounded-[10px] text-[#ff6257]">
+                <TicketPercent size={24} />
+              </div>
+
+              <div>
+                <h3 className="m-0 mb-[8px] text-[15px] font-bold">Manage Coupons</h3>
+                <p className="m-0 text-[#888] text-[12px]">Create promo codes and discount rules</p>
+              </div>
+            </button>
+
             {/* MANAGE CUSTOMERS */}
 
             <button
@@ -641,8 +463,6 @@ function AdminDashboard() {
         </footer>
 
       </main>
-
-    </div>
   );
 }
 

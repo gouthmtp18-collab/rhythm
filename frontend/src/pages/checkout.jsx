@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -12,10 +12,38 @@ import {
   ArrowLeft,
   Truck,
   ShieldCheck,
+  TicketPercent,
+  X,
 } from "lucide-react";
 
 import { useCart } from "../context/cartContext";
-import { parseJsonResponse } from "../context/apiHelper";
+import { authorizedFetch, parseJsonResponse } from "../context/apiHelper";
+
+const API_URL = "http://localhost:5000/api";
+
+const loadRazorpayScript = () =>
+  new Promise((resolve) => {
+    if (window.Razorpay) {
+      resolve(true);
+      return;
+    }
+
+    const existing = document.querySelector(
+      'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
+    );
+    if (existing) {
+      existing.addEventListener("load", () => resolve(Boolean(window.Razorpay)));
+      existing.addEventListener("error", () => resolve(false));
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => resolve(Boolean(window.Razorpay));
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
 
 function Checkout() {
   const navigate = useNavigate();
@@ -25,6 +53,14 @@ function Checkout() {
   const [paymentMethod, setPaymentMethod] = useState("cod");
   const [message, setMessage] = useState("");
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+
+  const [couponInput, setCouponInput] = useState("");
+  const [availableCoupons, setAvailableCoupons] = useState([]);
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [discountAmount, setDiscountAmount] = useState(0);
+  const [couponMessage, setCouponMessage] = useState("");
+  const [couponError, setCouponError] = useState("");
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
 
   const [address, setAddress] = useState({
     fullName: "",
@@ -46,7 +82,94 @@ function Checkout() {
   );
 
   const shipping = subtotal >= 5000 ? 0 : 99;
-  const total = subtotal + shipping;
+  const effectiveDiscount = appliedCoupon
+    ? Math.min(discountAmount, subtotal)
+    : 0;
+  const total = Math.max(0, subtotal - effectiveDiscount) + shipping;
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadCoupons = async () => {
+      try {
+        const res = await authorizedFetch(
+          `${API_URL}/coupons/available`,
+          { method: "GET" },
+          "user",
+          navigate
+        );
+        if (!res || !res.ok) return;
+        const data = await parseJsonResponse(res);
+        if (!cancelled && Array.isArray(data.coupons)) {
+          setAvailableCoupons(data.coupons);
+        }
+      } catch {
+        // Optional helper list; checkout continues even if coupons fail to load
+      }
+    };
+    loadCoupons();
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate]);
+
+  const handleApplyCoupon = async (codeOverride = null) => {
+    const code = String(codeOverride ?? couponInput).trim().toUpperCase();
+    setCouponError("");
+    setCouponMessage("");
+
+    if (!code) {
+      setCouponError("Please enter a coupon code.");
+      return;
+    }
+
+    if (subtotal <= 0) {
+      setCouponError("Your cart is empty.");
+      return;
+    }
+
+    try {
+      setApplyingCoupon(true);
+      const response = await authorizedFetch(
+        `${API_URL}/coupons/validate`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code, subtotal }),
+        },
+        "user",
+        navigate
+      );
+      if (!response) return;
+
+      const data = await parseJsonResponse(response);
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Invalid coupon code");
+      }
+
+      setCouponInput(data.coupon.code);
+      setAppliedCoupon(data.coupon);
+      setDiscountAmount(Number(data.discountAmount || 0));
+      setCouponMessage(
+        `${data.coupon.code} applied! You save ₹${Number(
+          data.discountAmount || 0
+        ).toLocaleString("en-IN")}.`
+      );
+    } catch (err) {
+      setAppliedCoupon(null);
+      setDiscountAmount(0);
+      setCouponError(err.message || "Unable to apply coupon");
+    } finally {
+      setApplyingCoupon(false);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setDiscountAmount(0);
+    setCouponInput("");
+    setCouponMessage("");
+    setCouponError("");
+  };
 
   // ADDRESS CHANGE
 
@@ -70,6 +193,17 @@ function Checkout() {
     }
   };
 
+  const finalizeOrderSuccess = (createdOrder, methodLabel) => {
+    clearCart();
+    navigate("/order-success", {
+      replace: true,
+      state: {
+        order: createdOrder,
+        paymentMethod: methodLabel,
+      },
+    });
+  };
+
   // PLACE ORDER
 
   const handlePlaceOrder = async (event) => {
@@ -83,50 +217,25 @@ function Checkout() {
       return;
     }
 
-    // Razorpay is not integrated in this checkout flow yet.
-    if (paymentMethod === "upi") {
-      setMessage(
-        "Online payment is not available yet. Please select Cash on Delivery."
-      );
-      return;
-    }
-
     try {
       setIsPlacingOrder(true);
 
-      // Get authentication token
-      const token = localStorage.getItem("rhythm-token");
-
-      if (!token) {
-        setMessage("Please login before placing your order.");
-        navigate("/login");
-        return;
-      }
-
-      // Prepare cart products for backend
       const orderItems = cartItems.map((item) => ({
         productId:
           item._id ||
           item.id ||
           item.product?._id ||
           item.product,
-
         quantity: Number(item.quantity || 1),
       }));
 
-      // Validate product IDs
-      const invalidProduct = orderItems.some(
-        (item) => !item.productId
-      );
-
-      if (invalidProduct) {
+      if (orderItems.some((item) => !item.productId)) {
         setMessage(
           "Product information is missing. Please refresh your cart."
         );
         return;
       }
 
-      // Prepare delivery address
       const shippingAddress = {
         name: address.fullName,
         phone: address.phone,
@@ -136,46 +245,145 @@ function Checkout() {
         pincode: address.pincode,
       };
 
-      // Send order request to backend
-      const response = await fetch(
-        "http://localhost:5000/api/orders",
+      const couponCode = appliedCoupon?.code || "";
+
+      if (paymentMethod === "razorpay") {
+        const scriptReady = await loadRazorpayScript();
+        if (!scriptReady) {
+          throw new Error(
+            "Unable to load Razorpay Checkout. Check your internet connection."
+          );
+        }
+
+        const createRes = await authorizedFetch(
+          `${API_URL}/orders/razorpay/create-order`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              items: orderItems,
+              shippingAddress,
+              couponCode,
+            }),
+          },
+          "user",
+          navigate
+        );
+        if (!createRes) return;
+
+        const createData = await parseJsonResponse(createRes);
+        if (!createRes.ok || !createData.success) {
+          throw new Error(
+            createData.message || "Unable to initiate Razorpay payment."
+          );
+        }
+
+        let savedUser = {};
+        try {
+          savedUser = JSON.parse(localStorage.getItem("rhythm-user") || "{}");
+        } catch {
+          savedUser = {};
+        }
+
+        await new Promise((resolve, reject) => {
+          const rzp = new window.Razorpay({
+            key: createData.keyId,
+            amount: createData.razorpayOrder.amount,
+            currency: createData.razorpayOrder.currency || "INR",
+            name: "RHYTHM",
+            description: "Musical Instruments Order Payment",
+            order_id: createData.razorpayOrder.id,
+            prefill: {
+              name: shippingAddress.name,
+              contact: shippingAddress.phone,
+              email: savedUser.email || "",
+            },
+            theme: { color: "#ff5145" },
+            modal: {
+              ondismiss: () => {
+                reject(new Error("Payment was cancelled before completion."));
+              },
+            },
+            handler: async (paymentResponse) => {
+              try {
+                const verifyRes = await authorizedFetch(
+                  `${API_URL}/orders/razorpay/verify`,
+                  {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      razorpay_order_id: paymentResponse.razorpay_order_id,
+                      razorpay_payment_id: paymentResponse.razorpay_payment_id,
+                      razorpay_signature: paymentResponse.razorpay_signature,
+                      items: orderItems,
+                      shippingAddress,
+                      couponCode,
+                    }),
+                  },
+                  "user",
+                  navigate
+                );
+                if (!verifyRes) {
+                  resolve();
+                  return;
+                }
+
+                const verifyData = await parseJsonResponse(verifyRes);
+                if (!verifyRes.ok || !verifyData.success || !verifyData.order) {
+                  throw new Error(
+                    verifyData.message || "Payment verification failed."
+                  );
+                }
+
+                finalizeOrderSuccess(verifyData.order, "Razorpay");
+                resolve();
+              } catch (verifyErr) {
+                reject(verifyErr);
+              }
+            },
+          });
+
+          rzp.on("payment.failed", (failureResp) => {
+            reject(
+              new Error(
+                failureResp?.error?.description ||
+                  "Razorpay payment failed. Please try again."
+              )
+            );
+          });
+
+          rzp.open();
+        });
+
+        return;
+      }
+
+      // Cash on Delivery flow
+      const response = await authorizedFetch(
+        `${API_URL}/orders`,
         {
           method: "POST",
-
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             items: orderItems,
             shippingAddress,
             paymentMethod: "COD",
+            couponCode,
           }),
-        }
+        },
+        "user",
+        navigate
       );
+      if (!response) return;
 
       const data = await parseJsonResponse(response);
 
-      if (response.status === 401) {
-        localStorage.removeItem("rhythm-token");
-        localStorage.removeItem("rhythm-user");
-        navigate("/login", { replace: true });
-        return;
-      }
-
-      // Check backend response
       if (!response.ok || data.success === false) {
-        throw new Error(
-          data.message || "Failed to place your order."
-        );
+        throw new Error(data.message || "Failed to place your order.");
       }
 
-      // Get created order from backend
       const createdOrder =
-        data.order ||
-        data.data?.order ||
-        data.data;
+        data.order || data.data?.order || data.data;
 
       if (!createdOrder) {
         throw new Error(
@@ -183,18 +391,7 @@ function Checkout() {
         );
       }
 
-      // Clear cart after successful order placement
-      clearCart();
-
-      // Navigate to Order Success page
-      navigate("/order-success", {
-        replace: true,
-        state: {
-          order: createdOrder,
-          paymentMethod: "COD",
-        },
-      });
-
+      finalizeOrderSuccess(createdOrder, "COD");
     } catch (error) {
       console.error("Place order error:", error);
 
@@ -638,7 +835,7 @@ function Checkout() {
 
                   <label
                     className={`flex items-center gap-[15px] p-[20px] border rounded-[6px] cursor-pointer transition-[border-color] duration-200 ${
-                      paymentMethod === "upi"
+                      paymentMethod === "razorpay"
                         ? "border-[#ff5145] bg-[#211312]"
                         : "bg-[#0c0c0e] border-[#303034]"
                     }`}
@@ -646,8 +843,8 @@ function Checkout() {
                     <input
                       type="radio"
                       name="payment"
-                      value="upi"
-                      checked={paymentMethod === "upi"}
+                      value="razorpay"
+                      checked={paymentMethod === "razorpay"}
                       onChange={(event) =>
                         setPaymentMethod(event.target.value)
                       }
@@ -657,9 +854,9 @@ function Checkout() {
                     <CreditCard size={22} className="text-[#ff5145]" />
 
                     <div className="flex flex-col gap-[7px]">
-                      <strong className="text-[14px]">UPI / Online Payment</strong>
+                      <strong className="text-[14px]">Razorpay Online Payment</strong>
                       <p className="m-0 text-[#85858d] text-[12px]">
-                        Razorpay integration required.
+                        Pay securely via UPI, Cards, NetBanking, or Wallets.
                       </p>
                     </div>
                   </label>
@@ -709,6 +906,76 @@ function Checkout() {
 
             <h2 className="mt-0 mx-0 mb-[25px] text-[#ffffff] text-[20px]">Price Details</h2>
 
+            {/* COUPON INPUT */}
+            <div className="mb-[22px] pb-[18px] border-b border-[#292929]">
+              <label className="flex items-center gap-[6px] text-[#d5d5db] text-[12px] font-semibold mb-[10px]">
+                <TicketPercent size={15} className="text-[#ff5145]" />
+                Apply Promo Coupon
+              </label>
+
+              <div className="flex gap-[8px]">
+                <input
+                  type="text"
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                  placeholder="Enter code"
+                  disabled={Boolean(appliedCoupon)}
+                  className="flex-1 min-w-0 py-[9px] px-[12px] bg-[#0c0c0e] border border-[#303034] rounded-[5px] text-white text-[13px] outline-none focus:border-[#ff5145] disabled:opacity-60"
+                />
+
+                {appliedCoupon ? (
+                  <button
+                    type="button"
+                    onClick={handleRemoveCoupon}
+                    className="py-[9px] px-[12px] bg-[#2a1919] border border-[#5a2d2d] rounded-[5px] text-[#ff8888] text-[12px] font-semibold cursor-pointer flex items-center gap-[4px]"
+                  >
+                    <X size={14} />
+                    Remove
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleApplyCoupon()}
+                    disabled={applyingCoupon}
+                    className="py-[9px] px-[14px] bg-[#ff5145] border-0 rounded-[5px] text-white text-[12px] font-bold cursor-pointer hover:bg-[#e83d32] disabled:opacity-60"
+                  >
+                    {applyingCoupon ? "..." : "Apply"}
+                  </button>
+                )}
+              </div>
+
+              {couponMessage && (
+                <p className="mt-[8px] mb-0 text-[#43d98b] text-[12px]">
+                  {couponMessage}
+                </p>
+              )}
+              {couponError && (
+                <p className="mt-[8px] mb-0 text-[#ff7b73] text-[12px]">
+                  {couponError}
+                </p>
+              )}
+
+              {availableCoupons.length > 0 && !appliedCoupon && (
+                <div className="mt-[10px] flex flex-wrap gap-[6px]">
+                  {availableCoupons.slice(0, 4).map((c) => (
+                    <button
+                      key={c._id}
+                      type="button"
+                      onClick={() => handleApplyCoupon(c.code)}
+                      className="py-[4px] px-[9px] bg-[#1e1e24] border border-[#32323a] rounded-[4px] text-[#ffb2ac] text-[11px] font-semibold cursor-pointer hover:border-[#ff5145]"
+                      title={c.description || c.code}
+                    >
+                      {c.code} (
+                      {c.discountType === "PERCENT"
+                        ? `${c.discountValue}% OFF`
+                        : `₹${c.discountValue} OFF`}
+                      )
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="flex justify-between items-center gap-[15px] mb-[20px]">
               <span className="text-[#a5a5ad] text-[13px]">
                 Price ({cartItems.length} item
@@ -719,6 +986,18 @@ function Checkout() {
                 ₹{subtotal.toLocaleString("en-IN")}
               </strong>
             </div>
+
+            {effectiveDiscount > 0 && (
+              <div className="flex justify-between items-center gap-[15px] mb-[20px]">
+                <span className="text-[#43d98b] text-[13px]">
+                  Coupon Discount ({appliedCoupon?.code})
+                </span>
+
+                <strong className="text-[#43d98b] text-[13px]">
+                  -₹{effectiveDiscount.toLocaleString("en-IN")}
+                </strong>
+              </div>
+            )}
 
             <div className="flex justify-between items-center gap-[15px] mb-[20px]">
               <span className="text-[#a5a5ad] text-[13px]">Delivery Charges</span>

@@ -13,7 +13,11 @@ import {
 } from "lucide-react";
 
 import { useCart } from "../context/cartContext";
-import { parseJsonResponse } from "../context/apiHelper";
+import {
+  clearCustomerSession,
+  isTokenExpired,
+  parseJsonResponse,
+} from "../context/apiHelper";
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -39,7 +43,11 @@ useEffect(() => {
       console.error("Error loading saved user:", error);
     }
 
-    if (!token) {
+    if (!token || isTokenExpired(token)) {
+      if (token) {
+        localStorage.removeItem("rhythm-token");
+        localStorage.removeItem("rhythm-user");
+      }
       setProfileImage("");
       return;
     }
@@ -56,8 +64,7 @@ useEffect(() => {
       );
 
       if (response.status === 401) {
-        localStorage.removeItem("rhythm-token");
-        localStorage.removeItem("rhythm-user");
+        clearCustomerSession();
         setProfileImage("");
         return;
       }
@@ -87,9 +94,11 @@ useEffect(() => {
   loadProfileImage();
 
   window.addEventListener("profileUpdated", loadProfileImage);
+  window.addEventListener("storage", loadProfileImage);
 
   return () => {
     window.removeEventListener("profileUpdated", loadProfileImage);
+    window.removeEventListener("storage", loadProfileImage);
   };
 }, []);
 
