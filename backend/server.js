@@ -1,5 +1,8 @@
 
 require("dotenv").config();
+console.log("Google Client ID loaded:",
+  Boolean(process.env.GOOGLE_CLIENT_ID)
+);
 
 const express = require("express");
 const cors = require("cors");
