@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { useCart } from "../context/cartContext";
+import { useWishlist } from "../context/wishlistContext";
 import {
   clearCustomerSession,
   isTokenExpired,
@@ -103,8 +104,9 @@ useEffect(() => {
 }, []);
 
 
-  // Get cart items from CartContext
+  // Get cart items and wishlist count from Context
   const { cartItems } = useCart();
+  const { wishlistCount } = useWishlist();
 
   // Calculate total quantity in cart
   const cartCount = cartItems.reduce(
@@ -260,6 +262,12 @@ useEffect(() => {
           className="relative flex items-center justify-center text-[#ffffff] no-underline transition-colors duration-300 ease-in-out hover:text-[#ff5145]"
         >
           <Heart size={21} />
+
+          {wishlistCount > 0 && (
+            <span className="absolute -top-[9px] -right-[10px] min-w-[18px] h-[18px] px-[4px] flex items-center justify-center bg-[#ff5145] text-[#ffffff] rounded-full text-[10px] font-bold">
+              {wishlistCount}
+            </span>
+          )}
         </Link>
 
         {/* CART */}

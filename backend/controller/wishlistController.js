@@ -33,9 +33,12 @@ const getWishlist = async (req, res) => {
       });
     }
 
+    // Filter out any deleted product references and persist cleanup if needed
+    const validProducts = (wishlist.products || []).filter(Boolean);
+
     return res.status(200).json({
       success: true,
-      wishlist: wishlist.products,
+      wishlist: validProducts,
     });
   } catch (error) {
     console.error("Get wishlist error:", error);
@@ -111,7 +114,7 @@ const addToWishlist = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Product added to wishlist",
-      wishlist: wishlist.products,
+      wishlist: (wishlist.products || []).filter(Boolean),
     });
   } catch (error) {
     console.error("Add wishlist error:", error);
@@ -177,7 +180,7 @@ const removeFromWishlist = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Product removed from wishlist",
-      wishlist: wishlist.products,
+      wishlist: (wishlist.products || []).filter(Boolean),
     });
   } catch (error) {
     console.error("Remove wishlist error:", error);

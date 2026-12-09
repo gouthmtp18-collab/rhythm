@@ -14,9 +14,11 @@ import {
   Minus,
   Plus,
   Star,
+  Heart,
 } from "lucide-react";
 
 import { useCart } from "../context/cartContext";
+import { useWishlist } from "../context/wishlistContext";
 import { parseJsonResponse } from "../context/apiHelper";
 
 function ProductDetails() {
@@ -25,6 +27,7 @@ const navigate = useNavigate();
 const location = useLocation();
 
   const { addToCart } = useCart();
+  const { isInWishlist, mutatingIds, toggleWishlistItem } = useWishlist();
 
   const stateProduct = location.state?.product;
   const matchedStateProduct =
@@ -281,18 +284,51 @@ const location = useLocation();
             </div>
           </div>
 
-          {/* Add to cart */}
-          <button
-            className="w-full min-h-[53px] flex items-center justify-center gap-[12px] bg-[#ff5145] border border-[#ff5145] rounded-[5px] text-[#ffffff] text-[12px] font-bold tracking-[1.2px] cursor-pointer transition-all duration-250 hover:not-disabled:bg-[#e83d32] hover:not-disabled:border-[#e83d32] hover:not-disabled:-translate-y-[2px] hover:not-disabled:shadow-[0_8px_25px_rgba(255,81,69,0.2)] disabled:bg-[#38383e] disabled:border-[#38383e] disabled:cursor-not-allowed disabled:text-[#888890]"
-            onClick={handleAddToCart}
-            disabled={!inStock}
-          >
-            <ShoppingBag size={19} />
+          {/* Add to cart & Wishlist */}
+          <div className="flex gap-[12px] items-stretch">
+            <button
+              className="flex-1 min-h-[53px] flex items-center justify-center gap-[12px] bg-[#ff5145] border border-[#ff5145] rounded-[5px] text-[#ffffff] text-[12px] font-bold tracking-[1.2px] cursor-pointer transition-all duration-250 hover:not-disabled:bg-[#e83d32] hover:not-disabled:border-[#e83d32] hover:not-disabled:-translate-y-[2px] hover:not-disabled:shadow-[0_8px_25px_rgba(255,81,69,0.2)] disabled:bg-[#38383e] disabled:border-[#38383e] disabled:cursor-not-allowed disabled:text-[#888890]"
+              onClick={handleAddToCart}
+              disabled={!inStock}
+            >
+              <ShoppingBag size={19} />
 
-            {inStock
-              ? "ADD TO CART"
-              : "OUT OF STOCK"}
-          </button>
+              {inStock
+                ? "ADD TO CART"
+                : "OUT OF STOCK"}
+            </button>
+
+            <button
+              type="button"
+              disabled={Boolean(mutatingIds[String(product._id || product.id || "")])}
+              onClick={async () => {
+                const res = await toggleWishlistItem(product);
+                if (res?.reason === "UNAUTHORIZED") {
+                  navigate("/login");
+                }
+              }}
+              aria-label={
+                isInWishlist(product._id || product.id)
+                  ? "Remove from wishlist"
+                  : "Save to wishlist"
+              }
+              title={
+                isInWishlist(product._id || product.id)
+                  ? "Remove from wishlist"
+                  : "Save to wishlist"
+              }
+              className={`w-[56px] min-h-[53px] shrink-0 flex items-center justify-center rounded-[5px] border cursor-pointer transition-all duration-200 disabled:opacity-60 ${
+                isInWishlist(product._id || product.id)
+                  ? "bg-[rgba(255,81,69,0.14)] border-[#ff5145] text-[#ff5145]"
+                  : "bg-[#18181c] border-[#38383e] text-[#ddd] hover:border-[#ff5145] hover:text-[#ff5145]"
+              }`}
+            >
+              <Heart
+                size={20}
+                fill={isInWishlist(product._id || product.id) ? "currentColor" : "none"}
+              />
+            </button>
+          </div>
 
           <p className="text-center text-[#77777f] text-[11px] mt-[13px] mb-[30px]">
             Secure checkout · Easy returns

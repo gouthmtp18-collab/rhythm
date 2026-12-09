@@ -36,6 +36,7 @@ import MainLayout from "./components/MainLayout";
 import ProtectedRoute from "./components/protectedRoute";
 import GuestRoute from "./components/GuestRoute";
 import ScrollToTop from "./components/ScrollToTop";
+import WishlistModal from "./components/WishlistModal";
 
 // ADMIN PAGES
 
@@ -57,6 +58,7 @@ function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <WishlistModal />
       <Routes>
 
         {/* DEFAULT ROUTE */}

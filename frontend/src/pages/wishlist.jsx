@@ -1,5 +1,5 @@
 
-import React, { useCallback, useEffect, useState } from "react";
+import React from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -12,18 +12,21 @@ import {
 } from "lucide-react";
 
 import { useCart } from "../context/cartContext";
-import { parseJsonResponse } from "../context/apiHelper";
+import { useWishlist } from "../context/wishlistContext";
 
 function Wishlist() {
   const navigate = useNavigate();
   const { addToCart } = useCart();
+  const {
+    wishlistItems: wishlist,
+    loading,
+    mutatingIds,
+    fetchWishlist,
+    removeFromWishlist,
+    showWishlistModal,
+  } = useWishlist();
 
-  const [wishlist, setWishlist] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [removingId, setRemovingId] = useState(null);
-
-  const API_URL = "http://localhost:5000/api";
+  const error = "";
 
   // Get the actual product from a wishlist entry
   const getProduct = (item) => {
@@ -43,87 +46,6 @@ function Wishlist() {
     );
   };
 
-  // Authentication headers
-  const getAuthHeaders = () => {
-    const token = localStorage.getItem("rhythm-token");
-
-    if (!token) {
-      throw new Error("Please login to access your wishlist");
-    }
-
-    return {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    };
-  };
-
-  // Fetch wishlist products
-  const fetchWishlist = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const token = localStorage.getItem("rhythm-token");
-
-      if (!token) {
-        navigate("/login", { replace: true });
-        return;
-      }
-
-      const response = await fetch(`${API_URL}/wishlist`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      const data = await parseJsonResponse(response);
-
-      if (response.status === 401) {
-        localStorage.removeItem("rhythm-token");
-        localStorage.removeItem("rhythm-user");
-
-        navigate("/login", { replace: true });
-        return;
-      }
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || "Failed to load wishlist"
-        );
-      }
-
-      setWishlist(data.wishlist || data.products || []);
-    } catch (err) {
-      setError(err.message || "Something went wrong");
-    } finally {
-      setLoading(false);
-    }
-  }, [navigate]);
-
-  // Load wishlist when page opens
-  useEffect(() => {
-    fetchWishlist();
-  }, [fetchWishlist]);
-
-  // Navigate to product details
-  const handleProductClick = (item) => {
-    const product = getProduct(item);
-    const productId = getProductId(item);
-
-    if (!productId || productId === "undefined") {
-      console.error("Product ID missing:", item);
-      return;
-    }
-
-    navigate(`/product/${productId}`, {
-      state: {
-        product,
-      },
-    });
-  };
-
   // Remove product from wishlist
   const handleRemove = async (item) => {
     const productId = getProductId(item);
@@ -133,47 +55,14 @@ function Wishlist() {
       return;
     }
 
-    try {
-      setRemovingId(productId);
-
-      const response = await fetch(
-        `${API_URL}/wishlist/${productId}`,
-        {
-          method: "DELETE",
-          headers: getAuthHeaders(),
-        }
-      );
-
-      const data = await parseJsonResponse(response);
-
-      if (response.status === 401) {
-        localStorage.removeItem("rhythm-token");
-        localStorage.removeItem("rhythm-user");
-
-        navigate("/login", { replace: true });
-        return;
-      }
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || "Failed to remove product"
-        );
-      }
-
-      setWishlist((prev) =>
-        prev.filter(
-          (item) => getProductId(item) !== productId
-        )
-      );
-    } catch (err) {
-      alert(err.message || "Unable to remove product");
-    } finally {
-      setRemovingId(null);
+    const res = await removeFromWishlist(item, { openModal: true });
+    if (res?.reason === "UNAUTHORIZED") {
+      navigate("/login", { replace: true });
     }
   };
 
-  // Add product to cart
-  const handleAddToCart = (item) => {
+  // Add product to cart and automatically remove it from wishlist
+  const handleAddToCart = async (item) => {
     const product = getProduct(item);
     const productId = getProductId(item);
 
@@ -183,12 +72,32 @@ function Wishlist() {
     }
 
     if (typeof product.stock === "number" && product.stock <= 0) {
-      alert("This product is currently out of stock.");
+      showWishlistModal({
+        type: "error",
+        title: "Out of Stock",
+        message: `${product.name || "This product"} is currently out of stock.`,
+        product,
+      });
       return;
     }
 
     addToCart(product);
-    alert(`${product.name || "Product"} added to cart!`);
+
+    const removeResult = await removeFromWishlist(item, { openModal: false });
+    if (removeResult?.reason === "UNAUTHORIZED") {
+      navigate("/login", { replace: true });
+      return;
+    }
+
+    showWishlistModal({
+      type: "moved_to_cart",
+      title: "Added to Cart",
+      message: `${
+        product.name || "Product"
+      } has been added to your cart and removed from your wishlist.`,
+      product,
+      actionTarget: "cart",
+    });
   };
 
   // Loading screen
@@ -331,14 +240,15 @@ function Wishlist() {
 
                       <button
                         type="button"
-                        className="flex items-center justify-center gap-[10px] flex-1 min-h-[48px] py-[12px] px-[15px] max-[380px]:p-[10px] bg-[#ff5145] border border-[#ff5145] rounded-[10px] text-[#ffffff] text-[12px] max-[600px]:text-[11px] font-extrabold tracking-[0.5px] cursor-pointer transition-all duration-300 hover:bg-[#e63d32] hover:-translate-y-[2px]"
+                        className="flex items-center justify-center gap-[10px] flex-1 min-h-[48px] py-[12px] px-[15px] max-[380px]:p-[10px] bg-[#ff5145] border border-[#ff5145] rounded-[10px] text-[#ffffff] text-[12px] max-[600px]:text-[11px] font-extrabold tracking-[0.5px] cursor-pointer transition-all duration-300 hover:bg-[#e63d32] hover:-translate-y-[2px] disabled:opacity-60 disabled:cursor-not-allowed"
+                        disabled={Boolean(mutatingIds[productId])}
                         onClick={(event) => {
                           event.stopPropagation();
                           handleAddToCart(item);
                         }}
                       >
                         <ShoppingBag size={17} />
-                        ADD TO CART
+                        {mutatingIds[productId] ? "MOVING..." : "ADD TO CART"}
                       </button>
 
                       <button
@@ -348,11 +258,11 @@ function Wishlist() {
                           event.stopPropagation();
                           handleRemove(item);
                         }}
-                        disabled={removingId === productId}
+                        disabled={Boolean(mutatingIds[productId])}
                         title="Remove from wishlist"
                       >
-                        {removingId === productId ? (
-                          <Loader2 size={18} />
+                        {mutatingIds[productId] ? (
+                          <Loader2 size={18} className="animate-spin" />
                         ) : (
                           <Trash2 size={18} />
                         )}

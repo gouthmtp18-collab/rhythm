@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { useCart } from "../context/cartContext";
+import { useWishlist } from "../context/wishlistContext";
 import { parseJsonResponse } from "../context/apiHelper";
 
 const categories = [
@@ -166,9 +167,10 @@ const heroSlides = [
 function Home() {
   const navigate = useNavigate();
   const { addToCart } = useCart();
+  const { isInWishlist, mutatingIds, toggleWishlistItem, showWishlistModal } =
+    useWishlist();
 
   const [storeProducts, setStoreProducts] = useState([]);
-  const [wishlist, setWishlist] = useState([]);
   const [activeTab, setActiveTab] = useState("Bestsellers");
   const [email, setEmail] = useState("");
   const [activeSlide, setActiveSlide] = useState(0);
@@ -201,22 +203,37 @@ function Home() {
     fetchProducts();
   }, []);
 
-  const toggleWishlist = (productName) => {
-    setWishlist((previous) =>
-      previous.includes(productName)
-        ? previous.filter((item) => item !== productName)
-        : [...previous, productName]
-    );
+  const toggleWishlist = async (product) => {
+    if (!product?._id) {
+      navigate(`/products?search=${encodeURIComponent(product?.name || "")}`);
+      return;
+    }
+
+    const result = await toggleWishlistItem(product);
+    if (result?.reason === "UNAUTHORIZED") {
+      navigate("/login");
+    }
   };
 
   const handleAddToCart = (product) => {
     if (product._id) {
       if (typeof product.stock === "number" && product.stock <= 0) {
-        alert("This product is currently out of stock.");
+        showWishlistModal({
+          type: "error",
+          title: "Out of Stock",
+          message: "This product is currently out of stock.",
+          product,
+        });
         return;
       }
       addToCart(product);
-      alert(`${product.name} added to cart!`);
+      showWishlistModal({
+        type: "moved_to_cart",
+        title: "Added to Cart",
+        message: `${product.name} has been added to your cart.`,
+        product,
+        actionTarget: "cart",
+      });
       return;
     }
 
@@ -477,7 +494,7 @@ function Home() {
             const productKey = product._id || product.name;
             const formattedPrice = `₹${Number(product.price || 0).toLocaleString("en-IN")}`;
             const inStock = product.stock === undefined || Number(product.stock) > 0;
-            const isWishlisted = wishlist.includes(product.name);
+            const isWishlisted = product._id ? isInWishlist(product._id) : false;
 
             return (
             <article className="group" key={productKey}>
@@ -491,11 +508,12 @@ function Home() {
                 <span className="absolute top-[14px] left-[14px] bg-[#eee] text-[#111] py-[6px] px-[9px] text-[8px] font-bold">{product.label || "FEATURED"}</span>
 
                 <button
-                  className={`absolute top-[12px] right-[12px] w-[28px] h-[28px] border-0 rounded-full bg-[#eee] grid place-items-center cursor-pointer ${
+                  className={`absolute top-[12px] right-[12px] w-[28px] h-[28px] border-0 rounded-full bg-[#eee] grid place-items-center cursor-pointer disabled:opacity-60 ${
                     isWishlisted ? "text-[#f32d27]" : "text-[#111]"
                   }`}
-                  aria-label="Add to wishlist"
-                  onClick={() => toggleWishlist(product.name)}
+                  aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                  disabled={Boolean(product._id && mutatingIds[String(product._id)])}
+                  onClick={() => toggleWishlist(product)}
                 >
                   <Heart size={16} fill={isWishlisted ? "currentColor" : "none"} />
                 </button>
