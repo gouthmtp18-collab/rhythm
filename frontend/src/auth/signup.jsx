@@ -119,7 +119,7 @@ function Signup() {
   };
 
   const response1 = await fetch(
-    "http://localhost:5000/api/auth/send-otp",
+    "http://localhost:5000/api/auth/signup",
     {
       method: "POST",
       headers: {
