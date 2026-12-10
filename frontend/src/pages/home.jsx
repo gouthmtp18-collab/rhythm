@@ -228,7 +228,8 @@ function Home() {
         });
         return;
       }
-      addToCart(product);
+      const cartResult = addToCart(product);
+      if (!cartResult?.ok) return;
       showWishlistModal({
         type: "moved_to_cart",
         title: "Added to Cart",

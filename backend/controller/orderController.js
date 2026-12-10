@@ -12,6 +12,8 @@ const {
 } = require("../config/couponHelper");
 const { streamOrderInvoicePdf } = require("../config/invoiceGenerator");
 
+const MAX_CART_PRODUCTS = 5;
+
 const escapeRegex = (value) =>
   String(value || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -81,12 +83,23 @@ const prepareOrderData = async ({
   }
 
   const requestedMap = new Map();
+  let totalRequestedQuantity = 0;
+
   for (const item of items) {
     const productRef = item.productId || item.product;
     const quantity = Number(item.quantity);
 
     if (!productRef || !Number.isInteger(quantity) || quantity < 1) {
       const err = new Error("Invalid product or quantity");
+      err.statusCode = 400;
+      throw err;
+    }
+
+    totalRequestedQuantity += quantity;
+    if (totalRequestedQuantity > MAX_CART_PRODUCTS) {
+      const err = new Error(
+        `Maximum ${MAX_CART_PRODUCTS} products allowed in cart per order.`
+      );
       err.statusCode = 400;
       throw err;
     }

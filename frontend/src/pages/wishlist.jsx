@@ -81,7 +81,10 @@ function Wishlist() {
       return;
     }
 
-    addToCart(product);
+    const cartResult = addToCart(product);
+    if (!cartResult?.ok) {
+      return;
+    }
 
     const removeResult = await removeFromWishlist(item, { openModal: false });
     if (removeResult?.reason === "UNAUTHORIZED") {

@@ -152,7 +152,8 @@ function Products() {
   // ADD TO CART
 
   const handleAddToCart = (product) => {
-    addToCart(product);
+    const result = addToCart(product);
+    if (!result?.ok) return;
 
     showToast({
       type: "success",

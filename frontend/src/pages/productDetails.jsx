@@ -27,7 +27,7 @@ function ProductDetails() {
 const navigate = useNavigate();
 const location = useLocation();
 
-  const { addToCart } = useCart();
+  const { addToCart, cartCount, maxCartLimit } = useCart();
   const { isInWishlist, mutatingIds, toggleWishlistItem } = useWishlist();
   const { showToast } = useToast();
 
@@ -99,8 +99,14 @@ const location = useLocation();
     };
   }, [id, matchedStateProduct]);
 
+  const remainingCartSlots = Math.max(0, maxCartLimit - cartCount);
+
   const increaseQuantity = () => {
-    if (product && quantity < Number(product.stock)) {
+    const cap = Math.min(
+      Number(product?.stock || 0),
+      Math.max(1, remainingCartSlots || maxCartLimit)
+    );
+    if (product && quantity < cap) {
       setQuantityState({ id, qty: quantity + 1 });
     }
   };
@@ -119,10 +125,8 @@ const location = useLocation();
       return;
     }
 
-    // Add the selected product to your existing cart
-    for (let i = 0; i < quantity; i++) {
-      addToCart(product);
-    }
+    const result = addToCart(product, quantity);
+    if (!result?.ok) return;
 
     showToast({
       type: "success",
@@ -289,7 +293,10 @@ const location = useLocation();
               <button
                 type="button"
                 onClick={increaseQuantity}
-                disabled={quantity >= Number(product.stock)}
+                disabled={
+                  quantity >= Number(product.stock) ||
+                  quantity >= Math.max(1, remainingCartSlots)
+                }
                 className="w-[40px] h-full border-0 bg-[#18181c] text-[#ffffff] flex items-center justify-center cursor-pointer transition-all duration-200 hover:not-disabled:bg-[#ff5145] disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 <Plus size={16} />

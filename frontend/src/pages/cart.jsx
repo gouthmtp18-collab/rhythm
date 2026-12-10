@@ -23,7 +23,9 @@ function Cart() {
     increaseQuantity,
     decreaseQuantity,
     removeFromCart,
+    cartCount,
     cartTotal,
+    maxCartLimit,
   } = useCart();
 
   // Format price in Indian Rupees
@@ -70,11 +72,7 @@ function Cart() {
           </div>
 
           <span className="text-[#888] text-[12px] max-[420px]:text-[10px] font-semibold tracking-[1px] pb-[8px]">
-            {cartItems.reduce(
-              (total, item) => total + item.quantity,
-              0
-            )}{" "}
-            ITEMS
+            {cartCount} / {maxCartLimit} ITEMS
           </span>
 
         </div>
@@ -167,11 +165,12 @@ function Cart() {
                           increaseQuantity(itemKey)
                         }
                         disabled={
-                          typeof item.stock === "number" &&
-                          item.quantity >= item.stock
+                          cartCount >= maxCartLimit ||
+                          (typeof item.stock === "number" &&
+                            item.quantity >= item.stock)
                         }
                         aria-label="Increase quantity"
-                        className="w-[22px] h-[22px] flex items-center justify-center bg-transparent border-0 text-[#aaa] cursor-pointer transition-colors duration-200 hover:text-[#ff5145]"
+                        className="w-[22px] h-[22px] flex items-center justify-center bg-transparent border-0 text-[#aaa] cursor-pointer transition-colors duration-200 hover:not-disabled:text-[#ff5145] disabled:opacity-35 disabled:cursor-not-allowed"
                       >
                         <Plus size={15} />
                       </button>
@@ -248,6 +247,10 @@ function Cart() {
               </div>
 
               <div className="w-full h-[1px] bg-[#303030] my-[25px] mx-0"></div>
+
+              <p className="text-[#9e9ea6] text-[12px] mt-0 mb-[18px]">
+                Cart Limit: <strong className="text-white">{cartCount} / {maxCartLimit}</strong> products maximum per user.
+              </p>
 
               <div className="flex items-center justify-between gap-[15px] mb-[28px]">
 
