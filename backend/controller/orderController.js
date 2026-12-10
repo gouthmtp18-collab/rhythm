@@ -339,15 +339,42 @@ const createRazorpayOrder = async (req, res) => {
     });
 
     const receipt = `rcpt_${Date.now()}_${crypto.randomBytes(2).toString("hex")}`;
-    const razorpayOrder = await razorpay.orders.create({
-      amount: amountInPaise,
-      currency: "INR",
-      receipt,
-      notes: {
-        userId: String(userId),
-        couponCode: prepared.couponCode || "",
-      },
-    });
+    let razorpayOrder;
+    try {
+      razorpayOrder = await razorpay.orders.create({
+        amount: amountInPaise,
+        currency: "INR",
+        receipt,
+        notes: {
+          userId: String(userId),
+          couponCode: prepared.couponCode || "",
+        },
+      });
+    } catch (gatewayError) {
+      const gatewayStatus = Number(gatewayError?.statusCode || 502);
+      const gatewayDesc =
+        gatewayError?.error?.description ||
+        gatewayError?.message ||
+        "Unable to initiate Razorpay payment";
+
+      console.error("Razorpay gateway order error:", gatewayStatus, gatewayDesc);
+
+      // Never forward upstream 401/403 from Razorpay as backend 401/403 (would log user out)
+      const safeStatus =
+        gatewayStatus === 401 || gatewayStatus === 403
+          ? 502
+          : gatewayStatus >= 400 && gatewayStatus < 600
+          ? gatewayStatus
+          : 502;
+
+      return res.status(safeStatus).json({
+        success: false,
+        message:
+          gatewayStatus === 401
+            ? "Razorpay gateway authentication failed. Please verify RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET in backend/.env or use Cash on Delivery."
+            : gatewayDesc,
+      });
+    }
 
     return res.status(200).json({
       success: true,

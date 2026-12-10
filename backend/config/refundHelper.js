@@ -24,14 +24,27 @@ const processGatewayRefund = async ({
       key_secret: keySecret,
     });
 
-    const refund = await razorpay.payments.refund(order.razorpayPaymentId, {
-      amount: Math.round(Number(amount) * 100),
-      speed: "normal",
-      notes: {
-        ...notes,
-        idempotencyKey,
-      },
-    });
+    let refund;
+    try {
+      refund = await razorpay.payments.refund(order.razorpayPaymentId, {
+        amount: Math.round(Number(amount) * 100),
+        speed: "normal",
+        notes: {
+          ...notes,
+          idempotencyKey,
+        },
+      });
+    } catch (gatewayError) {
+      const gatewayDesc =
+        gatewayError?.error?.description ||
+        gatewayError?.message ||
+        "Razorpay refund request failed";
+      const err = new Error(gatewayDesc);
+      const gatewayStatus = Number(gatewayError?.statusCode || 502);
+      err.statusCode =
+        gatewayStatus === 401 || gatewayStatus === 403 ? 502 : gatewayStatus;
+      throw err;
+    }
 
     const isProcessed = refund?.status === "processed";
 
