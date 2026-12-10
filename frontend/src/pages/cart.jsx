@@ -249,7 +249,7 @@ function Cart() {
               <div className="w-full h-[1px] bg-[#303030] my-[25px] mx-0"></div>
 
               <p className="text-[#9e9ea6] text-[12px] mt-0 mb-[18px]">
-                Cart Limit: <strong className="text-white">{cartCount} / {maxCartLimit}</strong> products maximum per user.
+                 
               </p>
 
               <div className="flex items-center justify-between gap-[15px] mb-[28px]">
