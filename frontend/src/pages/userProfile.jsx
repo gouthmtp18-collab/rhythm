@@ -42,6 +42,7 @@ function UserProfile() {
 
   const [isEditing, setIsEditing] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [failedImageSrc, setFailedImageSrc] = useState("");
 
   // CREATE CROPPED IMAGE
 
@@ -564,10 +565,12 @@ function UserProfile() {
               flexShrink: 0,
             }}
           >
-            {user.profileImage ? (
+            {user.profileImage && failedImageSrc !== user.profileImage ? (
               <img
                 src={user.profileImage}
                 alt="User profile"
+                referrerPolicy="no-referrer"
+                onError={() => setFailedImageSrc(user.profileImage)}
                 style={{
                   width: "120px",
                   height: "120px",

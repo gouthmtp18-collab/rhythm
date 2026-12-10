@@ -23,6 +23,7 @@ import {
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileImage, setProfileImage] = useState("");
+  const [failedImageSrc, setFailedImageSrc] = useState("");
   const navigate = useNavigate();
 
 const [search, setSearch] = useState("");
@@ -291,10 +292,12 @@ useEffect(() => {
           title="Profile"
           className="relative w-[42px] h-[42px] min-w-[42px] flex items-center justify-center shrink-0 text-[#ffffff] no-underline transition-colors duration-300 ease-in-out hover:text-[#ff5145]"
         >
-          {profileImage ? (
+          {profileImage && failedImageSrc !== profileImage ? (
             <img
               src={profileImage}
               alt="User Profile"
+              referrerPolicy="no-referrer"
+              onError={() => setFailedImageSrc(profileImage)}
               className="w-[42px] h-[42px] min-w-[42px] max-w-[42px] rounded-full object-cover object-center block border-2 border-[#ff5145]"
             />
           ) : (
