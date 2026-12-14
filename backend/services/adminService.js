@@ -2,6 +2,11 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const Product = require("../models/Product");
+const {
+  assertNotLocked,
+  recordFailedAttempt,
+  clearFailedAttempts,
+} = require("./loginAttemptService");
 const { ServiceError } = require("./serviceError");
 
 /**
@@ -19,19 +24,24 @@ const loginAdmin = async ({ email, password }) => {
     throw new ServiceError(400, "Email and password are required");
   }
 
+  const normalizedEmail = String(email).toLowerCase().trim();
   const admin = await User.findOne({
-    email: String(email).toLowerCase().trim(),
+    email: normalizedEmail,
     role: "admin",
   });
 
+  await assertNotLocked(admin, normalizedEmail, "admin");
+
   if (!admin) {
-    throw new ServiceError(401, "Invalid admin credentials");
+    await recordFailedAttempt(null, normalizedEmail, "Invalid admin credentials", "admin");
   }
 
   const passwordMatch = await bcrypt.compare(password, admin.password);
   if (!passwordMatch) {
-    throw new ServiceError(401, "Invalid admin credentials");
+    await recordFailedAttempt(admin, normalizedEmail, "Invalid admin credentials", "admin");
   }
+
+  await clearFailedAttempts(admin, normalizedEmail, "admin");
 
   if (!process.env.JWT_SECRET) {
     console.error("JWT_SECRET is missing from backend environment");

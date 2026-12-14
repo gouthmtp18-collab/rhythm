@@ -129,3 +129,35 @@ export const downloadPdfBlob = async (
   link.remove();
   setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 };
+
+export const saveLoginLockout = (scope, lockUntil, retryAfterSeconds = 120) => {
+  const parsedUntil = lockUntil ? new Date(lockUntil).getTime() : 0;
+  const unlockAt =
+    Number.isFinite(parsedUntil) && parsedUntil > Date.now()
+      ? parsedUntil
+      : Date.now() + Math.max(1, Number(retryAfterSeconds || 120)) * 1000;
+
+  sessionStorage.setItem(`rhythm-lockout-${scope}`, String(unlockAt));
+  return Math.max(1, Math.ceil((unlockAt - Date.now()) / 1000));
+};
+
+export const getLoginLockoutRemainingSeconds = (scope) => {
+  const raw = sessionStorage.getItem(`rhythm-lockout-${scope}`);
+  const unlockAt = Number(raw || 0);
+  if (!Number.isFinite(unlockAt) || unlockAt <= Date.now()) {
+    if (raw) sessionStorage.removeItem(`rhythm-lockout-${scope}`);
+    return 0;
+  }
+  return Math.ceil((unlockAt - Date.now()) / 1000);
+};
+
+export const clearLoginLockout = (scope) => {
+  sessionStorage.removeItem(`rhythm-lockout-${scope}`);
+};
+
+export const formatLockoutCountdown = (totalSeconds) => {
+  const clamped = Math.max(0, Math.floor(Number(totalSeconds || 0)));
+  const mins = Math.floor(clamped / 60);
+  const secs = clamped % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+};

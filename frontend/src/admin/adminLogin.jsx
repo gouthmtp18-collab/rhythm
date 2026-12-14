@@ -1,8 +1,14 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Music2, Mail, LockKeyhole, Eye, EyeOff } from "lucide-react";
-import { parseJsonResponse } from "../context/apiHelper";
+import {
+  clearLoginLockout,
+  formatLockoutCountdown,
+  getLoginLockoutRemainingSeconds,
+  parseJsonResponse,
+  saveLoginLockout,
+} from "../context/apiHelper";
 import { useToast } from "../context/toastContext";
 
 function AdminLogin() {
@@ -18,9 +24,30 @@ function AdminLogin() {
     sessionExpired ? "Admin session expired. Please sign in again." : ""
   );
   const [loading, setLoading] = useState(false);
+  const [lockSeconds, setLockSeconds] = useState(() =>
+    getLoginLockoutRemainingSeconds("admin")
+  );
+  const isLocked = lockSeconds > 0;
+
+  useEffect(() => {
+    if (lockSeconds <= 0) return;
+
+    const timer = setInterval(() => {
+      const remaining = getLoginLockoutRemainingSeconds("admin");
+      setLockSeconds(remaining);
+      if (remaining <= 0) {
+        clearInterval(timer);
+        setError("");
+      }
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [lockSeconds]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
+
+    if (isLocked) return;
 
     setError("");
     setLoading(true);
@@ -43,10 +70,21 @@ function AdminLogin() {
       const data = await parseJsonResponse(response);
 
       if (!response.ok) {
+        if (response.status === 429 || data.locked) {
+          const remaining = saveLoginLockout(
+            "admin",
+            data.lockUntil,
+            data.retryAfterSeconds
+          );
+          setLockSeconds(remaining);
+        }
         setError(data.message || "Invalid admin credentials");
         showToast({
           type: "error",
-          title: "Admin Login Failed",
+          title:
+            response.status === 429 || data.locked
+              ? "Admin Login Locked"
+              : "Admin Login Failed",
           message: data.message || "Invalid admin credentials",
         });
         return;
@@ -62,6 +100,7 @@ function AdminLogin() {
         return;
       }
 
+      clearLoginLockout("admin");
       localStorage.setItem("adminToken", data.token);
       localStorage.setItem(
         "adminData",
@@ -113,8 +152,9 @@ function AdminLogin() {
                 placeholder="Enter admin email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                disabled={isLocked}
                 required
-                className="w-full min-w-0 py-[14px] px-0 bg-transparent border-none outline-none text-white text-[14px] placeholder:text-[#666]"
+                className="w-full min-w-0 py-[14px] px-0 bg-transparent border-none outline-none text-white text-[14px] placeholder:text-[#666] disabled:opacity-50"
               />
             </div>
           </div>
@@ -132,8 +172,9 @@ function AdminLogin() {
                 placeholder="Enter admin password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                disabled={isLocked}
                 required
-                className="w-full min-w-0 py-[14px] px-0 bg-transparent border-none outline-none text-white text-[14px] placeholder:text-[#666]"
+                className="w-full min-w-0 py-[14px] px-0 bg-transparent border-none outline-none text-white text-[14px] placeholder:text-[#666] disabled:opacity-50"
               />
 
               <button
@@ -150,7 +191,17 @@ function AdminLogin() {
             </div>
           </div>
 
-          {error && (
+          {isLocked && (
+            <div className="mb-[15px] p-[12px] rounded-[8px] text-[13px] text-[#ffd6a3] bg-[#362619] border border-[#6e4726] text-left">
+              Too many failed login attempts. Authentication is locked for{" "}
+              <strong className="font-bold text-white">
+                {formatLockoutCountdown(lockSeconds)}
+              </strong>
+              .
+            </div>
+          )}
+
+          {error && !isLocked && (
             <p className="m-0 mb-[15px] text-[#ff6b6b] text-[13px] text-left">
               {error}
             </p>
@@ -158,10 +209,14 @@ function AdminLogin() {
 
           <button
             type="submit"
-            className="w-full mt-[10px] p-[15px] bg-[#ff5145] border-none rounded-[8px] text-white text-[15px] font-semibold cursor-pointer transition-colors duration-200 hover:bg-[#e94439] disabled:opacity-60 disabled:cursor-not-allowed"
-            disabled={loading}
+            className="w-full mt-[10px] p-[15px] bg-[#ff5145] border-none rounded-[8px] text-white text-[15px] font-semibold cursor-pointer transition-colors duration-200 hover:not-disabled:bg-[#e94439] disabled:opacity-60 disabled:cursor-not-allowed"
+            disabled={loading || isLocked}
           >
-            {loading ? "Signing in..." : "Login as Admin"}
+            {isLocked
+              ? `Locked (${formatLockoutCountdown(lockSeconds)})`
+              : loading
+              ? "Signing in..."
+              : "Login as Admin"}
           </button>
         </form>
 

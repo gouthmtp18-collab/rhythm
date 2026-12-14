@@ -7,6 +7,11 @@ const User = require("../models/User");
 const Otp = require("../models/Otp");
 const transporter = require("../config/email");
 const otpService = require("./otpService");
+const {
+  assertNotLocked,
+  recordFailedAttempt,
+  clearFailedAttempts,
+} = require("./loginAttemptService");
 const { ServiceError } = require("./serviceError");
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -87,8 +92,10 @@ const loginCustomer = async ({ email, password }) => {
   const normalizedEmail = email.trim().toLowerCase();
   const user = await User.findOne({ email: normalizedEmail });
 
+  await assertNotLocked(user, normalizedEmail, "user");
+
   if (!user) {
-    throw new ServiceError(401, "Invalid email or password");
+    await recordFailedAttempt(null, normalizedEmail, "Invalid email or password", "user");
   }
 
   if (!user.password) {
@@ -100,8 +107,10 @@ const loginCustomer = async ({ email, password }) => {
 
   const passwordMatch = await bcrypt.compare(password, user.password);
   if (!passwordMatch) {
-    throw new ServiceError(401, "Invalid email or password");
+    await recordFailedAttempt(user, normalizedEmail, "Invalid email or password", "user");
   }
+
+  await clearFailedAttempts(user, normalizedEmail, "user");
 
   const token = signUserToken(user);
 
@@ -400,6 +409,8 @@ const authenticateWithGoogle = async ({ credential }) => {
     $or: [{ googleId: payload.sub }, { email: normalizedEmail }],
   });
 
+  await assertNotLocked(user, normalizedEmail, "user");
+
   if (user) {
     let dirty = false;
     if (!user.googleId) {
@@ -432,6 +443,7 @@ const authenticateWithGoogle = async ({ credential }) => {
   }
 
   await Otp.deleteMany({ email: normalizedEmail }).catch(() => {});
+  await clearFailedAttempts(user, normalizedEmail, "user");
 
   const token = signUserToken(user);
 

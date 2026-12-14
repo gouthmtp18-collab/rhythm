@@ -1,7 +1,13 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { parseJsonResponse } from "../context/apiHelper";
+import {
+  clearLoginLockout,
+  formatLockoutCountdown,
+  getLoginLockoutRemainingSeconds,
+  parseJsonResponse,
+  saveLoginLockout,
+} from "../context/apiHelper";
 import { useToast } from "../context/toastContext";
 import GoogleAuthButton from "../components/GoogleAuthButton";
 
@@ -32,6 +38,25 @@ function Login() {
   );
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+  const [lockSeconds, setLockSeconds] = useState(() =>
+    getLoginLockoutRemainingSeconds("user")
+  );
+  const isLocked = lockSeconds > 0;
+
+  useEffect(() => {
+    if (lockSeconds <= 0) return;
+
+    const timer = setInterval(() => {
+      const remaining = getLoginLockoutRemainingSeconds("user");
+      setLockSeconds(remaining);
+      if (remaining <= 0) {
+        clearInterval(timer);
+        setError("");
+      }
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [lockSeconds]);
 
   // Handle input changes
   const handleChange = (e) => {
@@ -49,6 +74,8 @@ function Login() {
   const handleSubmit = async (e) => {
 
     e.preventDefault();
+
+    if (isLocked) return;
 
     setError("");
     setSuccess("");
@@ -93,6 +120,7 @@ if (response.ok && data.success) {
   }
 
   // Save token
+  clearLoginLockout("user");
   localStorage.setItem("rhythm-token", data.token);
 
   // Save user details if backend returns them
@@ -115,10 +143,22 @@ if (response.ok && data.success) {
 
 } else {
 
+  if (response.status === 429 || data.locked) {
+    const remaining = saveLoginLockout(
+      "user",
+      data.lockUntil,
+      data.retryAfterSeconds
+    );
+    setLockSeconds(remaining);
+  }
+
   setError(data.message || "Login failed");
   showToast({
     type: "error",
-    title: "Login Failed",
+    title:
+      response.status === 429 || data.locked
+        ? "Authentication Locked"
+        : "Login Failed",
     message: data.message || "Login failed",
   });
 
@@ -180,8 +220,9 @@ if (response.ok && data.success) {
                 value={form.email}
                 onChange={handleChange}
                 placeholder="Enter your email"
+                disabled={isLocked}
                 required
-                className="w-full h-[48px] px-[10px] border-none outline-none bg-transparent text-[#f1f0f3] font-['DM_Sans',sans-serif] text-[14px] placeholder:text-[#77767f]"
+                className="w-full h-[48px] px-[10px] border-none outline-none bg-transparent text-[#f1f0f3] font-['DM_Sans',sans-serif] text-[14px] placeholder:text-[#77767f] disabled:opacity-50"
               />
 
             </div>
@@ -217,8 +258,9 @@ if (response.ok && data.success) {
                 value={form.password}
                 onChange={handleChange}
                 placeholder="Enter your password"
+                disabled={isLocked}
                 required
-                className="w-full h-[48px] px-[10px] border-none outline-none bg-transparent text-[#f1f0f3] font-['DM_Sans',sans-serif] text-[14px] placeholder:text-[#77767f]"
+                className="w-full h-[48px] px-[10px] border-none outline-none bg-transparent text-[#f1f0f3] font-['DM_Sans',sans-serif] text-[14px] placeholder:text-[#77767f] disabled:opacity-50"
               />
 
               <button
@@ -258,9 +300,21 @@ if (response.ok && data.success) {
 
           </div>
 
+          {/* Lockout Countdown */}
+
+          {isLocked && (
+            <div className="p-[12px] rounded-[5px] mb-[14px] text-[13px] text-[#ffd6a3] bg-[#362619] border border-[#6e4726]">
+              Too many failed login attempts. Authentication is disabled for{" "}
+              <strong className="font-bold text-[#ffffff]">
+                {formatLockoutCountdown(lockSeconds)}
+              </strong>
+              .
+            </div>
+          )}
+
           {/* Error Message */}
 
-          {error && (
+          {error && !isLocked && (
             <p className="p-[11px] rounded-[5px] mb-[14px] text-[13px] text-[#ffaaa3] bg-[#382020] border border-[#63332e]">
               {error}
             </p>
@@ -279,12 +333,16 @@ if (response.ok && data.success) {
           <button
             type="submit"
             className="w-full min-h-[55px] border-none rounded-[5px] bg-[#ff5548] text-[#160e0d] font-['DM_Sans',sans-serif] text-[17px] font-bold flex items-center justify-center gap-[12px] cursor-pointer transition-all duration-250 ease-in-out shadow-[0_8px_20px_rgba(255,85,72,0.12)] hover:not-disabled:bg-[#ff6a5f] hover:not-disabled:-translate-y-[2px] hover:not-disabled:shadow-[0_10px_25px_rgba(255,85,72,0.22)] disabled:opacity-60 disabled:cursor-not-allowed"
-            disabled={loading}
+            disabled={loading || isLocked}
           >
 
-            {loading ? "Logging in..." : "Login"}
+            {isLocked
+              ? `Locked (${formatLockoutCountdown(lockSeconds)})`
+              : loading
+              ? "Logging in..."
+              : "Login"}
 
-            {!loading && (
+            {!loading && !isLocked && (
               <ArrowRight size={19} />
             )}
 
@@ -292,7 +350,7 @@ if (response.ok && data.success) {
 
         </form>
 
-        <GoogleAuthButton mode="signin" />
+        {!isLocked && <GoogleAuthButton mode="signin" />}
 
         {/* Signup Navigation */}
 

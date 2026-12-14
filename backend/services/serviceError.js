@@ -1,11 +1,12 @@
 /**
- * Domain error carrying an HTTP status code from the service layer to controllers.
+ * Domain error carrying an HTTP status code and optional metadata from the service layer to controllers.
  */
 class ServiceError extends Error {
-  constructor(statusCode, message) {
+  constructor(statusCode, message, details = null) {
     super(message);
     this.name = "ServiceError";
     this.statusCode = statusCode;
+    this.details = details;
   }
 }
 
@@ -13,10 +14,16 @@ class ServiceError extends Error {
  * Maps service/domain errors or unexpected failures to uniform JSON HTTP responses.
  */
 const handleControllerError = (res, error, fallbackMessage, logLabel) => {
+  const extraFields =
+    error && error.details && typeof error.details === "object"
+      ? error.details
+      : {};
+
   if (error && Number.isInteger(error.statusCode) && error.statusCode < 500) {
     return res.status(error.statusCode).json({
       success: false,
       message: error.message || fallbackMessage,
+      ...extraFields,
     });
   }
 
@@ -35,6 +42,7 @@ const handleControllerError = (res, error, fallbackMessage, logLabel) => {
       statusCode >= 500 && error?.statusCode
         ? error.message || fallbackMessage
         : fallbackMessage,
+    ...extraFields,
   });
 };
 
