@@ -1,4 +1,6 @@
 
+import logger from "../config/logger.js";
+
 const adminMiddleware = (req, res, next) => {
   try {
     // Check whether the user is authenticated
@@ -24,7 +26,7 @@ const adminMiddleware = (req, res, next) => {
     next();
 
   } catch (error) {
-    console.error("Admin middleware error:", error);
+    logger.error({ err: error }, "Admin middleware error");
 
     return res.status(500).json({
       success: false,

@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import mongoose from "mongoose";
 
 import connectDB from "./config/db.js";
+import logger from "./config/logger.js";
 import Product from "./models/Product.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -129,7 +130,7 @@ async function seedProducts() {
     // Connect to MongoDB
     await connectDB();
 
-    console.log("Transferring products...");
+    logger.info("Transferring products...");
 
     // Insert or update products
     const result = await Product.bulkWrite(
@@ -157,15 +158,15 @@ async function seedProducts() {
       }))
     );
 
-    console.log("Products transferred successfully!");
-    console.log("Inserted:", result.upsertedCount);
-    console.log("Updated:", result.modifiedCount);
-
+    logger.info(
+      { inserted: result.upsertedCount, updated: result.modifiedCount },
+      "Products transferred successfully"
+    );
   } catch (error) {
-    console.error("Product transfer failed:", error);
+    logger.error({ err: error }, "Product transfer failed");
   } finally {
     await mongoose.disconnect();
-    console.log("MongoDB connection closed");
+    logger.info("MongoDB connection closed");
   }
 }
 

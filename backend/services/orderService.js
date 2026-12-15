@@ -10,6 +10,7 @@ import {
   validateAndComputeCoupon,
   recordCouponUsage,
 } from "../config/couponHelper.js";
+import logger from "../config/logger.js";
 import { ServiceError } from "./serviceError.js";
 
 const MAX_CART_PRODUCTS = 5;
@@ -345,7 +346,10 @@ const createRazorpayPaymentOrder = async ({
       gatewayError?.message ||
       "Unable to initiate Razorpay payment";
 
-    console.error("Razorpay gateway order error:", gatewayStatus, gatewayDesc);
+    logger.error(
+      { gatewayStatus, gatewayDesc },
+      "Razorpay gateway order error"
+    );
 
     // Never forward upstream 401/403 from Razorpay as backend 401/403 (would log user out)
     const safeStatus =

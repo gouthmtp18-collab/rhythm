@@ -1,3 +1,5 @@
+import logger from "../config/logger.js";
+
 /**
  * Domain error carrying an HTTP status code and optional metadata from the service layer to controllers.
  */
@@ -28,7 +30,7 @@ const handleControllerError = (res, error, fallbackMessage, logLabel) => {
   }
 
   if (logLabel) {
-    console.error(`${logLabel}:`, error);
+    logger.error({ err: error, label: logLabel }, fallbackMessage);
   }
 
   const statusCode =

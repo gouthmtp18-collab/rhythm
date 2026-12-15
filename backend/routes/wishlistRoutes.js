@@ -2,6 +2,8 @@
 import express from "express";
 
 import protect from "../middleware/authMiddleware.js";
+import validateRequest from "../middleware/validateMiddleware.js";
+import { wishlistProductIdParamSchema } from "../validators/wishlistValidator.js";
 
 import {
   getWishlist,
@@ -15,9 +17,19 @@ const router = express.Router();
 router.get("/", protect, getWishlist);
 
 // Add product
-router.post("/:productId", protect, addToWishlist);
+router.post(
+  "/:productId",
+  protect,
+  validateRequest({ params: wishlistProductIdParamSchema }),
+  addToWishlist
+);
 
 // Remove product
-router.delete("/:productId", protect, removeFromWishlist);
+router.delete(
+  "/:productId",
+  protect,
+  validateRequest({ params: wishlistProductIdParamSchema }),
+  removeFromWishlist
+);
 
 export default router;

@@ -1,15 +1,11 @@
 
 import "dotenv/config";
 
-console.log(
-  "Google Client ID loaded:",
-  Boolean(process.env.GOOGLE_CLIENT_ID)
-);
-
 import express from "express";
 import cors from "cors";
 
 import connectDB from "./config/db.js";
+import logger, { httpLogger } from "./config/logger.js";
 
 import productRoutes from "./routes/productRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
@@ -25,14 +21,18 @@ import transporter from "./config/email.js";
 
 const app = express();
 
+logger.info(
+  { googleClientIdLoaded: Boolean(process.env.GOOGLE_CLIENT_ID) },
+  "Environment initialized"
+);
+
 // EMAIL CONNECTION
 
-transporter.verify((error, success) => {
+transporter.verify((error) => {
   if (error) {
-    console.log("EMAIL CONNECTION FAILED:");
-    console.log(error);
+    logger.warn({ err: error }, "Email connection failed");
   } else {
-    console.log("EMAIL SERVER IS READY!");
+    logger.info("Email server is ready");
   }
 });
 
@@ -57,6 +57,7 @@ app.use(
 );
 
 app.use(express.json());
+app.use(httpLogger);
 
 // HOME API
 
@@ -147,16 +148,13 @@ const startServer = async () => {
     await connectDB();
 
     app.listen(PORT, () => {
-      console.log("--------------------------------");
-      console.log("RHYTHM BACKEND STARTED");
-      console.log(`Server running on port ${PORT}`);
-      console.log(`http://localhost:${PORT}`);
-      console.log("--------------------------------");
+      logger.info(
+        { port: PORT, url: `http://localhost:${PORT}` },
+        "RHYTHM backend started"
+      );
     });
-
   } catch (error) {
-    console.error("SERVER STARTUP FAILED:");
-    console.error(error);
+    logger.fatal({ err: error }, "Server startup failed");
   }
 };
 

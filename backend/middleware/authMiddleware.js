@@ -1,5 +1,6 @@
 
 import jwt from "jsonwebtoken";
+import logger from "../config/logger.js";
 
 const authMiddleware = (req, res, next) => {
   try {
@@ -22,7 +23,7 @@ const authMiddleware = (req, res, next) => {
     }
 
     if (!process.env.JWT_SECRET) {
-      console.error("JWT_SECRET is missing from backend environment");
+      logger.error("JWT_SECRET is missing from backend environment");
 
       return res.status(500).json({
         success: false,
@@ -44,7 +45,10 @@ const authMiddleware = (req, res, next) => {
     next();
   } catch (error) {
     // Safe to log error details; never log the token or secret.
-    console.error("JWT verification error:", error.name, error.message);
+    logger.warn(
+      { errName: error.name, errMessage: error.message },
+      "JWT verification error"
+    );
 
     return res.status(401).json({
       success: false,

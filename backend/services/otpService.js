@@ -6,6 +6,7 @@ import Otp from "../models/Otp.js";
 import Order from "../models/Order.js";
 import transporter from "../config/email.js";
 import { generateOtp, hashOtp, verifyOtp } from "../config/otp.js";
+import logger from "../config/logger.js";
 import { ServiceError } from "./serviceError.js";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -158,7 +159,7 @@ const sendOtp = async ({ name, email, phone, password }) => {
     if (error instanceof ServiceError) {
       throw error;
     }
-    console.error("Send OTP Error:", error);
+    logger.error({ err: error }, "Send OTP error");
     throw new ServiceError(500, "Failed to send OTP");
   }
 };
@@ -206,7 +207,7 @@ const verifyOtpAndCreateUser = async ({ email, otp }) => {
   }
 
   if (!process.env.JWT_SECRET) {
-    console.error("JWT_SECRET is missing from backend environment");
+    logger.error("JWT_SECRET is missing from backend environment");
     throw new ServiceError(500, "Server authentication configuration error");
   }
 

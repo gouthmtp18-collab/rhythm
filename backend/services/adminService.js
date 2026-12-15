@@ -7,6 +7,7 @@ import {
   recordFailedAttempt,
   clearFailedAttempts,
 } from "./loginAttemptService.js";
+import logger from "../config/logger.js";
 import { ServiceError } from "./serviceError.js";
 
 /**
@@ -44,7 +45,7 @@ const loginAdmin = async ({ email, password }) => {
   await clearFailedAttempts(admin, normalizedEmail, "admin");
 
   if (!process.env.JWT_SECRET) {
-    console.error("JWT_SECRET is missing from backend environment");
+    logger.error("JWT_SECRET is missing from backend environment");
     throw new ServiceError(500, "Server authentication configuration error");
   }
 

@@ -16,6 +16,7 @@ import {
   isValidS3ImageUrl,
   uploadImageBuffer,
 } from "./uploadService.js";
+import logger from "../config/logger.js";
 import { ServiceError } from "./serviceError.js";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -39,7 +40,7 @@ const validatePassword = (password) => {
 
 const signUserToken = (user) => {
   if (!process.env.JWT_SECRET) {
-    console.error("JWT_SECRET is missing from backend environment");
+    logger.error("JWT_SECRET is missing from backend environment");
     throw new ServiceError(500, "Server authentication configuration error");
   }
 
@@ -184,7 +185,7 @@ const requestPasswordReset = async ({ email }) => {
     user.resetPasswordToken = null;
     user.resetPasswordExpires = null;
     await user.save();
-    console.log("Email Error:", emailError);
+    logger.error({ err: emailError }, "Password reset email failed");
     throw new ServiceError(500, "Unable to send reset email");
   }
 
@@ -411,7 +412,7 @@ const authenticateWithGoogle = async ({ credential }) => {
   }
 
   if (!process.env.JWT_SECRET) {
-    console.error("JWT_SECRET is missing from backend environment");
+    logger.error("JWT_SECRET is missing from backend environment");
     throw new ServiceError(500, "Server authentication configuration error");
   }
 
@@ -424,7 +425,7 @@ const authenticateWithGoogle = async ({ credential }) => {
     });
     payload = ticket.getPayload();
   } catch (verifyErr) {
-    console.error("Google token verification failed:", verifyErr.message);
+    logger.warn({ errMessage: verifyErr.message }, "Google token verification failed");
     throw new ServiceError(401, "Invalid or expired Google credential");
   }
 
