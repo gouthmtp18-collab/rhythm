@@ -1,7 +1,7 @@
-const mongoose = require("mongoose");
-const Wishlist = require("../models/wishlist");
-const Product = require("../models/Product");
-const { ServiceError } = require("./serviceError");
+import mongoose from "mongoose";
+import Wishlist from "../models/wishlist.js";
+import Product from "../models/Product.js";
+import { ServiceError } from "./serviceError.js";
 
 /**
  * Retrieves or initializes the customer's wishlist with populated products.
@@ -92,8 +92,5 @@ const removeFromWishlist = async (userId, productId) => {
   return (wishlist.products || []).filter(Boolean);
 };
 
-module.exports = {
-  getWishlist,
-  addToWishlist,
-  removeFromWishlist,
-};
+export { getWishlist, addToWishlist, removeFromWishlist };
+export default { getWishlist, addToWishlist, removeFromWishlist };

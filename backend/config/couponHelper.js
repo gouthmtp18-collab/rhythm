@@ -1,4 +1,4 @@
-const Coupon = require("../models/Coupon");
+import Coupon from "../models/Coupon.js";
 
 /**
  * Validates a coupon code against order subtotal and user eligibility,
@@ -107,7 +107,4 @@ const recordCouponUsage = async (couponId, userId) => {
   }
 };
 
-module.exports = {
-  validateAndComputeCoupon,
-  recordCouponUsage,
-};
+export { validateAndComputeCoupon, recordCouponUsage };

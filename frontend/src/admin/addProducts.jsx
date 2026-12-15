@@ -85,7 +85,7 @@ function AddProducts() {
     setImagePreview(URL.createObjectURL(file));
   };
 
-  // Add product to MongoDB and upload image to Cloudinary
+  // Add product to MongoDB and upload image to AWS S3
   const handleSubmit = async (e) => {
     e.preventDefault();
 

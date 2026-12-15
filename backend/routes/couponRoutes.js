@@ -1,16 +1,17 @@
-const express = require("express");
-const router = express.Router();
+import express from "express";
 
-const authMiddleware = require("../middleware/authMiddleware");
-const adminMiddleware = require("../middleware/adminMiddleware");
-const {
+import authMiddleware from "../middleware/authMiddleware.js";
+import adminMiddleware from "../middleware/adminMiddleware.js";
+import {
   getAvailableCoupons,
   validateCoupon,
   getAllCoupons,
   createCoupon,
   updateCoupon,
   deleteCoupon,
-} = require("../controller/couponController");
+} from "../controller/couponController.js";
+
+const router = express.Router();
 
 // Customer routes
 router.get("/available", authMiddleware, getAvailableCoupons);
@@ -22,4 +23,4 @@ router.post("/admin", authMiddleware, adminMiddleware, createCoupon);
 router.put("/admin/:id", authMiddleware, adminMiddleware, updateCoupon);
 router.delete("/admin/:id", authMiddleware, adminMiddleware, deleteCoupon);
 
-module.exports = router;
+export default router;

@@ -1,5 +1,5 @@
 
-const crypto = require("crypto");
+import crypto from "crypto";
 
 // Generate a random 6-digit OTP
 const generateOtp = () => {
@@ -38,8 +38,4 @@ const verifyOtp = (enteredOtp, hashedOtp) => {
     );
 };
 
-module.exports = {
-    generateOtp,
-    hashOtp,
-    verifyOtp
-};
+export { generateOtp, hashOtp, verifyOtp };

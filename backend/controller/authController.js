@@ -1,5 +1,5 @@
-const authService = require("../services/authService");
-const { handleControllerError } = require("../services/serviceError");
+import authService from "../services/authService.js";
+import { handleControllerError } from "../services/serviceError.js";
 
 const signup = async (req, res) => {
   try {
@@ -101,6 +101,28 @@ const updateProfile = async (req, res) => {
   }
 };
 
+const uploadProfilePhoto = async (req, res) => {
+  try {
+    const { imageUrl, user } = await authService.uploadProfilePhoto(
+      req.user.id,
+      req.file
+    );
+    return res.status(200).json({
+      success: true,
+      message: "Profile photo updated successfully",
+      imageUrl,
+      user,
+    });
+  } catch (error) {
+    return handleControllerError(
+      res,
+      error,
+      "Failed to upload profile photo",
+      "Upload Profile Photo Error"
+    );
+  }
+};
+
 const getGoogleAuthConfig = async (req, res) => {
   const config = authService.getGoogleAuthConfig();
   return res.status(200).json({
@@ -130,13 +152,14 @@ const googleAuth = async (req, res) => {
   }
 };
 
-module.exports = {
+export {
   signup,
   login,
   forgotPassword,
   resetPassword,
   getProfile,
   updateProfile,
+  uploadProfilePhoto,
   getGoogleAuthConfig,
   googleAuth,
 };

@@ -1,5 +1,5 @@
-const returnService = require("../services/returnService");
-const { handleControllerError } = require("../services/serviceError");
+import returnService from "../services/returnService.js";
+import { handleControllerError } from "../services/serviceError.js";
 
 // CUSTOMER: CREATE RETURN REQUEST
 const createReturnRequest = async (req, res) => {
@@ -259,7 +259,7 @@ const completeReturnRefund = async (req, res) => {
   }
 };
 
-module.exports = {
+export {
   createReturnRequest,
   getMyReturns,
   getReturnById,

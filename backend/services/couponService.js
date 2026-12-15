@@ -1,7 +1,7 @@
-const mongoose = require("mongoose");
-const Coupon = require("../models/Coupon");
-const { validateAndComputeCoupon } = require("../config/couponHelper");
-const { ServiceError } = require("./serviceError");
+import mongoose from "mongoose";
+import Coupon from "../models/Coupon.js";
+import { validateAndComputeCoupon } from "../config/couponHelper.js";
+import { ServiceError } from "./serviceError.js";
 
 const escapeRegex = (value) =>
   String(value || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -237,7 +237,15 @@ const deleteCoupon = async (id) => {
   return deleted;
 };
 
-module.exports = {
+export {
+  getAvailableCoupons,
+  validateCouponForSubtotal,
+  getAllCoupons,
+  createCoupon,
+  updateCoupon,
+  deleteCoupon,
+};
+export default {
   getAvailableCoupons,
   validateCouponForSubtotal,
   getAllCoupons,

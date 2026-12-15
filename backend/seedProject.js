@@ -1,3 +1,18 @@
+import path from "path";
+import { fileURLToPath } from "url";
+import dotenv from "dotenv";
+import mongoose from "mongoose";
+
+import connectDB from "./config/db.js";
+import Product from "./models/Product.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+dotenv.config({
+  path: path.join(__dirname, ".env"),
+});
+
 const products = [
   {
     id: 1,
@@ -108,15 +123,6 @@ const products = [
   },
 
 ];
-
-require("dotenv").config({
-  path: __dirname + "/.env",
-});
-
-const mongoose = require("mongoose");
-
-const connectDB = require("./config/db");
-const Product = require("./models/Product");
 
 async function seedProducts() {
   try {

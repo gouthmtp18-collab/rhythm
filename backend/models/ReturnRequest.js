@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const RETURN_REASONS = [
   "Defective product",
@@ -322,7 +322,10 @@ returnRequestSchema.index({ orderId: 1, productId: 1 });
 returnRequestSchema.index({ userId: 1, createdAt: -1 });
 returnRequestSchema.index({ status: 1, createdAt: -1 });
 
-module.exports = mongoose.model("ReturnRequest", returnRequestSchema);
-module.exports.RETURN_REASONS = RETURN_REASONS;
-module.exports.RETURN_STATUSES = RETURN_STATUSES;
+const ReturnRequest = mongoose.model("ReturnRequest", returnRequestSchema);
+ReturnRequest.RETURN_REASONS = RETURN_REASONS;
+ReturnRequest.RETURN_STATUSES = RETURN_STATUSES;
+
+export { RETURN_REASONS, RETURN_STATUSES };
+export default ReturnRequest;
 

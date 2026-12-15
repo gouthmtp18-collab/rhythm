@@ -1,18 +1,22 @@
-const bcrypt = require("bcrypt");
-const crypto = require("crypto");
-const jwt = require("jsonwebtoken");
-const { OAuth2Client } = require("google-auth-library");
+import bcrypt from "bcrypt";
+import crypto from "crypto";
+import jwt from "jsonwebtoken";
+import { OAuth2Client } from "google-auth-library";
 
-const User = require("../models/User");
-const Otp = require("../models/Otp");
-const transporter = require("../config/email");
-const otpService = require("./otpService");
-const {
+import User from "../models/User.js";
+import Otp from "../models/Otp.js";
+import transporter from "../config/email.js";
+import otpService from "./otpService.js";
+import {
   assertNotLocked,
   recordFailedAttempt,
   clearFailedAttempts,
-} = require("./loginAttemptService");
-const { ServiceError } = require("./serviceError");
+} from "./loginAttemptService.js";
+import {
+  isValidS3ImageUrl,
+  uploadImageBuffer,
+} from "./uploadService.js";
+import { ServiceError } from "./serviceError.js";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -248,7 +252,41 @@ const getUserProfile = async (userId) => {
 };
 
 /**
- * Updates profile fields (name, email, phone, Cloudinary avatar) for the authenticated user.
+ * Uploads a cropped customer profile photo to AWS S3 and updates User.profileImage.
+ */
+const uploadProfilePhoto = async (userId, file) => {
+  if (!file || !file.buffer) {
+    throw new ServiceError(400, "Please select an image file to upload");
+  }
+
+  const user = await User.findById(userId);
+  if (!user) {
+    throw new ServiceError(404, "User not found");
+  }
+
+  const imageUrl = await uploadImageBuffer(file.buffer, "rhythm/profiles", {
+    mimetype: file.mimetype,
+    originalname: file.originalname,
+  });
+
+  user.profileImage = imageUrl;
+  await user.save();
+
+  return {
+    imageUrl,
+    user: {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      role: user.role,
+      profileImage: user.profileImage || "",
+    },
+  };
+};
+
+/**
+ * Updates profile fields (name, email, phone, S3 avatar) for the authenticated user.
  */
 const updateUserProfile = async (userId, { name, email, phone, profileImage }) => {
   const user = await User.findById(userId);
@@ -314,11 +352,8 @@ const updateUserProfile = async (userId, { name, email, phone, profileImage }) =
         throw new ServiceError(400, "Invalid image URL");
       }
 
-      if (
-        imageUrl.protocol !== "https:" ||
-        imageUrl.hostname !== "res.cloudinary.com"
-      ) {
-        throw new ServiceError(400, "Please upload a valid Cloudinary image");
+      if (!isValidS3ImageUrl(profileImage) && profileImage !== user.profileImage) {
+        throw new ServiceError(400, "Please upload a valid AWS S3 image");
       }
 
       user.profileImage = imageUrl.href;
@@ -460,13 +495,25 @@ const authenticateWithGoogle = async ({ credential }) => {
   };
 };
 
-module.exports = {
+export {
   initiateSignup,
   loginCustomer,
   requestPasswordReset,
   resetPassword,
   getUserProfile,
   updateUserProfile,
+  uploadProfilePhoto,
+  getGoogleAuthConfig,
+  authenticateWithGoogle,
+};
+export default {
+  initiateSignup,
+  loginCustomer,
+  requestPasswordReset,
+  resetPassword,
+  getUserProfile,
+  updateUserProfile,
+  uploadProfilePhoto,
   getGoogleAuthConfig,
   authenticateWithGoogle,
 };

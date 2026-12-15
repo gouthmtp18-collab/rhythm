@@ -290,50 +290,16 @@ function UserProfile() {
       );
 
       const formData = new FormData();
-
-      formData.append("file", croppedFile);
-      formData.append(
-        "upload_preset",
-        import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET
-      );
-
-      const cloudName =
-        import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
-
-      if (!cloudName || !import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET) {
-        throw new Error("Cloudinary configuration is missing");
-      }
-
-      const cloudinaryResponse = await fetch(
-        `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-
-      const cloudinaryData = await cloudinaryResponse.json();
-
-      if (!cloudinaryResponse.ok) {
-        throw new Error(
-          cloudinaryData.error?.message ||
-          "Cloudinary upload failed"
-        );
-      }
-
-      const imageUrl = cloudinaryData.secure_url;
+      formData.append("image", croppedFile);
 
       const response = await fetch(
-        "http://localhost:5000/api/auth/profile",
+        "http://localhost:5000/api/auth/profile/photo",
         {
-          method: "PUT",
+          method: "POST",
           headers: {
-            "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({
-            profileImage: imageUrl,
-          }),
+          body: formData,
         }
       );
 
@@ -351,6 +317,8 @@ function UserProfile() {
           data.message || "Failed to update profile photo"
         );
       }
+
+      const imageUrl = data.imageUrl || data.user?.profileImage || "";
 
       setUser((prevUser) => ({
         ...prevUser,

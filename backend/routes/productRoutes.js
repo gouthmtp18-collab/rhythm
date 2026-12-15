@@ -1,17 +1,18 @@
-const express = require("express");
-const router = express.Router();
+import express from "express";
 
-const upload = require("../middleware/imageMiddleware");
-const authMiddleware = require("../middleware/authMiddleware");
-const adminMiddleware = require("../middleware/adminMiddleware");
+import upload from "../middleware/imageMiddleware.js";
+import authMiddleware from "../middleware/authMiddleware.js";
+import adminMiddleware from "../middleware/adminMiddleware.js";
 
-const {
+import {
   getAllProducts,
   getProductById,
   createProduct,
   deleteProduct,
   updateProduct,
-} = require("../controller/productController");
+} from "../controller/productController.js";
+
+const router = express.Router();
 
 // GET all products or search products
 router.get("/", getAllProducts);
@@ -28,4 +29,4 @@ router.delete("/:id", authMiddleware, adminMiddleware, deleteProduct);
 // GET single product by numeric ID or MongoDB _id
 router.get("/:id", getProductById);
 
-module.exports = router;
+export default router;

@@ -1,15 +1,15 @@
 
-const express = require("express");
+import express from "express";
 
-const router = express.Router();
+import protect from "../middleware/authMiddleware.js";
 
-const protect = require("../middleware/authMiddleware");
-
-const {
+import {
   getWishlist,
   addToWishlist,
   removeFromWishlist,
-} = require("../controller/wishlistController");
+} from "../controller/wishlistController.js";
+
+const router = express.Router();
 
 // Get wishlist
 router.get("/", protect, getWishlist);
@@ -20,4 +20,4 @@ router.post("/:productId", protect, addToWishlist);
 // Remove product
 router.delete("/:productId", protect, removeFromWishlist);
 
-module.exports = router;
+export default router;

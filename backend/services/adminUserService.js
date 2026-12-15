@@ -1,6 +1,6 @@
-const mongoose = require("mongoose");
-const User = require("../models/User");
-const { ServiceError } = require("./serviceError");
+import mongoose from "mongoose";
+import User from "../models/User.js";
+import { ServiceError } from "./serviceError.js";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -103,7 +103,8 @@ const deleteCustomer = async (id) => {
   return user;
 };
 
-module.exports = {
+export { listCustomers, getCustomerCount, updateCustomer, deleteCustomer };
+export default {
   listCustomers,
   getCustomerCount,
   updateCustomer,

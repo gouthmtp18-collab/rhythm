@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const couponSchema = new mongoose.Schema(
   {
@@ -78,4 +78,4 @@ const couponSchema = new mongoose.Schema(
 
 couponSchema.index({ isActive: 1, expiresAt: 1 });
 
-module.exports = mongoose.model("Coupon", couponSchema);
+export default mongoose.model("Coupon", couponSchema);

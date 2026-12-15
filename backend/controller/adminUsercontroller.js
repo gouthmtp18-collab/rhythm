@@ -1,5 +1,5 @@
-const adminUserService = require("../services/adminUserService");
-const { handleControllerError } = require("../services/serviceError");
+import adminUserService from "../services/adminUserService.js";
+import { handleControllerError } from "../services/serviceError.js";
 
 const getAllUsers = async (req, res) => {
   try {
@@ -74,9 +74,4 @@ const deleteUser = async (req, res) => {
   }
 };
 
-module.exports = {
-  getAllUsers,
-  getUserCount,
-  updateUser,
-  deleteUser,
-};
+export { getAllUsers, getUserCount, updateUser, deleteUser };

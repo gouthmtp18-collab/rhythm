@@ -1,4 +1,4 @@
-const { ServiceError } = require("./serviceError");
+import { ServiceError } from "./serviceError.js";
 
 const MAX_LOGIN_ATTEMPTS = 3;
 const LOGIN_LOCKOUT_MS = 2 * 60 * 1000; // 2 minutes
@@ -154,7 +154,14 @@ const clearFailedAttempts = async (user, email, scope = "user") => {
   }
 };
 
-module.exports = {
+export {
+  MAX_LOGIN_ATTEMPTS,
+  LOGIN_LOCKOUT_MS,
+  assertNotLocked,
+  recordFailedAttempt,
+  clearFailedAttempts,
+};
+export default {
   MAX_LOGIN_ATTEMPTS,
   LOGIN_LOCKOUT_MS,
   assertNotLocked,

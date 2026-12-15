@@ -1,5 +1,5 @@
-const wishlistService = require("../services/wishlistService");
-const { handleControllerError } = require("../services/serviceError");
+import wishlistService from "../services/wishlistService.js";
+import { handleControllerError } from "../services/serviceError.js";
 
 // Get logged-in user's ID
 const getUserId = (req) => {
@@ -68,8 +68,4 @@ const removeFromWishlist = async (req, res) => {
   }
 };
 
-module.exports = {
-  getWishlist,
-  addToWishlist,
-  removeFromWishlist,
-};
+export { getWishlist, addToWishlist, removeFromWishlist };

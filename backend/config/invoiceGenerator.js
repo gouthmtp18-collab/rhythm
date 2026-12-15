@@ -1,4 +1,4 @@
-const PDFDocument = require("pdfkit");
+import PDFDocument from "pdfkit";
 
 const formatMoney = (value) =>
   `Rs. ${Number(value || 0).toLocaleString("en-IN")}`;
@@ -235,6 +235,4 @@ const streamOrderInvoicePdf = (order, res) => {
   doc.end();
 };
 
-module.exports = {
-  streamOrderInvoicePdf,
-};
+export { streamOrderInvoicePdf };

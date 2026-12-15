@@ -1,6 +1,6 @@
-const orderService = require("../services/orderService");
-const { handleControllerError } = require("../services/serviceError");
-const { streamOrderInvoicePdf } = require("../config/invoiceGenerator");
+import orderService from "../services/orderService.js";
+import { handleControllerError } from "../services/serviceError.js";
+import { streamOrderInvoicePdf } from "../config/invoiceGenerator.js";
 
 const getUserId = (req) => req.user?._id || req.user?.id;
 const isAdminUser = (req) =>
@@ -320,7 +320,7 @@ const downloadInvoice = async (req, res) => {
   }
 };
 
-module.exports = {
+export {
   createOrder,
   getRazorpayKey,
   createRazorpayOrder,

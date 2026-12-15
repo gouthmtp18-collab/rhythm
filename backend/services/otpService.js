@@ -1,12 +1,12 @@
-const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 
-const User = require("../models/User");
-const Otp = require("../models/Otp");
-const Order = require("../models/Order");
-const transporter = require("../config/email");
-const { generateOtp, hashOtp, verifyOtp } = require("../config/otp");
-const { ServiceError } = require("./serviceError");
+import User from "../models/User.js";
+import Otp from "../models/Otp.js";
+import Order from "../models/Order.js";
+import transporter from "../config/email.js";
+import { generateOtp, hashOtp, verifyOtp } from "../config/otp.js";
+import { ServiceError } from "./serviceError.js";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[A-Za-z\s]+$/;
@@ -244,7 +244,5 @@ const verifyOtpAndCreateUser = async ({ email, otp }) => {
   };
 };
 
-module.exports = {
-  sendOtp,
-  verifyOtpAndCreateUser,
-};
+export { sendOtp, verifyOtpAndCreateUser };
+export default { sendOtp, verifyOtpAndCreateUser };

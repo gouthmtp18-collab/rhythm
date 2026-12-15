@@ -1,3 +1,5 @@
+import Razorpay from "razorpay";
+
 /**
  * Attempts an automated Razorpay refund when gateway credentials and a payment ID exist.
  * Falls back to an auditable manual refund workflow when no payment gateway is configured
@@ -18,7 +20,6 @@ const processGatewayRefund = async ({
     keyId &&
     keySecret
   ) {
-    const Razorpay = require("razorpay");
     const razorpay = new Razorpay({
       key_id: keyId,
       key_secret: keySecret,
@@ -67,7 +68,5 @@ const processGatewayRefund = async ({
   };
 };
 
-module.exports = {
-  processGatewayRefund,
-};
+export { processGatewayRefund };
 

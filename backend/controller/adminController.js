@@ -1,5 +1,5 @@
-const adminService = require("../services/adminService");
-const { handleControllerError } = require("../services/serviceError");
+import adminService from "../services/adminService.js";
+import { handleControllerError } from "../services/serviceError.js";
 
 const getTotalProducts = async (req, res) => {
   try {
@@ -32,7 +32,4 @@ const adminLogin = async (req, res) => {
   }
 };
 
-module.exports = {
-  adminLogin,
-  getTotalProducts,
-};
+export { adminLogin, getTotalProducts };

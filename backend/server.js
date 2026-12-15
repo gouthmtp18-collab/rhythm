@@ -1,25 +1,27 @@
 
-require("dotenv").config();
-console.log("Google Client ID loaded:",
+import "dotenv/config";
+
+console.log(
+  "Google Client ID loaded:",
   Boolean(process.env.GOOGLE_CLIENT_ID)
 );
 
-const express = require("express");
-const cors = require("cors");
+import express from "express";
+import cors from "cors";
 
-const connectDB = require("./config/db");
+import connectDB from "./config/db.js";
 
-const productRoutes = require("./routes/productRoutes");
-const authRoutes = require("./routes/authRoutes");
-const otpRoutes = require("./routes/otpRoutes");
-const adminRoutes = require("./routes/adminRoutes");
-const wishlistRoutes = require("./routes/wishlistRoutes");
-const orderRoutes = require("./routes/orderRoute");
-const returnRoutes = require("./routes/returnRoutes");
-const adminUserRoutes = require("./routes/adminUserRoutes");
-const couponRoutes = require("./routes/couponRoutes");
+import productRoutes from "./routes/productRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
+import otpRoutes from "./routes/otpRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
+import wishlistRoutes from "./routes/wishlistRoutes.js";
+import orderRoutes from "./routes/orderRoute.js";
+import returnRoutes from "./routes/returnRoutes.js";
+import adminUserRoutes from "./routes/adminUserRoutes.js";
+import couponRoutes from "./routes/couponRoutes.js";
 
-const transporter = require("./config/email");
+import transporter from "./config/email.js";
 
 const app = express();
 
@@ -159,4 +161,4 @@ const startServer = async () => {
 };
 
 startServer();
-module.exports = app;
+export default app;

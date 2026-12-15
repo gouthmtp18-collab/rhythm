@@ -1,9 +1,7 @@
 
-const express = require("express");
+import express from "express";
 
-const router = express.Router();
-
-const {
+import {
   createOrder,
   getRazorpayKey,
   createRazorpayOrder,
@@ -18,10 +16,12 @@ const {
   requestReturnOrder,
   updateReturnStatus,
   downloadInvoice,
-} = require("../controller/orderController");
+} from "../controller/orderController.js";
 
-const authMiddleware = require("../middleware/authMiddleware");
-const adminMiddleware = require("../middleware/adminMiddleware");
+import authMiddleware from "../middleware/authMiddleware.js";
+import adminMiddleware from "../middleware/adminMiddleware.js";
+
+const router = express.Router();
 
 // CUSTOMER ROUTES
 
@@ -90,4 +90,4 @@ router.put(
   updateReturnStatus
 );
 
-module.exports = router;
+export default router;

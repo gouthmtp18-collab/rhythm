@@ -1,5 +1,5 @@
-const couponService = require("../services/couponService");
-const { handleControllerError } = require("../services/serviceError");
+import couponService from "../services/couponService.js";
+import { handleControllerError } from "../services/serviceError.js";
 
 // CUSTOMER: LIST AVAILABLE COUPONS
 const getAvailableCoupons = async (req, res) => {
@@ -116,7 +116,7 @@ const deleteCoupon = async (req, res) => {
   }
 };
 
-module.exports = {
+export {
   getAvailableCoupons,
   validateCoupon,
   getAllCoupons,

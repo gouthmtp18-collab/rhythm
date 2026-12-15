@@ -1,13 +1,13 @@
-const crypto = require("crypto");
-const mongoose = require("mongoose");
+import crypto from "crypto";
+import mongoose from "mongoose";
 
-const Order = require("../models/Order");
-const Product = require("../models/Product");
-const ReturnRequest = require("../models/ReturnRequest");
-const User = require("../models/User");
-const { uploadImageBuffer } = require("./uploadService");
-const { processGatewayRefund } = require("../config/refundHelper");
-const { ServiceError } = require("./serviceError");
+import Order from "../models/Order.js";
+import Product from "../models/Product.js";
+import ReturnRequest from "../models/ReturnRequest.js";
+import User from "../models/User.js";
+import { uploadImageBuffer } from "./uploadService.js";
+import { processGatewayRefund } from "../config/refundHelper.js";
+import { ServiceError } from "./serviceError.js";
 
 const { RETURN_REASONS, RETURN_STATUSES } = ReturnRequest;
 
@@ -202,7 +202,10 @@ const createReturnRequest = async (
   const uploadedImages = [];
   if (Array.isArray(files) && files.length > 0) {
     for (const file of files.slice(0, 5)) {
-      const url = await uploadImageBuffer(file.buffer, "rhythm/returns");
+      const url = await uploadImageBuffer(file.buffer, "rhythm/returns", {
+        mimetype: file.mimetype,
+        originalname: file.originalname,
+      });
       uploadedImages.push(url);
     }
   }
@@ -923,7 +926,20 @@ const completeReturnRefund = async (
   return populateReturnDetails(returnReq._id);
 };
 
-module.exports = {
+export {
+  createReturnRequest,
+  getMyReturns,
+  getReturnById,
+  cancelMyReturn,
+  getAllReturnsAdmin,
+  decideReturnRequest,
+  updatePickupAndShipping,
+  confirmWarehouseReceipt,
+  inspectReturnedProduct,
+  initiateReturnRefund,
+  completeReturnRefund,
+};
+export default {
   createReturnRequest,
   getMyReturns,
   getReturnById,

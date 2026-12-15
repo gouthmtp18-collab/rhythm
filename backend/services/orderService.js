@@ -1,15 +1,16 @@
-const crypto = require("crypto");
-const mongoose = require("mongoose");
+import crypto from "crypto";
+import mongoose from "mongoose";
+import Razorpay from "razorpay";
 
-const Order = require("../models/Order");
-const Product = require("../models/Product");
-const ReturnRequest = require("../models/ReturnRequest");
-const { processGatewayRefund } = require("../config/refundHelper");
-const {
+import Order from "../models/Order.js";
+import Product from "../models/Product.js";
+import ReturnRequest from "../models/ReturnRequest.js";
+import { processGatewayRefund } from "../config/refundHelper.js";
+import {
   validateAndComputeCoupon,
   recordCouponUsage,
-} = require("../config/couponHelper");
-const { ServiceError } = require("./serviceError");
+} from "../config/couponHelper.js";
+import { ServiceError } from "./serviceError.js";
 
 const MAX_CART_PRODUCTS = 5;
 const CANCELLABLE_ORDER_STATUSES = ["Pending", "Confirmed"];
@@ -320,7 +321,6 @@ const createRazorpayPaymentOrder = async ({
     );
   }
 
-  const Razorpay = require("razorpay");
   const razorpay = new Razorpay({
     key_id: keyId,
     key_secret: keySecret,
@@ -1178,7 +1178,23 @@ const getOrderForInvoice = async (identifier, { userId, isAdmin }) => {
   return order;
 };
 
-module.exports = {
+export {
+  createCodOrder,
+  getRazorpayConfig,
+  createRazorpayPaymentOrder,
+  verifyAndCreateRazorpayOrder,
+  getMyOrders,
+  getOrderById,
+  getAllOrders,
+  updateOrderStatus,
+  cancelMyOrder,
+  initiateCancellationRefund,
+  completeCancellationRefund,
+  requestReturnOrder,
+  updateReturnStatus,
+  getOrderForInvoice,
+};
+export default {
   createCodOrder,
   getRazorpayConfig,
   createRazorpayPaymentOrder,

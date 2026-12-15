@@ -1,13 +1,13 @@
-const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
-const User = require("../models/User");
-const Product = require("../models/Product");
-const {
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import User from "../models/User.js";
+import Product from "../models/Product.js";
+import {
   assertNotLocked,
   recordFailedAttempt,
   clearFailedAttempts,
-} = require("./loginAttemptService");
-const { ServiceError } = require("./serviceError");
+} from "./loginAttemptService.js";
+import { ServiceError } from "./serviceError.js";
 
 /**
  * Returns total number of catalog products for admin overview.
@@ -69,7 +69,5 @@ const loginAdmin = async ({ email, password }) => {
   };
 };
 
-module.exports = {
-  getTotalProducts,
-  loginAdmin,
-};
+export { getTotalProducts, loginAdmin };
+export default { getTotalProducts, loginAdmin };

@@ -1,5 +1,5 @@
-const otpService = require("../services/otpService");
-const { handleControllerError } = require("../services/serviceError");
+import otpService from "../services/otpService.js";
+import { handleControllerError } from "../services/serviceError.js";
 
 const sendOtp = async (req, res) => {
   try {
@@ -32,7 +32,4 @@ const verifyOtpController = async (req, res) => {
   }
 };
 
-module.exports = {
-  sendOtp,
-  verifyOtpController,
-};
+export { sendOtp, verifyOtpController };

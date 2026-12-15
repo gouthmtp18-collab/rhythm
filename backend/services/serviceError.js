@@ -46,7 +46,5 @@ const handleControllerError = (res, error, fallbackMessage, logLabel) => {
   });
 };
 
-module.exports = {
-  ServiceError,
-  handleControllerError,
-};
+export { ServiceError, handleControllerError };
+export default { ServiceError, handleControllerError };

@@ -1,5 +1,5 @@
-const productService = require("../services/productService");
-const { handleControllerError } = require("../services/serviceError");
+import productService from "../services/productService.js";
+import { handleControllerError } from "../services/serviceError.js";
 
 // Get all products or search products
 const getAllProducts = async (req, res) => {
@@ -38,7 +38,7 @@ const getProductById = async (req, res) => {
   }
 };
 
-// Create a new product and upload its image to Cloudinary
+// Create a new product and upload its image to AWS S3
 const createProduct = async (req, res) => {
   try {
     const savedProduct = await productService.createProduct(
@@ -101,7 +101,7 @@ const deleteProduct = async (req, res) => {
   }
 };
 
-module.exports = {
+export {
   getAllProducts,
   getProductById,
   createProduct,

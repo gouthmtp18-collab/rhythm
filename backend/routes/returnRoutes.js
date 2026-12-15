@@ -1,11 +1,10 @@
-const express = require("express");
-const router = express.Router();
+import express from "express";
 
-const authMiddleware = require("../middleware/authMiddleware");
-const adminMiddleware = require("../middleware/adminMiddleware");
-const upload = require("../middleware/imageMiddleware");
+import authMiddleware from "../middleware/authMiddleware.js";
+import adminMiddleware from "../middleware/adminMiddleware.js";
+import upload from "../middleware/imageMiddleware.js";
 
-const {
+import {
   createReturnRequest,
   getMyReturns,
   getReturnById,
@@ -17,7 +16,9 @@ const {
   inspectReturnedProduct,
   initiateReturnRefund,
   completeReturnRefund,
-} = require("../controller/returnController");
+} from "../controller/returnController.js";
+
+const router = express.Router();
 
 // CUSTOMER ROUTES
 
@@ -93,5 +94,5 @@ router.put(
 // CUSTOMER OR ADMIN SINGLE RETURN / TRACKING ROUTE
 router.get("/:id", authMiddleware, getReturnById);
 
-module.exports = router;
+export default router;
 

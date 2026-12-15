@@ -1,7 +1,7 @@
-const mongoose = require("mongoose");
-const Product = require("../models/Product");
-const { uploadImageBuffer } = require("./uploadService");
-const { ServiceError } = require("./serviceError");
+import mongoose from "mongoose";
+import Product from "../models/Product.js";
+import { uploadImageBuffer } from "./uploadService.js";
+import { ServiceError } from "./serviceError.js";
 
 const escapeRegex = (value) =>
   String(value || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -57,7 +57,7 @@ const getProductByParamId = async (paramId) => {
 };
 
 /**
- * Validates fields, uploads the product image to Cloudinary, and persists a new product.
+ * Validates fields, uploads the product image to AWS S3, and persists a new product.
  */
 const createProduct = async ({ name, brand, category, price, stock, description }, file) => {
   if (
@@ -87,7 +87,10 @@ const createProduct = async ({ name, brand, category, price, stock, description 
     throw new ServiceError(400, "Price and stock must be valid numbers");
   }
 
-  const imageUrl = await uploadImageBuffer(file.buffer, "rhythm/products");
+  const imageUrl = await uploadImageBuffer(file.buffer, "rhythm/products", {
+    mimetype: file.mimetype,
+    originalname: file.originalname,
+  });
 
   for (let attempt = 0; attempt < 3; attempt++) {
     const lastProduct = await Product.findOne({ id: { $type: "number" } })
@@ -120,7 +123,7 @@ const createProduct = async ({ name, brand, category, price, stock, description 
 };
 
 /**
- * Updates product fields and optionally replaces its Cloudinary image.
+ * Updates product fields and optionally replaces its S3 image.
  */
 const updateProduct = async (
   paramId,
@@ -161,7 +164,10 @@ const updateProduct = async (
   }
 
   if (file) {
-    product.image = await uploadImageBuffer(file.buffer, "rhythm/products");
+    product.image = await uploadImageBuffer(file.buffer, "rhythm/products", {
+      mimetype: file.mimetype,
+      originalname: file.originalname,
+    });
   }
 
   return product.save();
@@ -175,7 +181,14 @@ const deleteProduct = async (paramId) => {
   return Product.findByIdAndDelete(product._id);
 };
 
-module.exports = {
+export {
+  listProducts,
+  getProductByParamId,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+};
+export default {
   listProducts,
   getProductByParamId,
   createProduct,

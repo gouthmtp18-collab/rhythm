@@ -1,9 +1,7 @@
 
-const express = require("express");
+import express from "express";
 
-const router = express.Router();
-
-const {
+import {
   signup,
   login,
   googleAuth,
@@ -11,10 +9,14 @@ const {
   forgotPassword,
   resetPassword,
   updateProfile,
-  getProfile
-} = require("../controller/authController");
+  uploadProfilePhoto,
+  getProfile,
+} from "../controller/authController.js";
 
-const authMiddleware = require("../middleware/authMiddleware");
+import authMiddleware from "../middleware/authMiddleware.js";
+import upload from "../middleware/imageMiddleware.js";
+
+const router = express.Router();
 
 // Signup
 router.post("/signup", signup);
@@ -39,11 +41,19 @@ router.get(
   getProfile
 );
 
-// Update Profile Photo
+// Update Profile
 router.put(
   "/profile",
   authMiddleware,
   updateProfile
 );
 
-module.exports = router;
+// Upload Profile Photo to AWS S3
+router.post(
+  "/profile/photo",
+  authMiddleware,
+  upload.single("image"),
+  uploadProfilePhoto
+);
+
+export default router;
